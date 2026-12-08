@@ -88,11 +88,16 @@ svg.fig.sm{max-height:110px}
 const $=s=>document.querySelector(s);const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
 const NFX=20,NEX=8;
 let who='Marc',U0='',F0='';try{const q=new URLSearchParams(location.search);if(UN[q.get('a')])who=q.get('a');U0=q.get('u')||'';F0=q.get('f')||''}catch(e){}
-const unitsOf=w=>UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L})).concat(UN[w].plus.u.map(([id,n,gs])=>({id,n,gs,L:UN[w].plus.L,plus:1})));
+const unitsOf=w=>{const b=UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L}));
+ const tri=[[1,4],[5,8],[9,12]].map(([a,z],i)=>{const ps=b.filter(u=>+u.id>=a&&+u.id<=z);return{id:'T'+(i+1),n:`Repàs del ${['1r','2n','3r'][i]} trimestre (unitats ${a}-${z})`,gs:ps.flatMap(u=>u.gs),parts:ps.map(u=>u.gs),L:UN[w].L,tri:1}});
+ return b.concat(tri,UN[w].plus.u.map(([id,n,gs])=>({id,n,gs,L:UN[w].plus.L,plus:1})))};
+const lab=u=>u.tri?'Repàs trimestral':u.plus?'Avançat':'Unitat '+u.id;
 // llavor fixa: la mateixa fitxa sempre ix igual (per a poder tornar-la a imprimir)
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function fitxa(w,u,n){const R=M.rng(hash(w+u.id+'#'+n));const gs=u.gs.filter(g=>G[g]);const prob=gs.filter(g=>g.startsWith('pr_')),rest=gs.filter(g=>!g.startsWith('pr_'));
  const lvl=n<=7?1:n<=14?2:3;const list=[];let pool=R.sh(rest.length?rest:gs);
+ if(u.parts){for(const ps of u.parts){const ok=ps.filter(g=>G[g]);const pr=ok.filter(g=>g.startsWith('pr_')||g.startsWith('rv_')),nr=ok.filter(g=>!pr.includes(g));const sh=R.sh(nr);list.push(sh[0]);list.push(lvl===3&&pr.length?R.p(pr):sh[1]||sh[0])}
+  return{lvl,ex:list.map((g,i)=>{const R2=M.rng(hash(w+u.id+n+'-'+i));R2.d=lvl;const p=G[g].g(R2,u.L);return{g,p}})}}
  while(list.length<NEX-(prob.length?(lvl===3?2:1):0)){if(!pool.length)pool=R.sh(rest.length?rest:gs);list.push(pool.shift())}
  if(prob.length){const pp=R.sh(prob);list.push(pp[0]);if(lvl===3)list.push(pp[1]||pp[0])}
  return{lvl,ex:list.map((g,i)=>{const R2=M.rng(hash(w+u.id+n+'-'+i));R2.d=lvl;const p=G[g].g(R2,u.L);return{g,p}})}}
@@ -108,18 +113,18 @@ function ansBox(p){const a=p.a,u=p.u||a.u||'';
   case'paint':return M.gridSVG(a,[]);
   default:return`<div><span class="blank"></span>${u?` <b>${u}</b>`:''}</div>`}}
 function page(w,u,n){const f=fitxa(w,u,n);const dots='●'.repeat(f.lvl)+'○'.repeat(3-f.lvl);
- return`<section class="page"><div class="hd"><div><h2>${u.plus?'Avançat':'Unitat '+u.id} · ${u.n}</h2><p>Fitxa ${n} de ${NFX} · ${UN[w].curs} · dificultat <span class="dots">${dots}</span></p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span></div></div>
+ return`<section class="page"><div class="hd"><div><h2>${u.tri?u.n:lab(u)+' · '+u.n}</h2><p>Fitxa ${n} de ${NFX} · ${UN[w].curs} · dificultat <span class="dots">${dots}</span></p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span></div></div>
  <ol class="ex">${f.ex.map(({g,p})=>{const fig=p.proto!=null?W.proto(p.proto):p.fig||'';const big=g.startsWith('pr_')||['o_mult','o_div','o_comb','z_comb','f_comb','a_eq','o_multzeros','d_div','d_mult'].includes(g);
   return`<li><span class="kind">${G[g].n}</span><div class="qq">${p.q}</div>${fig}${ansBox(p)}${p.a.t==='angle'||['rect','line','point'].includes(p.a.t)?'':`<div class="work ${big?'big':''}"></div>`}</li>`}).join('')}</ol>
  <p class="ft">Repàs de mates · ${w}</p></section>`}
-function solPage(w,u,ns){return`<section class="page sol"><div class="hd"><div><h2>Solucionari · ${u.plus?'Avançat':'Unitat '+u.id} · ${u.n}</h2><p>${UN[w].curs}</p></div></div>
+function solPage(w,u,ns){return`<section class="page sol"><div class="hd"><div><h2>Solucionari · ${u.tri?u.n:lab(u)+' · '+u.n}</h2><p>${UN[w].curs}</p></div></div>
  ${ns.map(n=>{const f=fitxa(w,u,n);return`<div class="fx"><h3>Fitxa ${n}</h3><ol>${f.ex.map(({p})=>`<li><b>${M.show(p.a)}</b>${p.st&&p.st.length>1?`<div class="st">${p.st.slice(-2).join(' · ')}</div>`:''}</li>`).join('')}</ol></div>`}).join('')}</section>`}
 function render(){document.body.dataset.who=who;const us=unitsOf(who);const uid=$('#unit').value||us[0].id;const u=us.find(x=>x.id===uid)||us[0];
  const wh=$('#which').value||'all';const ns=wh==='all'?Array.from({length:NFX},(_,i)=>i+1):[+wh];
  $('#nums').innerHTML=Array.from({length:NFX},(_,i)=>`<button data-n="${i+1}" class="${wh==String(i+1)?'on':''}">${i+1}</button>`).join('')+`<button class="all ${wh==='all'?'on':''}" data-n="all">Totes</button>`;
  $('#out').innerHTML=ns.map(n=>page(who,u,n)).join('')+($('#sol').checked?solPage(who,u,ns):'')}
 function fillSel(){$('#who').innerHTML=Object.keys(UN).map(w=>`<option ${w===who?'selected':''}>${w}</option>`).join('');
- $('#unit').innerHTML=unitsOf(who).map(u=>`<option value="${u.id}">${u.plus?'Avançat '+u.id.slice(1):'Unitat '+u.id}: ${u.n}</option>`).join('');
+ $('#unit').innerHTML=unitsOf(who).map(u=>`<option value="${u.id}">${u.tri?u.n:(u.plus?'Avançat '+u.id.slice(1):'Unitat '+u.id)+': '+u.n}</option>`).join('');
  $('#which').innerHTML=`<option value="all">Totes (${NFX} fitxes)</option>`+Array.from({length:NFX},(_,i)=>`<option value="${i+1}">Fitxa ${i+1}</option>`).join('')}
 $('#who').onchange=e=>{who=e.target.value;fillSel();render()};$('#unit').onchange=render;$('#which').onchange=render;$('#sol').onchange=render;
 $('#print').onclick=()=>window.print();
