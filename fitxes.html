@@ -73,13 +73,14 @@ svg.fig.sm{max-height:110px}
 <script src="gens-fra.js"></script>
 <script src="gens-geo.js"></script>
 <script src="gens-alg.js"></script>
+<script src="gens-extra.js"></script>
 <script src="unitats.js"></script>
 <script src="widgets.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
 const NFX=20,NEX=8;
-let who='Marc';try{const q=new URLSearchParams(location.search);if(UN[q.get('a')])who=q.get('a')}catch(e){}
+let who='Marc',U0='';try{const q=new URLSearchParams(location.search);if(UN[q.get('a')])who=q.get('a');U0=q.get('u')||''}catch(e){}
 const unitsOf=w=>UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L})).concat(UN[w].plus.u.map(([id,n,gs])=>({id,n,gs,L:UN[w].plus.L,plus:1})));
 // llavor fixa: la mateixa fitxa sempre ix igual (per a poder tornar-la a imprimir)
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
@@ -113,7 +114,7 @@ function fillSel(){$('#who').innerHTML=Object.keys(UN).map(w=>`<option ${w===who
  $('#which').innerHTML=`<option value="all">Totes (${NFX} fitxes)</option>`+Array.from({length:NFX},(_,i)=>`<option value="${i+1}">Fitxa ${i+1}</option>`).join('')}
 $('#who').onchange=e=>{who=e.target.value;fillSel();render()};$('#unit').onchange=render;$('#which').onchange=render;$('#sol').onchange=render;
 $('#print').onclick=()=>window.print();
-fillSel();render();
+fillSel();if(U0&&unitsOf(who).some(u=>u.id===U0))$('#unit').value=U0;render();
 }
 </script>
 </body>
