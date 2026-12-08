@@ -37,19 +37,19 @@ add({id:'rv_oferta',b:'Problemes',n:'Quina oferta ix més a compte?',
  th:['Calcula quant pagaries amb cada oferta per la mateixa quantitat.','«3 × 2»: n\'emportes 3 i en pagues 2.','Un descompte del 25 % és pagar el 75 %.'],
  g(R,L){const p=R.i(2,9)+R.p([0,0.5]),n=R.p([3,6]),pc=R.p([20,25,30,40]);
   const A=M.rnd(p*n*2/3),B=M.rnd(p*n*(100-pc)/100);const best=A<B?0:A>B?1:2;
-  const o=['Oferta A (3 × 2)',`Oferta B (−${pc} %)`,'Les dues igual'];
+  const o=['Oferta A (3 × 2)',`Oferta B (−${pc} %)`,'Les dos igual'];
   return{q:`Un paquet de galetes val <b>${eur(p)}</b>. Vols comprar-ne <b>${n}</b>. La botiga A fa <b>3 × 2</b> i la botiga B fa un <b>${pc} % de descompte</b>. On t'ix més barat?`,a:{t:'mc',o,i:best},
    st:[`A: per cada 3 en pagues 2 → pagues ${n*2/3} paquets → ${n*2/3} × ${eur(p)} = ${eur(A)}.`,`B: pagues el ${100-pc} % → ${fmt(p*n,2)} × ${(100-pc)/100} = ${eur(B)}.`,`Ix més barat: <b>${o[best]}</b>.`]}}});
 
 add({id:'rv_operacio',b:'Problemes',n:'Tria l\'operació',
  th:['<b>Sumar</b>: ajuntar o afegir. <b>Restar</b>: llevar, comparar, quant falta.','<b>Multiplicar</b>: grups iguals repetits. <b>Dividir</b>: repartir a parts iguals o fer grups.','Abans de calcular, pensa si el resultat ha de ser més gran o més menut.'],
  g(R,L){const n=R.p(NOMS);const a=R.i(4,12),b=R.i(12,60);const T=R.i(0,3);
-  const S=[[`${n} té ${b} cromos i en guanya ${a} més. Quants en té ara?`,`${b} + ${a}`,b+a],[`En una caixa hi ha ${b} ous i se'n trenquen ${a}. Quants en queden sencers?`,`${b} − ${a}`,b-a],[`Hi ha ${a} files de cadires amb ${b} cadires cada una. Quantes cadires hi ha?`,`${a} × ${b}`,a*b],[`Es reparteixen ${a*b} caramels entre ${a} xiquets a parts iguals. Quants en toca a cada un?`,`${a*b} : ${a}`,b]][T];
+  const S=[[`${n} té ${b} cromos i en guanya ${a} més. Quants en té ara?`,`${b} + ${a}`,b+a],[`En una caixa hi ha ${b} ous i se'n trenquen ${a}. Quants en queden sencers?`,`${b} − ${a}`,b-a],[`Hi ha ${a} files de cadires amb ${b} cadires cada una. Quantes cadires hi ha?`,`${a} × ${b}`,a*b],[`Es repartixen ${a*b} caramels entre ${a} xiquets a parts iguals. Quants en toca a cada un?`,`${a*b} : ${a}`,b]][T];
   const ops=T===3?[`${a*b} : ${a}`,`${a*b} − ${a}`,`${a*b} × ${a}`,`${a*b} + ${a}`]:[`${b} + ${a}`,`${b} − ${a}`,`${a} × ${b}`,`${b} : ${a}`];
   const o=R.sh(ops);return{q:`${S[0]}<br><b>Quina operació resol el problema?</b>`,a:{t:'mc',o,i:o.indexOf(S[1])},st:[T===0?'Afegim: és una suma.':T===1?'Llevem: és una resta.':T===2?'Grups iguals: és una multiplicació.':'Repartim a parts iguals: és una divisió.',`${S[1]} = <b>${fmt(S[2])}</b>`]}}});
 
 add({id:'rv_estima',b:'Problemes',n:'Estima el resultat',
- th:['Arrodoneix els nombres a uns de fàcils (desenes, centenes) i calcula de cap.','L\'estimació no ha de ser exacta: ha d\'estar prop del resultat real.','Serveix per a saber si un resultat té sentit.'],
+ th:['Arrodonix els nombres a uns de fàcils (desenes, centenes) i calcula de cap.','L\'estimació no ha de ser exacta: ha d\'estar prop del resultat real.','Servix per a saber si un resultat té sentit.'],
  g(R,L){const T=R.i(0,2);let q,v,how;
   if(T===0){const a=R.i(18,49)*10+R.i(1,9),b=R.i(11,39);v=Math.round(a/100)*100*Math.round(b/10)*10;q=`Un cine té <b>${a} butaques</b> i fa <b>${b} sessions</b> al mes, totes plenes. Aproximadament, quants espectadors té al mes?`;how=`${a} ≈ ${Math.round(a/100)*100} i ${b} ≈ ${Math.round(b/10)*10} → ${Math.round(a/100)*100} × ${Math.round(b/10)*10} = ${fmt(v)}. (Exacte: ${fmt(a*b)})`}
   else if(T===1){const ps=[R.i(19,99)/10,R.i(19,99)/10,R.i(19,99)/10];v=ps.reduce((s,x)=>s+Math.round(x),0);q=`Al supermercat agafes coses de <b>${ps.map(x=>eur(x)).join('</b>, <b>')}</b>. Aproximadament, quant pagaràs?`;how=`Arrodonim a euros: ${ps.map(x=>Math.round(x)).join(' + ')} = ${v} €. (Exacte: ${eur(M.rnd(ps[0]+ps[1]+ps[2]))})`}

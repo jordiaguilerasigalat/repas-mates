@@ -46,7 +46,7 @@ add({id:'vf_enters',b:'Vertader o fals',n:'Vertader o fals: nombres enters',
   ()=>{const a=R.i(2,9),b=R.i(2,9),ok=R.ch(.5);return[`${a} − (−${b}) = ${ok?a+b:a-b}`,ok||b===0,`Restar un negatiu és sumar: ${a} − (−${b}) = ${a} + ${b} = ${a+b}.`]}])}});
 
 add({id:'vf_frac',b:'Vertader o fals',n:'Vertader o fals: fraccions',
- th:['Dues fraccions són equivalents si a·d = b·c.','Una fracció és més gran que 1 si el numerador és més gran que el denominador.','Per a sumar fraccions <b>no</b> se sumen els denominadors.'],
+ th:['Dos fraccions són equivalents si a·d = b·c.','Una fracció és més gran que 1 si el numerador és més gran que el denominador.','Per a sumar fraccions <b>no</b> se sumen els denominadors.'],
  g(R,L){return pick(R,[
   ()=>{const a=R.i(1,6),b=R.i(a+1,9),k=R.i(2,5),ok=R.ch(.5),c=a*k,d=ok?b*k:b*k+R.p([-1,1]);return[`${F(a,b)} = ${F(c,d)}`,a*d===b*c,`Productes creuats: ${a} · ${d} = ${a*d} i ${b} · ${c} = ${b*c}.`]},
   ()=>{const a=R.i(2,15),b=R.i(2,15);if(a===b)return[`${F(a,b)} = 1`,true,'Numerador i denominador són iguals.'];return[`${F(a,b)} és més gran que la unitat.`,a>b,`El numerador (${a}) és ${a>b?'més gran':'més menut'} que el denominador (${b}).`]},
@@ -67,13 +67,13 @@ add({id:'vf_dec',b:'Vertader o fals',n:'Vertader o fals: decimals',
 add({id:'vf_geo',b:'Vertader o fals',n:'Vertader o fals: geometria',
  th:['Els angles d\'un triangle sumen 180°; els d\'un quadrilàter, 360°.','Un quadrat és alhora rectangle i rombe.','El diàmetre fa el doble del radi.'],
  g(R,L){return pick(R,[
-  ()=>R.p([['Un triangle pot tenir dos angles obtusos.',false,'Dos angles de més de 90° ja sumarien més de 180°.'],['Un triangle equilàter també és isòsceles.',true,'Té almenys dos costats iguals (en té tres).'],['Un quadrat és un rombe.',true,'Té els quatre costats iguals.'],['Tots els rectangles són quadrats.',false,'Un rectangle pot tenir costats de 3 i 5 cm.'],['Les diagonals d\'un rectangle són iguals.',true,'En un rectangle les dues diagonals fan el mateix.'],['Dues rectes paral·leles es tallen en un punt.',false,'Les paral·leles no es tallen mai.'],['Un angle recte fa 90°.',true,'Per definició.'],['Un angle de 120° és agut.',false,'Agut vol dir menor de 90°; 120° és obtús.'],['Un hexàgon té 5 costats.',false,'Un hexàgon en té 6; el de 5 és el pentàgon.'],['Un triangle rectangle té un angle de 90°.',true,'Per això es diu rectangle.']]),
+  ()=>R.p([['Un triangle pot tindre dos angles obtusos.',false,'Dos angles de més de 90° ja sumarien més de 180°.'],['Un triangle equilàter també és isòsceles.',true,'Té almenys dos costats iguals (en té tres).'],['Un quadrat és un rombe.',true,'Té els quatre costats iguals.'],['Tots els rectangles són quadrats.',false,'Un rectangle pot tindre costats de 3 i 5 cm.'],['Les diagonals d\'un rectangle són iguals.',true,'En un rectangle les dos diagonals fan el mateix.'],['Dos rectes paral·leles es tallen en un punt.',false,'Les paral·leles no es tallen mai.'],['Un angle recte fa 90°.',true,'Per definició.'],['Un angle de 120° és agut.',false,'Agut vol dir menor de 90°; 120° és obtús.'],['Un hexàgon té 5 costats.',false,'Un hexàgon en té 6; el de 5 és el pentàgon.'],['Un triangle rectangle té un angle de 90°.',true,'Per això es diu rectangle.']]),
   ()=>{const a=R.i(30,80),b=R.i(20,150-a),c=180-a-b,ok=R.ch(.5),v=ok?c:c+R.p([-10,10]);return[`Si dos angles d'un triangle fan ${a}° i ${b}°, el tercer fa ${v}°.`,v===c,`180° − ${a}° − ${b}° = ${c}°.`]},
   ()=>{const r=R.i(2,15),ok=R.ch(.5);return[`Si el radi d'una circumferència fa ${r} cm, el diàmetre fa ${ok?2*r:r/2} cm.`,ok,`El diàmetre és el doble del radi: ${2*r} cm.`]},
   ()=>{const a=R.i(20,85),ok=R.ch(.5);return[`El complementari d'un angle de ${a}° fa ${ok?90-a:180-a}°.`,ok,`Complementaris sumen 90°: 90° − ${a}° = ${90-a}°.`]}])}});
 
 add({id:'vf_alg',b:'Vertader o fals',n:'Vertader o fals: àlgebra',
- th:['Només se sumen els monomis semblants (mateixa part literal).','2x · 3x = 6x<sup>2</sup>.','Per a saber si un valor és solució, substitueix i comprova.'],
+ th:['Només se sumen els monomis semblants (mateixa part literal).','2x · 3x = 6x<sup>2</sup>.','Per a saber si un valor és solució, substituïx i comprova.'],
  g(R,L){return pick(R,[
   ()=>{const a=R.i(2,9),b=R.i(2,9),ok=R.ch(.5);return[`${a}x + ${b}x = ${ok?(a+b)+'x':(a+b)+'x<sup>2</sup>'}`,ok,`Són semblants: se sumen els coeficients, ${a} + ${b} = ${a+b}, i la x es queda igual.`]},
   ()=>{const a=R.i(2,9),b=R.i(2,9);return[`${a}x + ${b} = ${a+b}x`,false,`${a}x i ${b} no són semblants: no es poden sumar.`]},
@@ -101,7 +101,7 @@ add({id:'te_frac',b:'Troba l\'error',n:'Troba l\'error: suma de fraccions',
  th:['Per a sumar fraccions cal el mateix denominador, i llavors només se sumen els numeradors.','Quan amplifiques, multiplica numerador <b>i</b> denominador pel mateix nombre.'],
  g(R,L){if(L==='M'){const b=R.i(4,12),a=R.i(1,b-2),c=R.i(1,b-a-1),e=R.i(0,1);
    const l1=e===0?`${F(a,b)} + ${F(c,b)} = ${F(a+c,b+b)}`:`${F(a,b)} + ${F(c,b)} = ${F(a+c,b)}`;const l2=e===0?`El resultat és ${F(a+c,2*b)}, menys que ${F(a,b)}.`:`${F(a+c,b)} és més gran que ${F(a,b)} perquè té més numerador.`;
-   if(e===1){const l3=`Per tant, ${F(a,b)} + ${F(c,b)} = ${F(a+c+1,b)}`;return{q:teQ('Suma les fraccions:',[l1,l2,l3]),a:teA(3,2),st:[`A la línia 3 el resultat no coincideix: ${a} + ${c} = ${a+c}.`,`Correcte: <b>${F(a+c,b)}</b>.`]}}
+   if(e===1){const l3=`Per tant, ${F(a,b)} + ${F(c,b)} = ${F(a+c+1,b)}`;return{q:teQ('Suma les fraccions:',[l1,l2,l3]),a:teA(3,2),st:[`A la línia 3 el resultat no coincidix: ${a} + ${c} = ${a+c}.`,`Correcte: <b>${F(a+c,b)}</b>.`]}}
    return{q:teQ('Suma les fraccions:',[l1,l2]),a:teA(2,0),st:['A la línia 1 s\'han sumat també els denominadors.',`Amb el mateix denominador: ${F(a,b)} + ${F(c,b)} = <b>${F(a+c,b)}</b>.`]}}
   let b=R.p([2,3,4,6]),d=R.p([3,4,5,6,8,9,10]);if(b===d)d=b*2;const a=R.i(1,b),c=R.i(1,d),m=M.lcm(b,d),e=R.i(0,2);
   const A=a*m/b,C=c*m/d;const A2=e===0?a:A;const S=e===1?A2+C+R.p([1,-1]):A2+C;const g=M.gcd(S,m);
@@ -115,7 +115,7 @@ add({id:'te_pot',b:'Troba l\'error',n:'Troba l\'error: potències',
   const lines=[`${pw(a,m)} · ${pw(a,n)} = ${pw(a,e===0?m+'·'+n:m+'+'+n)}`,`= ${pw(a,E)}`,`= ${fmt(v)}`];
   if(e===0&&m*n===m+n)return this.g(R,L);
   return{q:teQ('Calcula:',lines),a:teA(3,e===1?2:0),st:[e===1?`A la línia 3, ${pw(a,E)} no és ${a} × ${E}: és ${Array(E).fill(a).join(' · ')} = ${fmt(a**E)}.`:`A la línia 1 s'han multiplicat els exponents; amb la mateixa base se sumen.`,`La correcta: ${pw(a,m)} · ${pw(a,n)} = ${pw(a,m+n)} = <b>${fmt(a**(m+n))}</b>.`]}}});
-// e===2 genera el mateix cas que e===0 (multiplicar exponents), per això només hi ha dues errades diferents.
+// e===2 genera el mateix cas que e===0 (multiplicar exponents), per això només hi ha dos errades diferents.
 
 add({id:'te_eq',b:'Troba l\'error',n:'Troba l\'error: equacions',
  th:['Quan un terme canvia de membre, canvia de signe.','Un nombre que multiplica la x passa a l\'altre membre dividint.'],

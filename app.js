@@ -43,9 +43,9 @@ function renderHead(){document.body.dataset.who=S.who;const ex=S.extra.some(x=>x
  $("#sub").textContent=UN[S.who].curs;
  $('#plus').checked=!!S.plus[S.who];$('#plusTxt').textContent=`Mostra també el nivell avançat (${UN[S.who].plus.nom.split('· ')[1]})`}
 function nextAction(){const p=P();if(p.saved)return['resume','Continua on ho vas deixar',`${p.saved.label} · exercici ${p.saved.i+1} de ${p.saved.list.length}`];
- if(p.dd!==today())return['daily','Fes la sessió d\'avui','10 exercicis variats, uns 10 minuts'];
- if(p.err.length)return['err',`Repassa les errades (${p.err.length})`,'Ja has fet la sessió d\'avui. Ara toca arreglar el que ha costat.'];
- return['prob','Fes un repte de problemes','Ja ho has fet tot per avui! Si vols més: fàcil → mitjà → difícil.']}
+ if(p.dd!==today())return['daily','Fes la sessió d\'hui','10 exercicis variats, uns 10 minuts'];
+ if(p.err.length)return['err',`Repassa les errades (${p.err.length})`,'Ja has fet la sessió d\'hui. Ara toca arreglar el que ha costat.'];
+ return['prob','Fes un repte de problemes','Ja ho has fet tot per hui! Si vols més: fàcil → mitjà → difícil.']}
 function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAction();
  $('#goNext').innerHTML=`<span class="gn1">▶ ${esc(na[1])}</span><span class="gn2">${esc(na[2])}</span>`;$('#goNext').dataset.act=na[0];
  $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${encodeURIComponent(S.who)}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');$('#triExams').innerHTML=['1r','2n','3r'].map((t,i)=>{const lx=(P().ex||[]).filter(e=>e.u==='T'+(i+1)).pop();return`<button class="btn alt" data-xu="T${i+1}">Examen del ${t} trimestre${lx?` · últim: ${M.fmt(lx.nota)}`:''}</button>`}).join('');
@@ -53,7 +53,7 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAct
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';$('#goErr').disabled=!p.err.length;
  const us=units(),cu=curUnit();
- $('#unitSub').textContent=`Els exercicis segueixen les unitats del curs. Tria la unitat que fan ara a classe i la sessió d'avui en traurà més.`;
+ $('#unitSub').textContent=`Els exercicis seguixen les unitats del curs. Tria la unitat que fan ara a classe i la sessió d'hui en traurà més.`;
  $('#unitRow').innerHTML=`<label for="unitSel">Ara a classe estem en la</label><select id="unitSel">${UN[S.who].u.map(([id,n])=>`<option value="${id}" ${id===cu?'selected':''}>unitat ${id}: ${esc(n)}</option>`).join('')}</select>`;
  const card=u=>{const m=mastery(u),ks=skills(u),seen=ks.filter(k=>st(k)).length;return`<div class="un ${u.id===cu&&!u.plus?'cur':''}"><h3 data-tu="${u.id}" style="cursor:pointer" title="Obri el tema"><span class="nb">${u.id}</span>${esc(u.n)}${u.id===cu&&!u.plus?'<span class="badge cur">a classe</span>':''}${m>=.8?'<span class="badge m">🏅</span>':''}</h3>
   <div class="bar"><i style="width:${Math.round(m*100)}%"></i></div><p class="meta">${ks.length} tipus d'exercici · ${seen?`${Math.round(m*100)}% dominat`:'sense començar'}</p>
@@ -100,9 +100,9 @@ function start(kind,arg){let list=[],label='';const d=today();
   const fresh=shuf(all.filter(k=>!st(k)&&!due.includes(k)&&!cus.includes(k)));
   let ks=due.concat(curNew.slice(0,Math.max(3,7-due.length)));for(const k of fresh){if(ks.length>=10)break;ks.push(k)}
   for(const k of shuf(all)){if(ks.length>=10)break;ks.push(k)}
-  list=shuf(ks.slice(0,10)).map(k=>({k,s:rseed()}));label="Sessió d'avui"}
+  list=shuf(ks.slice(0,10)).map(k=>({k,s:rseed()}));label="Sessió d'hui"}
  else if(kind==='err'){const uk=arg?new Set(skills(findU(arg))):null;list=shuf(P().err.filter(e=>G[e.k.split('|')[0]]&&(!uk||uk.has(e.k)))).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label=arg?`Errades de la unitat ${arg}`:'Les meues errades'}
- else if(kind==='prob'){list=[{k:probPick([],1),s:rseed(),d:1}];P().rp=P().rp&&P().rp.d===today()?{d:today(),n:P().rp.n+1}:{d:today(),n:1};save();label=`Repte de problemes${P().rp.n>1?' nº '+P().rp.n+' d\'avui':''}`}
+ else if(kind==='prob'){list=[{k:probPick([],1),s:rseed(),d:1}];P().rp=P().rp&&P().rp.d===today()?{d:today(),n:P().rp.n+1}:{d:today(),n:1};save();label=`Repte de problemes${P().rp.n>1?' nº '+P().rp.n+' d\'hui':''}`}
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
  else if(kind==='exam'&&/^T\d$/.test(arg)){const i=+arg[1]-1,base=units().filter(u=>!u.plus&&+u.id>=i*4+1&&+u.id<=i*4+4);const pools=base.map(u=>shuf(skills(u)));const ds=[1,1,1,2,2,2,2,3,3,3];
   list=ds.map((d,j)=>{const pl=pools[j%pools.length];return{k:pl[Math.floor(j/pools.length)%pl.length],s:rseed(),d}});list=shuf(list).sort((a,b)=>a.d-b.d);label=`Examen · ${['1r','2n','3r'][i]} trimestre (unitats ${i*4+1}-${i*4+4})`}
@@ -172,7 +172,7 @@ function finish(){const p=P(),d=new Date();if(Q.kind==='daily')p.dd=today();p.lo
 const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de 800.000 val 800.000, no 8).','Arrodonir mirant una xifra que no toca: mira sempre la de just a la dreta.'],
  'Operacions':['Oblidar el buit (o el 0) en la segona fila de la multiplicació.','En la divisió, deixar un residu més gran que el divisor.'],
  'Càlcul mental':['Fer el càlcul llarg en compte de buscar el truc (× 5 = × 10 : 2).'],
- 'Divisibilitat':['Pensar que l\'1 és primer, o que tots els primers són senars (el 2 és primer).','Confondre mcd (el més gran que divideix) amb mcm (el més menut múltiple comú).'],
+ 'Divisibilitat':['Pensar que l\'1 és primer, o que tots els primers són senars (el 2 és primer).','Confondre mcd (el més gran que dividix) amb mcm (el més menut múltiple comú).'],
  'Nombres enters':['Pensar que −8 és més gran que −3.','Oblidar la regla dels signes: (−)·(−) = +.','Confondre −3² (= −9) amb (−3)² (= 9).'],
  'Problemes':['No llegir la pregunta fins al final i contestar una altra cosa.','Oblidar les unitats (€, cm, kg) o fer només un pas quan en calen dos.'],
  'Fraccions':['Sumar també els denominadors: 1/4 + 1/4 no és 2/8.','En amplificar, multiplicar només el numerador.','Pensar que 1/8 és més gran que 1/5 perquè 8 > 5.'],
@@ -183,7 +183,7 @@ const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de
  'Geometria':['Confondre radi i diàmetre.','Pensar que un quadrat no és un rectangle.'],'Àrees':['Confondre perímetre (vora) i àrea (superfície).','Oblidar dividir entre 2 en l\'àrea del triangle.'],
  'Funcions':['Canviar l\'ordre de les coordenades: primer x (horitzontal) i després y.'],
  'Àlgebra':['Sumar termes que no són semblants (3x + 2 ≠ 5x).','No canviar el signe en passar un terme a l\'altre membre.'],
- 'Estadística':['Oblidar dividir entre el nombre de dades per a fer la mitjana.','Confondre moda (la que més es repeteix) i mitjana.'],
+ 'Estadística':['Oblidar dividir entre el nombre de dades per a fer la mitjana.','Confondre moda (la que més es repetix) i mitjana.'],
  'Probabilitat':['Posar els casos possibles dalt i els favorables baix.'],'Potències':['Fer a × n en compte de a · a · … (2³ no és 6).','Pensar que a⁰ = 0 (és 1).'],
  'Vertader o fals':['Contestar sense comprovar-ho amb un exemple.'],"Troba l'error":['Mirar només el resultat final i no cada línia.']};
 function showResum(id){const u=findU(id);if(!u)return;const ks=skills(u);
@@ -200,7 +200,7 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']];
  $('#uGo').innerHTML=`<div class="ustats"><div class="stat"><b>${Math.round(m*100)}%</b><span>dominat</span></div><div class="stat"><b>${n}</b><span>exercicis</span></div><div class="stat"><b>${n?Math.round(ok/n*100)+'%':'–'}</b><span>encerts</span></div><div class="stat"><b>${lx?M.fmt(lx.nota):'–'}</b><span>últim examen</span></div></div>
   <div class="bar" style="margin:10px 0 14px"><i style="width:${Math.round(m*100)}%"></i></div>
-  <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button><button class="btn alt" data-rs="${u.id}">📄 Full resum</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repeteix les ${errs.length} errades</button>`:''}</div>
+  <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button><button class="btn alt" data-rs="${u.id}">📄 Full resum</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repetix les ${errs.length} errades</button>`:''}</div>
   <nav class="unav">${nav.map(([a,t])=>`<a href="#${a}" data-go="${a}">${t}</a>`).join('')}</nav>`;
  // resultats
  const logs=p.log.filter(l=>l.u===u.id).slice(-8).reverse();
@@ -218,7 +218,7 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  h+=`<h3 class="usec" id="uFreq">Errades freqüents</h3>`;
  h+=weak.length?`<p class="note">On has fallat més:</p><ul class="weak">${weak.map(x=>`<li><span>${esc(gOf(x.k).n)}</span><b>${x.s.n-x.s.ok} de ${x.s.n}</b><button class="btn sm" data-sk="${x.k}">Practica-ho</button></li>`).join('')}</ul>`:'<p class="note">Encara no hi ha errades a esta unitat.</p>';
  const bs=[...new Set(ks.map(k=>gOf(k).b))].filter(b=>TIPS[b]);
- if(bs.length)h+=`<p class="note" style="margin-top:12px">Compte amb aquestes errades típiques:</p><ul class="th">${bs.flatMap(b=>TIPS[b]).slice(0,8).map(t=>`<li>${t}</li>`).join('')}</ul>`;
+ if(bs.length)h+=`<p class="note" style="margin-top:12px">Compte amb estes errades típiques:</p><ul class="th">${bs.flatMap(b=>TIPS[b]).slice(0,8).map(t=>`<li>${t}</li>`).join('')}</ul>`;
  $('#uInfo').innerHTML=h;
  $('#uFx').innerHTML=`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><p class="note" style="margin:4px 0"><b>Sèrie A</b></p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div><p class="note" style="margin:10px 0 4px"><b>Sèrie B</b> · amb els tipus d'exercici nous (pintar, ordenar, taules, gràfiques…)</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes-b.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa B${i+1}</a>`).join('')}</div>`;
  $('#uSkills').innerHTML=`<h3 class="usec" id="uTeo">Teoria i tipus d'exercici</h3><p class="note">Tria el tipus d'exercici que vols practicar. Cada un té la teoria i un exemple resolt.</p>`+ks.map(k=>{const g=gOf(k),s=st(k);const lv=s?(s.b>=3?'<span class="badge m">dominat</span>':`<span class="badge">${s.ok}/${s.n}</span>`):'<span class="badge">nou</span>';return`<div class="skill" data-k="${k}"><h3>${esc(g.n)} ${lv}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
@@ -279,7 +279,7 @@ function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
 /* 12. qui eres? (cada vegada que s'obri, si no s'ha demanat recordar-ho) */
 const COL={Marc:'#2e7d32',Emma:'#0f7f86'};
 function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">+ Un altre<small>afig un nom</small></button></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="whoKeep"> Recorda-ho en este aparell</label>`)}
-/* 13. PIN de pares: protegeix l'informe, esborrar el progrés i recuperar còpies */
+/* 13. PIN de pares: protegix l'informe, esborrar el progrés i recuperar còpies */
 let pinOK=false;
 function withPin(fn){if(pinOK)return fn();
  if(!S.pin){modal(`<h2>PIN de pares</h2><p>Crea un PIN de 4 xifres. Es demanarà per a obrir l'informe i per a esborrar el progrés.</p><input class="pin" id="pin1" inputmode="numeric" maxlength="4" autocomplete="off"><p>Pista per si l'oblides (opcional):</p><input id="pinHint" style="width:100%;padding:8px;border-radius:10px;border:2px solid var(--line)"><div class="row" style="margin-top:14px"><button class="btn" id="pinSet">Guarda el PIN</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg"></p>`);PINFN=fn;return}

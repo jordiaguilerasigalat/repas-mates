@@ -32,7 +32,7 @@ add({id:'n_arrod',b:'Nombres',n:'Aproximacions',
   return{q:`Aproxima <b>${fmt(n)}</b> a les <b>${nm}</b>.`,a:{t:'num',v:r},st:[`La xifra de les ${nm} és ${s[s.length-1-k]}. Mirem la de la seua dreta: <b>${nx}</b>.`,nx>=5?`Com que ${nx} ≥ 5, la xifra puja una unitat.`:`Com que ${nx} < 5, la xifra es queda igual.`,`Resultat: <b>${fmt(r)}</b>.`]}}});
 
 add({id:'n_romans',b:'Nombres',n:'Nombres romans',
- th:['I=1, V=5, X=10, L=50, C=100, D=500, M=1.000.','Una lletra a la <b>dreta</b> d\'una major suma (VI=6); I, X o C a l\'<b>esquerra</b> d\'una major resta (IV=4, XC=90, CM=900).','No es repeteix una lletra més de tres vegades: 40 és XL, no XXXX.','Una ratlla damunt multiplica per 1.000.'],
+ th:['I=1, V=5, X=10, L=50, C=100, D=500, M=1.000.','Una lletra a la <b>dreta</b> d\'una major suma (VI=6); I, X o C a l\'<b>esquerra</b> d\'una major resta (IV=4, XC=90, CM=900).','No es repetix una lletra més de tres vegades: 40 és XL, no XXXX.','Una ratlla damunt multiplica per 1.000.'],
  g(R){const n=R.i(4,R.p([100,500,3999])),p=M.romans(n),rom=p.map(x=>x[1]).join('');const st=[`Separa per ordres: ${p.map(x=>`${x[1]} = ${fmt(x[0])}`).join(' · ')}`,`Total: <b>${fmt(n)}</b> = <b>${rom}</b>.`];
   if(R.ch(.5))return{q:`Quin nombre és <b>${rom}</b>?`,a:{t:'num',v:n},st};
   return{q:`Escriu <b>${fmt(n)}</b> en nombres romans.`,a:{t:'txt',v:[rom]},st}}});
@@ -50,7 +50,7 @@ add({id:'o_mult',b:'Operacions',n:'Multiplicacions de diverses xifres',
   return{q:`${fmt(a)} × ${fmt(b)} =`,a:{t:'num',v:a*b},st:[`Col·loquem els nombres en vertical, unitats davall d'unitats:`+M.vmul(a,b),...pp.map((p,i)=>`${fmt(a)} × ${bs[i]}${i?' '+['','desenes','centenes','milers'][i]:''} = <b>${fmt(p)}</b>`),...(pp.length>1?[`Sumem: ${pp.map(x=>fmt(x)).join(' + ')} = <b>${fmt(a*b)}</b>`]:[])]}}});
 
 add({id:'o_distrib',b:'Operacions',n:'Propietat distributiva',
- th:['Multiplicar per una suma és el mateix que multiplicar per cada sumand i sumar: <b>a × (b + c) = a × b + a × c</b>.','També amb restes: 6 × (10 − 2) = 6 × 10 − 6 × 2 = 48.','Serveix per a calcular de cap: 7 × 23 = 7 × 20 + 7 × 3 = 161.'],
+ th:['Multiplicar per una suma és el mateix que multiplicar per cada sumand i sumar: <b>a × (b + c) = a × b + a × c</b>.','També amb restes: 6 × (10 − 2) = 6 × 10 − 6 × 2 = 48.','Servix per a calcular de cap: 7 × 23 = 7 × 20 + 7 × 3 = 161.'],
  g(R){const a=R.i(3,9),b=R.p([10,20,30,40,100]),c=R.i(1,9),neg=R.ch(.3),r=neg?a*(b-c):a*(b+c),op=neg?'−':'+';
   if(R.ch(.5))return{q:`Completa: ${a} × (${b} ${op} ${c}) = ${a} × ${b} ${op} ${a} × <b>?</b>`,a:{t:'num',v:c},st:[`Cada sumand de dins del parèntesi es multiplica per ${a}.`,`Falta ${a} × <b>${c}</b>.`]};
   return{q:`Calcula aplicant la propietat distributiva: ${a} × ${b+(neg?-c:c)} = ${a} × (${b} ${op} ${c})`,a:{t:'num',v:r},st:[`${a} × ${b} = ${a*b}`,`${a} × ${c} = ${a*c}`,`${a*b} ${op} ${a*c} = <b>${r}</b>`]}}});
@@ -82,12 +82,12 @@ add({id:'o_comb',b:'Operacions',n:'Operacions combinades',
  th:['Ordre: <b>1r</b> parèntesis, <b>2n</b> potències, <b>3r</b> multiplicacions i divisions (d\'esquerra a dreta), <b>4t</b> sumes i restes.','Exemple: 5 + 3 × 4 = 5 + 12 = 17 (no 32!).'],g:comb});
 
 add({id:'o_estima',b:'Operacions',n:'Estimacions',
- th:['Per a estimar, arrodoneix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10.000.','L\'estimació serveix per a comprovar si un resultat té sentit.'],
+ th:['Per a estimar, arrodonix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10.000.','L\'estimació servix per a comprovar si un resultat té sentit.'],
  g(R){const a=R.i(11,99)*10+R.p([-2,-1,1,2]),b=R.i(11,49)+R.p([-1,1]),ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,e=ra*rb;
   return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[fmt(e*10),fmt(e/10),fmt(ra+rb)]),st:[`Arredonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
 
 add({id:'o_div',b:'Operacions',n:'Divisions',
- th:['Dividend = divisor × quocient + residu. El residu sempre és menor que el divisor.','Amb divisor de dues xifres: agafa al dividend les xifres que calguen, estima quantes vegades hi cap (prova amb les primeres xifres) i comprova.','Prova: divisor × quocient + residu ha de donar el dividend.'],
+ th:['Dividend = divisor × quocient + residu. El residu sempre és menor que el divisor.','Amb divisor de dos xifres: agafa al dividend les xifres que calguen, estima quantes vegades hi cap (prova amb les primeres xifres) i comprova.','Prova: divisor × quocient + residu ha de donar el dividend.'],
  g(R,L){const DF=R.d,d=DF===1?R.i(2,9):DF===3?R.i(101,350):(L==='M'&&R.ch(.8)?R.i(12,99):R.i(101,350)),q=DF===1?R.i(12,250):R.i(L==='M'?12:21,L==='M'?400:999),r=R.i(0,d-1),D=d*q+r;
   return{q:`Fes la divisió: <b>${fmt(D)} : ${d}</b>`,a:{t:'multi',f:[{l:'Quocient',v:q},{l:'Residu',v:r}]},st:[`Busquem quantes vegades cap ${d} en ${fmt(D)}.`,`En vertical (dividend a l'esquerra, divisor a la dreta i el quocient davall):`+M.vdiv(D,d),`${d} × ${fmt(q)} = ${fmt(d*q)}, i ${fmt(D)} − ${fmt(d*q)} = ${r} (menor que ${d}).`,`Quocient <b>${fmt(q)}</b>, residu <b>${r}</b>.`,`Prova: ${d} × ${fmt(q)} + ${r} = ${fmt(D)} ✓`]}}});
 
@@ -115,7 +115,7 @@ add({id:'n_multiples',b:'Divisibilitat',n:'Múltiples',
   return{q:`Quin d'estos nombres és <b>múltiple de ${k}</b>?`,a:mc(R,fmt(ok),w.map(x=>fmt(x))),st:[`Dividim cada nombre entre ${k} i busquem la divisió exacta.`,`${fmt(ok)} : ${k} = ${fmt(ok/k)}, exacta → <b>${fmt(ok)}</b> és múltiple de ${k}.`]}}});
 
 add({id:'n_divisors',b:'Divisibilitat',n:'Divisors',
- th:['Un divisor d\'un nombre el divideix de manera exacta.','Per a trobar-los tots, divideix entre 1, 2, 3… i apunta les parelles: 24 = 1·24 = 2·12 = 3·8 = 4·6 → divisors: 1, 2, 3, 4, 6, 8, 12, 24.','Para quan els factors es creuen.'],
+ th:['Un divisor d\'un nombre el dividix de manera exacta.','Per a trobar-los tots, dividix entre 1, 2, 3… i apunta les parelles: 24 = 1·24 = 2·12 = 3·8 = 4·6 → divisors: 1, 2, 3, 4, 6, 8, 12, 24.','Para quan els factors es creuen.'],
  g(R){const n=R.p([12,18,20,24,28,30,36,40,42,45,48,56,60,72,84,90,96,100]),dv=M.divs(n),pairs=dv.filter(d=>d*d<=n).map(d=>`${d}·${n/d}`);
   if(R.ch(.5))return{q:`Quants divisors té <b>${n}</b>?`,a:{t:'num',v:dv.length},st:[`Parelles: ${n} = ${pairs.join(' = ')}`,`Divisors: ${dv.join(', ')} → <b>${dv.length}</b>`]};
   let no;do no=R.i(4,n-1);while(n%no===0);
@@ -128,7 +128,7 @@ add({id:'n_primers',b:'Divisibilitat',n:'Nombres primers i compostos',
   return{q:`Quin d'estos nombres és <b>primer</b>?`,a:mc(R,String(p),w.map(String)),st:[...w.map(c=>`${c} = ${M.fstr(c).replace(/ · /g,' × ')} → compost`),`${p} només es pot dividir entre 1 i ${p} → <b>primer</b>.`]}}});
 
 add({id:'n_factor',b:'Divisibilitat',n:'Descomposició en factors primers',
- th:['Divideix el nombre entre el primer més menut possible (2, 3, 5, 7…) i repeteix amb el quocient fins arribar a 1.','Escriu els factors com a potències: 360 = 2<sup>3</sup> · 3<sup>2</sup> · 5.'],
+ th:['Dividix el nombre entre el primer més menut possible (2, 3, 5, 7…) i repetix amb el quocient fins arribar a 1.','Escriu els factors com a potències: 360 = 2<sup>3</sup> · 3<sup>2</sup> · 5.'],
  g(R){let a,b,c,n;do{a=R.i(0,5);b=R.i(0,3);c=R.i(0,2);n=2**a*3**b*5**c}while(n<12||n>2000||(a>0)+(b>0)+(c>0)<2);
   const st=[];let m=n;for(const p of[2,3,5])while(m%p===0){st.push(`${fmt(m)} : ${p} = ${fmt(m/p)}`);m/=p}
   return{q:`Descompon <b>${fmt(n)}</b> en factors primers: ${fmt(n)} = 2<sup>?</sup> · 3<sup>?</sup> · 5<sup>?</sup>`,a:{t:'multi',f:[{l:'Exponent del 2',v:a},{l:'Exponent del 3',v:b},{l:'Exponent del 5',v:c}]},st:[...st,`${fmt(n)} = <b>${M.fstr(n)}</b> (si un primer no apareix, l'exponent és 0).`]}}});
@@ -139,7 +139,7 @@ add({id:'n_mcd',b:'Divisibilitat',n:'Màxim comú divisor (mcd)',
   return{q:`Calcula el <b>mcd(${a}, ${b})</b>`,a:{t:'num',v:g},st:[`${a} = ${M.fstr(a)}`,`${b} = ${M.fstr(b)}`,`Factors comuns amb el menor exponent: mcd = <b>${g}</b>`]}}});
 
 add({id:'n_mcm',b:'Divisibilitat',n:'Mínim comú múltiple (mcm)',
- th:['El mcm és el múltiple més menut (sense comptar el 0) que tenen en comú.','Mètode: descompon i agafa els factors <b>comuns i no comuns</b> amb el <b>major</b> exponent.','Exemple: 12 = 2<sup>2</sup>·3, 18 = 2·3<sup>2</sup> → mcm = 2<sup>2</sup>·3<sup>2</sup> = 36.','Problemes de mcm: coses que es repeteixen i volem saber quan coincidiran.'],
+ th:['El mcm és el múltiple més menut (sense comptar el 0) que tenen en comú.','Mètode: descompon i agafa els factors <b>comuns i no comuns</b> amb el <b>major</b> exponent.','Exemple: 12 = 2<sup>2</sup>·3, 18 = 2·3<sup>2</sup> → mcm = 2<sup>2</sup>·3<sup>2</sup> = 36.','Problemes de mcm: coses que es repetixen i volem saber quan coincidiran.'],
  g(R){let a,b;do{a=R.i(4,30);b=R.i(4,30)}while(a===b||M.lcm(a,b)>240||M.lcm(a,b)===Math.max(a,b)&&R.ch(.6));const l=M.lcm(a,b);
   return{q:`Calcula el <b>mcm(${a}, ${b})</b>`,a:{t:'num',v:l},st:[`${a} = ${M.fstr(a)}`,`${b} = ${M.fstr(b)}`,`Comuns i no comuns amb el major exponent: mcm = ${M.fstr(l)} = <b>${l}</b>`]}}});
 

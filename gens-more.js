@@ -6,7 +6,7 @@ const ORD=(R,vals,show,desc)=>{const items=show?vals.map(show):[];const idx=vals
 
 /* ---------- interactius ---------- */
 add({id:'f_pinta',b:'Fraccions',n:'Pinta la fracció',
- th:['El denominador diu en quantes parts iguals es divideix el total.','Si el rectangle té 24 quadrets i vols pintar 3/8: 24 : 8 = 3 quadrets cada part; 3 parts → 9 quadrets.'],
+ th:['El denominador diu en quantes parts iguals es dividix el total.','Si el rectangle té 24 quadrets i vols pintar 3/8: 24 : 8 = 3 quadrets cada part; 3 parts → 9 quadrets.'],
  g(R,L){const d=R.p(R.d===1?[2,3,4]:[3,4,5,6,8]),n=R.i(1,d-1),k=R.p(R.d===1?[1,2]:[2,3]);const tot=d*k;let nx=tot,ny=1;for(const c of [6,5,4,3,2])if(tot%c===0&&tot/c<=12&&c<=tot/c+2){ny=c;nx=tot/c;break}
   if(nx>12){ny=Math.ceil(tot/12);nx=tot/ny}
   return{q:`El rectangle té <b>${tot} quadrets</b>. Pinta ${F(n,d)} del rectangle.`,a:{t:'paint',nx,ny,area:n*k,sol:`${n*k} quadrets (qualsevol)`,C:40},st:[`${tot} : ${d} = ${k} quadrets cada part.`,`${n} parts → ${n} × ${k} = <b>${n*k} quadrets</b>.`]}}});
@@ -24,7 +24,7 @@ add({id:'n_ordtoca',b:'Nombres',n:'Ordena tocant',
   const a=ORD(R,vals,show,desc);return{q:`Ordena de ${desc?'<b>major a menor</b>':'<b>menor a major</b>'} tocant els nombres:`,a,st:[T===2?'Els negatius són menors que el 0; entre negatius, és menor el que està més lluny del 0.':T===1?'Iguala els decimals afegint zeros i compara.':'Compara xifra a xifra des de l\'esquerra.',`<b>${M.show(a)}</b>`]}}});
 
 add({id:'f_ordtoca',b:'Fraccions',n:'Ordena fraccions tocant',
- th:['Passa-les a decimal o redueix-les a denominador comú.','Mateix denominador: ordena pels numeradors.'],
+ th:['Passa-les a decimal o reduïx-les a denominador comú.','Mateix denominador: ordena pels numeradors.'],
  g(R,L){const desc=R.ch(.4);const fs=[];while(fs.length<4){const d=R.p(R.d===1?[4,8]:[2,3,4,5,6,8,10]),n=R.i(1,R.d===3?2*d:d-1);const v=n/d;if(!fs.some(f=>Math.abs(f[2]-v)<1e-9))fs.push([n,d,v])}
   const a=ORD(R,fs.map(f=>f[2]),null,desc);a.items=fs.map(f=>F(f[0],f[1]));return{q:`Ordena de ${desc?'<b>major a menor</b>':'<b>menor a major</b>'}:`,a,st:[`En decimal: ${fs.map(f=>F(f[0],f[1])+' = '+fmt(M.rnd(f[2],3))).join('; ')}.`,`<b>${M.show(a)}</b>`]}}});
 
@@ -47,11 +47,11 @@ add({id:'m_ordmesures',b:'Mesura',n:'Ordena mesures',
 
 /* ---------- estadística (Marc 12, Emma 12) ---------- */
 add({id:'e_moda',b:'Estadística',n:'Moda, mediana i rang',
- th:['<b>Moda</b>: la dada que més es repeteix.','<b>Mediana</b>: ordena les dades; és la del mig (si són parells, la mitjana de les dues del mig).','<b>Rang</b>: dada més gran − dada més menuda.'],
+ th:['<b>Moda</b>: la dada que més es repetix.','<b>Mediana</b>: ordena les dades; és la del mig (si són parells, la mitjana de les dos del mig).','<b>Rang</b>: dada més gran − dada més menuda.'],
  g(R,L){const n=R.p([5,7,9]);const ds=Array.from({length:n},()=>R.i(1,10));const mo=R.i(0,n-1);ds[(mo+1)%n]=ds[mo];const cnt={};ds.forEach(x=>cnt[x]=(cnt[x]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx);
   if(modes.length>1)return this.g(R,L);const s=[...ds].sort((a,b)=>a-b);const T=L==='M'?R.p([0,2]):R.i(0,2);
   const q=`Notes de ${n} alumnes: <b>${ds.join(', ')}</b>. `;
-  if(T===0)return{q:q+'Quina és la <b>moda</b>?',a:{t:'num',v:+modes[0]},st:[`Comptem: ${Object.keys(cnt).map(k=>k+' ('+cnt[k]+')').join(', ')}.`,`La que més es repeteix: <b>${modes[0]}</b>`]};
+  if(T===0)return{q:q+'Quina és la <b>moda</b>?',a:{t:'num',v:+modes[0]},st:[`Comptem: ${Object.keys(cnt).map(k=>k+' ('+cnt[k]+')').join(', ')}.`,`La que més es repetix: <b>${modes[0]}</b>`]};
   if(T===1)return{q:q+'Quina és la <b>mediana</b>?',a:{t:'num',v:s[(n-1)/2]},st:[`Ordenades: ${s.join(', ')}`,`La del mig (posició ${(n+1)/2}): <b>${s[(n-1)/2]}</b>`]};
   return{q:q+'Quin és el <b>rang</b>?',a:{t:'num',v:s[n-1]-s[0]},st:[`Màxim ${s[n-1]}, mínim ${s[0]}.`,`${s[n-1]} − ${s[0]} = <b>${s[n-1]-s[0]}</b>`]}}});
 
@@ -60,12 +60,12 @@ add({id:'e_taulafreq',b:'Estadística',n:'Completa la taula de freqüències',
  g(R,L){const cats=R.sh(['futbol','bàsquet','natació','tenis','handbol']).slice(0,4);const f=cats.map(()=>R.i(2,12));const tot=f.reduce((a,b)=>a+b,0);const k=R.i(0,3);
   if(L==='M'||R.ch(.5)){const tab=`<table style="border-collapse:collapse;margin:8px 0">${cats.map((c,i)=>`<tr><td style="border:1px solid var(--line);padding:4px 10px">${c}</td><td style="border:1px solid var(--line);padding:4px 10px;text-align:right">${i===k?'?':f[i]}</td></tr>`).join('')}<tr><td style="border:1px solid var(--line);padding:4px 10px"><b>Total</b></td><td style="border:1px solid var(--line);padding:4px 10px;text-align:right"><b>${tot}</b></td></tr></table>`;
    return{q:`Esport preferit de la classe:${tab}Quina és la freqüència de <b>${cats[k]}</b>?`,a:{t:'num',v:f[k]},st:[`Total − la resta: ${tot} − ${f.filter((x,i)=>i!==k).join(' − ')}`,`= <b>${f[k]}</b>`]}}
-  const v=M.rnd(f[k]/tot*100,1);return{q:`Esport preferit: ${cats.map((c,i)=>c+' '+f[i]).join(', ')}. Quin <b>percentatge</b> prefereix ${cats[k]}? (arrodonit a les dècimes)`,a:{t:'num',v,u:'%',tol:.051},u:'%',st:[`Total: ${tot}. Relativa: ${f[k]} : ${tot} = ${fmt(M.rnd(f[k]/tot,3))}`,`× 100 = <b>${fmt(v)} %</b>`]}}});
+  const v=M.rnd(f[k]/tot*100,1);return{q:`Esport preferit: ${cats.map((c,i)=>c+' '+f[i]).join(', ')}. Quin <b>percentatge</b> preferix ${cats[k]}? (arrodonit a les dècimes)`,a:{t:'num',v,u:'%',tol:.051},u:'%',st:[`Total: ${tot}. Relativa: ${f[k]} : ${tot} = ${fmt(M.rnd(f[k]/tot,3))}`,`× 100 = <b>${fmt(v)} %</b>`]}}});
 
 /* ---------- triangles (Emma 8) ---------- */
 add({id:'g_isosceles',b:'Geometria',n:'Angles del triangle isòsceles',
  th:['El triangle isòsceles té dos angles iguals (els de la base).','Els tres angles sumen 180°.'],
- g(R,L){const T=R.i(0,1);if(T===0){const a=R.i(20,140)/1;const b=(180-a)/2;if(!Number.isInteger(b))return this.g(R,L);return{q:`En un triangle <b>isòsceles</b>, l'angle desigual fa <b>${a}°</b>. Quant fa cadascun dels altres dos?`,a:{t:'num',v:b,u:'°'},u:'°',st:[`180° − ${a}° = ${180-a}°`,`Es reparteix entre dos angles iguals: ${180-a} : 2 = <b>${b}°</b>`]}}
+ g(R,L){const T=R.i(0,1);if(T===0){const a=R.i(20,140)/1;const b=(180-a)/2;if(!Number.isInteger(b))return this.g(R,L);return{q:`En un triangle <b>isòsceles</b>, l'angle desigual fa <b>${a}°</b>. Quant fa cadascun dels altres dos?`,a:{t:'num',v:b,u:'°'},u:'°',st:[`180° − ${a}° = ${180-a}°`,`Es repartix entre dos angles iguals: ${180-a} : 2 = <b>${b}°</b>`]}}
   const b=R.i(20,85);return{q:`En un triangle <b>isòsceles</b>, cadascun dels angles iguals fa <b>${b}°</b>. Quant fa l'angle desigual?`,a:{t:'num',v:180-2*b,u:'°'},u:'°',st:[`2 × ${b}° = ${2*b}°`,`180° − ${2*b}° = <b>${180-2*b}°</b>`]}}});
 
 add({id:'g_notables',b:'Geometria',n:'Rectes i punts notables',
@@ -97,20 +97,20 @@ add({id:'fn_expressio',b:'Funcions',n:'De la taula a l\'expressió',
   return{q:`La taula correspon a <b>y = m · x + n</b>.${tab}Quant valen m i n?`,a:{t:'multi',f:[{l:'m',v:m},{l:'n',v:n}]},st:[`Cada vegada que x augmenta 1, y augmenta ${m} → m = ${m}.`,`Quan x = 0, y = ${n} → n = ${n}. <b>y = ${m}x${n?' + '+n:''}</b>`]}}});
 
 add({id:'fn_punt',b:'Funcions',n:'Un punt és de la gràfica?',
- th:['Substitueix la x del punt en la fórmula i mira si dona la y del punt.'],
+ th:['Substituïx la x del punt en la fórmula i mira si dona la y del punt.'],
  g(R,L){const m=R.ni(-3,4),n=R.i(-5,5),x=R.i(-4,5),ok=R.ch(.5),y=m*x+n+(ok?0:R.p([-2,-1,1,2]));
   return{q:`El punt <b>(${x}, ${y})</b> és de la gràfica de <b>y = ${m===1?'':m===-1?'−':fmt(m)}x${n<0?' − '+(-n):n?' + '+n:''}</b>?`,a:M.yn(R,ok),st:[`x = ${x} → y = ${fmt(m)} · ${sg(x)} ${n<0?'−':'+'} ${Math.abs(n)} = ${fmt(m*x+n)}`,ok?`Dona ${fmt(y)}: <b>sí</b> és de la gràfica.`:`Dona ${fmt(m*x+n)}, no ${fmt(y)}: <b>no</b> és de la gràfica.`]}}});
 
 /* ---------- 2n ESO: sistemes i volums ---------- */
 add({id:'q_sisgrafic',b:'Àlgebra',n:'Sistemes: mètode gràfic',
- th:['Cada equació és una recta. La solució del sistema és el punt on es tallen.','Si les rectes són paral·leles no hi ha solució; si coincideixen, n\'hi ha infinites.'],
+ th:['Cada equació és una recta. La solució del sistema és el punt on es tallen.','Si les rectes són paral·leles no hi ha solució; si coincidixen, n\'hi ha infinites.'],
  g(R,L){const x=R.i(-4,4),y=R.i(-4,4);const m1=R.p([1,2,-1]),m2=R.p([-2,-1,1/2,3]);if(m1===m2)return this.g(R,L);const n1=y-m1*x,n2=y-m2*x;
   const S=26,O=130,P=(px,py)=>`${O+px*S},${O-py*S}`;let g='';for(let i=-5;i<=5;i++){g+=`<line x1="${O+i*S}" y1="${O-5*S}" x2="${O+i*S}" y2="${O+5*S}" stroke="#dde3ee"/><line x1="${O-5*S}" y1="${O+i*S}" x2="${O+5*S}" y2="${O+i*S}" stroke="#dde3ee"/>`}
   g+=`<line x1="${O-5*S}" y1="${O}" x2="${O+5*S}" y2="${O}" stroke="#555" stroke-width="2"/><line x1="${O}" y1="${O-5*S}" x2="${O}" y2="${O+5*S}" stroke="#555" stroke-width="2"/>`;
   const ln=(m,n,c)=>`<line x1="${P(-5,m*-5+n).split(',')[0]}" y1="${P(-5,m*-5+n).split(',')[1]}" x2="${P(5,m*5+n).split(',')[0]}" y2="${P(5,m*5+n).split(',')[1]}" stroke="${c}" stroke-width="3"/>`;
   g=`<defs><clipPath id="cpq"><rect x="${O-5*S}" y="${O-5*S}" width="${10*S}" height="${10*S}"/></clipPath></defs>`+g+`<g clip-path="url(#cpq)">${ln(m1,n1,'#1f5fbf')}${ln(m2,n2,'#d23b2a')}</g>`;
   const eq=(m,n)=>`y = ${m===1?'':m===-1?'−':fmt(m)}x${n<0?' − '+fmt(-n):n?' + '+fmt(n):''}`;
-  return{q:`Les rectes <b style="color:#1f5fbf">${eq(m1,n1)}</b> i <b style="color:#d23b2a">${eq(m2,n2)}</b> estan dibuixades. Quina és la solució del sistema?`,fig:M.svg(260,260,g,'sm'),a:{t:'multi',f:[{l:'x',v:x},{l:'y',v:y}]},st:['Busca el punt on es tallen les dues rectes.',`Es tallen en (${x}, ${y}): <b>x = ${x}, y = ${y}</b>.`,`Comprova: ${fmt(m1)}·${sg(x)} ${n1<0?'−':'+'} ${fmt(Math.abs(n1))} = ${y} ✓`]}}});
+  return{q:`Les rectes <b style="color:#1f5fbf">${eq(m1,n1)}</b> i <b style="color:#d23b2a">${eq(m2,n2)}</b> estan dibuixades. Quina és la solució del sistema?`,fig:M.svg(260,260,g,'sm'),a:{t:'multi',f:[{l:'x',v:x},{l:'y',v:y}]},st:['Busca el punt on es tallen les dos rectes.',`Es tallen en (${x}, ${y}): <b>x = ${x}, y = ${y}</b>.`,`Comprova: ${fmt(m1)}·${sg(x)} ${n1<0?'−':'+'} ${fmt(Math.abs(n1))} = ${y} ✓`]}}});
 
 add({id:'q_sistipus',b:'Àlgebra',n:'Quantes solucions té el sistema?',
  th:['<b>Una</b> solució (compatible determinat): rectes que es tallen.','<b>Cap</b> (incompatible): rectes paral·leles (mateixa inclinació, diferent nombre).','<b>Infinites</b> (compatible indeterminat): és la mateixa recta multiplicada.'],
@@ -126,7 +126,7 @@ add({id:'v_unitats',b:'Mesura',n:'Unitats de volum i capacitat',
 add({id:'v_superficie',b:'Mesura',n:'Àrea dels cossos geomètrics',
  th:['Cub: 6 cares quadrades → A = 6a².','Ortoedre: A = 2(ab + ac + bc).','Cilindre: A = 2πr² + 2πr·h.'],
  g(R,L){const T=R.i(0,2);if(T===0){const a=R.i(2,12);return{q:`Quina és l'àrea total d'un <b>cub</b> d'aresta ${a} cm?`,a:{t:'num',v:6*a*a,u:'cm²'},u:'cm²',st:[`Una cara: ${a}² = ${a*a} cm²`,`6 cares: <b>${6*a*a} cm²</b>`]}}
-  if(T===1){const a=R.i(2,10),b=R.i(2,10),c=R.i(2,10),A=2*(a*b+a*c+b*c);return{q:`Quina és l'àrea total d'una caixa (ortoedre) de <b>${a} × ${b} × ${c} cm</b>?`,a:{t:'num',v:A,u:'cm²'},u:'cm²',st:[`Cares: ${a*b}, ${a*c} i ${b*c} cm² (cadascuna dues vegades).`,`2 · (${a*b} + ${a*c} + ${b*c}) = <b>${A} cm²</b>`]}}
+  if(T===1){const a=R.i(2,10),b=R.i(2,10),c=R.i(2,10),A=2*(a*b+a*c+b*c);return{q:`Quina és l'àrea total d'una caixa (ortoedre) de <b>${a} × ${b} × ${c} cm</b>?`,a:{t:'num',v:A,u:'cm²'},u:'cm²',st:[`Cares: ${a*b}, ${a*c} i ${b*c} cm² (cadascuna dos vegades).`,`2 · (${a*b} + ${a*c} + ${b*c}) = <b>${A} cm²</b>`]}}
   const r=R.i(1,8),h=R.i(2,15),A=M.rnd(2*3.14*r*r+2*3.14*r*h,2);return{q:`Quina és l'àrea total d'un <b>cilindre</b> de radi ${r} cm i altura ${h} cm? (π = 3,14)`,a:{t:'num',v:A,u:'cm²',tol:.05},u:'cm²',st:[`Bases: 2 · 3,14 · ${r*r} = ${fmt(M.rnd(2*3.14*r*r,2))}`,`Lateral: 2 · 3,14 · ${r} · ${h} = ${fmt(M.rnd(2*3.14*r*h,2))}`,`Total: <b>${fmt(A)} cm²</b>`]}}});
 
 add({id:'pr_volum',b:'Problemes',n:'Problemes de volums',

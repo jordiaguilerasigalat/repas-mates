@@ -1,7 +1,7 @@
 // Unitats del curs de cada alumne i habilitats (generador + nivell) de cada unitat.
-// Nivells: M = 5é, P = 6é, E = 1r ESO, F = 2n ESO.  Per a afegir una habilitat a una unitat, afig el seu id a la llista.
+// Nivells: M = 5è, P = 6è, E = 1r ESO, F = 2n ESO.  Per a afegir una habilitat a una unitat, afig el seu id a la llista.
 window.UNITATS={
- Marc:{curs:'5é de primària',L:'M',u:[
+ Marc:{curs:'5è de primària',L:'M',u:[
   ['1','Els nombres naturals',['n_valor','n_llegir','n_descompon','n_antpost','n_ordenar','n_buit','n_serie','n_entre','n_arrod','n_romans','n_romans2','c_desenes','pr_compra','vf_nat','fl_flaix','rv_estima']],
   ['2','La multiplicació i les potències',['o_distrib','o_factcomu','o_mult','o_multzeros','o_pot','o_comb','o_parentesis','o_estima','c_mental','pr_passos','te_comb','vf_nat','rv_operacio','rv_estima']],
   ['3','La divisió. Múltiples i divisors',['o_div','n_multiples','n_divisors','c_mental','pr_repartir','pr_passos','vf_nat','fl_flaix','rv_operacio']],
@@ -14,7 +14,7 @@ window.UNITATS={
   ['10','Àrees de figures planes',['a_perim','a_area','a_circ','a_compost','a_quad','pr_area','g_comptaarea','g_pintaarea']],
   ['11','El sistema sexagesimal',['s_temps','s_angles','g_angletipus','g_angmesura','g_angfer','g_anglecalc','vf_geo','rv_horari']],
   ['12','Probabilitat i estadística',['e_possible','e_prob','e_freq','e_mitjana','e_grafic','g_coord','rv_grafic']]],
- plus:{L:'P',nom:'Avançat · 6é',u:[
+ plus:{L:'P',nom:'Avançat · 6è',u:[
   ['A1','Enters i potències',['z_pot01','vf_enters','z_comparar','z_suma','z_llevar','z_mult','pr_enters','o_pot','o_parentesis']],
   ['A2','Divisibilitat',['n_primers','n_factor','n_mcd','n_mcm','pr_mcmmcd']],
   ['A3','Fraccions',['f_simpl','f_comparar','f_suma','f_mult','pr_fraccio']],

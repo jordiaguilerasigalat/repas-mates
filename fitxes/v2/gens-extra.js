@@ -2,7 +2,7 @@
 (function(){const{add,fmt,F,mc}=M;const sg=M.sg;
 
 add({id:'f_ordenar',b:'Fraccions',n:'Ordenar fraccions',
- th:['Amb el <b>mateix denominador</b>, ordena pels numeradors.','Amb el <b>mateix numerador</b>, la de denominador més gran és la més menuda.','Si no, compara-les amb la unitat o redueix-les a denominador comú.'],
+ th:['Amb el <b>mateix denominador</b>, ordena pels numeradors.','Amb el <b>mateix numerador</b>, la de denominador més gran és la més menuda.','Si no, compara-les amb la unitat o reduïx-les a denominador comú.'],
  g(R){const d=R.i(5,12),ns=R.sh([...Array(d+3).keys()].slice(1)).slice(0,4);const mn=Math.min(...ns),mx=Math.max(...ns),big=R.ch(.5),t=big?mx:mn;
   return{q:`Quina és la fracció ${big?'<b>més gran</b>':'<b>més menuda</b>'}? ${ns.map(n=>F(n,d)).join(' &nbsp; ')}`,a:mc(R,F(t,d),ns.filter(n=>n!==t).map(n=>F(n,d))),st:[`Totes tenen denominador ${d}: comparem els numeradors ${ns.join(', ')}.`,`La ${big?'més gran':'més menuda'} és <b>${F(t,d)}</b>.`]}}});
 
@@ -19,7 +19,7 @@ add({id:'m_unitat',b:'Mesura',n:'Triar la unitat adequada',
   return{q:`Quina unitat faries servir per a mesurar <b>${c[0]}</b>?`,a:mc(R,c[1],c[2]),st:[`Pensa en la grandària real: la unitat més adequada és <b>${c[1]}</b>.`]}}});
 
 add({id:'m_comparar',b:'Mesura',n:'Comparar mesures',
- th:['Per a comparar dues mesures, passa-les primer a la <b>mateixa unitat</b>.','2,5 kg i 2.300 g → 2.500 g > 2.300 g.'],
+ th:['Per a comparar dos mesures, passa-les primer a la <b>mateixa unitat</b>.','2,5 kg i 2.300 g → 2.500 g > 2.300 g.'],
  g(R){const k=R.p([['kg','g',1000],['km','m',1000],['l','ml',1000],['m','cm',100],['l','cl',100]]);const a=R.i(11,99)/10,b=Math.round(a*k[2])+R.p([-1,1])*R.p([10,50,100,200])*(k[2]/1000<1?0.1:1);
   const A=a*k[2],sym=A>b?'&gt;':A<b?'&lt;':'=',i=A>b?0:A<b?1:2;
   return{q:`Quin signe va entre <b>${fmt(a)} ${k[0]}</b> □ <b>${fmt(b)} ${k[1]}</b>?`,a:{t:'mc',o:['&gt;','&lt;','='],i},st:[`Passem a ${k[1]}: ${fmt(a)} ${k[0]} = ${fmt(A)} ${k[1]}.`,`${fmt(A)} ${sym} ${fmt(b)} → <b>${sym}</b>`]}}});
@@ -58,7 +58,7 @@ add({id:'g_paral',b:'Geometria',n:'Propietats dels paral·lelograms',
   return{q:c[0],a:mc(R,c[1],c[2]),st:[`<b>${c[1]}</b>`]}}});
 
 add({id:'fn_quadrant',b:'Funcions',n:'Quadrants del pla',
- th:['Quadrant I: x positiva, y positiva. II: x negativa, y positiva. III: les dues negatives. IV: x positiva, y negativa.','Si x = 0, el punt està sobre l\'eix Y; si y = 0, sobre l\'eix X.'],
+ th:['Quadrant I: x positiva, y positiva. II: x negativa, y positiva. III: les dos negatives. IV: x positiva, y negativa.','Si x = 0, el punt està sobre l\'eix Y; si y = 0, sobre l\'eix X.'],
  g(R){const x=R.ni(-9,9),y=R.ni(-9,9),q=x>0?(y>0?'I':'IV'):(y>0?'II':'III');
   return{q:`En quin quadrant està el punt <b>(${fmt(x)}, ${fmt(y)})</b>?`,a:{t:'mc',o:['I','II','III','IV'],i:['I','II','III','IV'].indexOf(q)},st:[`x ${x>0?'positiva':'negativa'}, y ${y>0?'positiva':'negativa'} → quadrant <b>${q}</b>.`]}}});
 

@@ -46,11 +46,11 @@ add({id:'g_regle',b:'Mesura',n:'Mesura amb el regle',
   const v=len/10;return{q:`Quant mesura el segment blau? Respon en <b>centímetres</b>${R.d>1?' (amb decimals si cal)':''}.`,fig:M.svg(10*S+2*o,124,s),a:{t:'num',v,u:'cm'},u:'cm',st:[st?`El segment comença al ${st} i acaba al ${fmt(end/10)}.`:`El segment comença al 0 i acaba al ${fmt(end/10)}.`,...(st?[`${fmt(end/10)} − ${st} = ${fmt(v)}`]:[]),`Mesura <b>${fmt(v)} cm</b> (${len} mm).`]}}});
 
 add({id:'g_eixos',b:'Geometria',n:'Eixos de simetria de les figures',
- th:['Un eix de simetria divideix la figura en dues parts que coincideixen si la doblegues.','Un polígon regular de n costats té n eixos de simetria.','El rectangle en té 2; el quadrat, 4; el triangle isòsceles, 1; el cercle, infinits.'],
+ th:['Un eix de simetria dividix la figura en dos parts que coincidixen si la doblegues.','Un polígon regular de n costats té n eixos de simetria.','El rectangle en té 2; el quadrat, 4; el triangle isòsceles, 1; el cercle, infinits.'],
  g(R,L){const T=R.p([['quadrat',4],['rectangle (no quadrat)',2],['triangle equilàter',3],['triangle isòsceles',1],['triangle escalé',0],['rombe (no quadrat)',2],['pentàgon regular',5],['hexàgon regular',6],['trapezi isòsceles',1],['romboide',0],['octàgon regular',8]]);
   const P={'quadrat':[[0,0],[1,0],[1,1],[0,1]],'rectangle (no quadrat)':[[0,0],[1.7,0],[1.7,1],[0,1]],'rombe (no quadrat)':[[.8,0],[1.6,.55],[.8,1.1],[0,.55]],'triangle isòsceles':[[.5,0],[1,1.4],[0,1.4]],'triangle escalé':[[.2,0],[1.6,1.1],[0,1.1]],'trapezi isòsceles':[[.4,0],[1.2,0],[1.6,1],[0,1]],'romboide':[[.5,0],[1.8,0],[1.3,1],[0,1]]};
   const reg=n=>Array.from({length:n},(_,i)=>[Math.cos(2*Math.PI*i/n-Math.PI/2)*.7+.7,Math.sin(2*Math.PI*i/n-Math.PI/2)*.7+.7]);
   const pts=P[T[0]]||reg(T[0]==='triangle equilàter'?3:T[0].startsWith('pent')?5:T[0].startsWith('hex')?6:8);
   const sc=110,svgp=pts.map(([x,y])=>`${20+x*sc},${20+y*sc}`).join(' ');
-  return{q:`Quants <b>eixos de simetria</b> té este ${T[0].replace(/ \(.*\)/,'')}?`,fig:M.svg(240,200,`<polygon points="${svgp}" fill="var(--c,#1f5fbf)" fill-opacity=".25" stroke="var(--c,#1f5fbf)" stroke-width="3"/>`,'sm'),a:{t:'num',v:T[1]},st:[`Imagina que doblegues la figura per una línia: les dues parts han de coincidir.`,`El ${T[0]} té <b>${T[1]}</b> eix${T[1]===1?'':'os'} de simetria.`]}}});
+  return{q:`Quants <b>eixos de simetria</b> té este ${T[0].replace(/ \(.*\)/,'')}?`,fig:M.svg(240,200,`<polygon points="${svgp}" fill="var(--c,#1f5fbf)" fill-opacity=".25" stroke="var(--c,#1f5fbf)" stroke-width="3"/>`,'sm'),a:{t:'num',v:T[1]},st:[`Imagina que doblegues la figura per una línia: les dos parts han de coincidir.`,`El ${T[0]} té <b>${T[1]}</b> eix${T[1]===1?'':'os'} de simetria.`]}}});
 })();

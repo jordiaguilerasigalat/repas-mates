@@ -2,11 +2,11 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612091830">
+<meta name="app-version" content="202612092220">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
-<meta name="description" content="Repàs de matemàtiques per a 5é de primària i 1r d'ESO: exercicis que no s'acaben, explicacions pas a pas, geometria interactiva i repetició espaiada.">
+<meta name="description" content="Repàs de matemàtiques per a 5è de primària i 1r d'ESO: exercicis que no s'acaben, explicacions pas a pas, geometria interactiva i repetició espaiada.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -233,8 +233,8 @@ body{padding-bottom:76px}
    <div class="card today">
     <div>
      <h2>O tria tu</h2>
-     <p id="todayTxt">Sessió d'avui (10 exercicis variats), repte de problemes o repassar les errades.</p>
-     <div class="row"><button class="btn alt" id="goDaily">Sessió d'avui</button><button class="btn alt" id="goProb">Repte de problemes</button><button class="btn alt" id="goErr">Les meues errades</button></div>
+     <p id="todayTxt">Sessió d'hui (10 exercicis variats), repte de problemes o repassar les errades.</p>
+     <div class="row"><button class="btn alt" id="goDaily">Sessió d'hui</button><button class="btn alt" id="goProb">Repte de problemes</button><button class="btn alt" id="goErr">Les meues errades</button></div>
     </div>
     <svg viewBox="0 0 140 130" aria-hidden="true"><rect x="10" y="14" width="96" height="108" rx="8" fill="var(--c)"/><rect x="18" y="22" width="80" height="92" rx="4" fill="#fff"/>
      <g stroke="#cfdcf3" stroke-width="1"><path d="M18 38h80M18 54h80M18 70h80M18 86h80M18 102h80M34 22v92M50 22v92M66 22v92M82 22v92"/></g>
@@ -271,13 +271,13 @@ body{padding-bottom:76px}
    <div class="row" style="margin-top:12px"><button class="btn alt" id="goRep">Informe per a pares</button></div>
    <div class="row opts" style="margin-top:12px"><label><input type="checkbox" id="optBig"> Lletra més gran</label><label><input type="checkbox" id="optHc"> Alt contrast</label><label><input type="checkbox" id="optSnd"> Sons i animació en encertar</label></div>
    <div class="row" style="margin-top:12px" id="resetRow"></div>
-   <div class="row" style="margin-top:8px"><button class="btn alt sm" id="expBtn">Desa una còpia del progrés (fitxer)</button><button class="btn alt sm" id="impBtn">Recupera una còpia</button><input type="file" id="impF" accept=".json,application/json" hidden><span class="note" id="ioMsg"></span></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt sm" id="expBtn">Guarda una còpia del progrés (fitxer)</button><button class="btn alt sm" id="impBtn">Recupera una còpia</button><input type="file" id="impF" accept=".json,application/json" hidden><span class="note" id="ioMsg"></span></div>
   </div>
  </section>
 
  <section id="unit" hidden>
   <div class="sheet">
-   <div class="qtop"><span class="qlabel" id="uLabel"></span><span class="row" id="thBtns"><button class="btn alt sm" id="uPrint">Imprimeix</button><button class="btn alt sm" id="uBack">Torna</button></span></div>
+   <div class="qtop"><span class="qlabel" id="uLabel"></span><span class="row" id="thBtns"><button class="btn alt sm" id="uPrint">Imprimix</button><button class="btn alt sm" id="uBack">Torna</button></span></div>
    <h2 class="q" id="uTitle" style="margin-top:14px;font-size:30px"></h2>
    <div id="uGo"></div>
    <div id="uInfo"></div>
@@ -288,13 +288,13 @@ body{padding-bottom:76px}
 
  <section id="resum" hidden>
   <div class="sheet">
-   <div class="qtop"><span class="qlabel" id="rsLabel"></span><span class="row" id="rsBtns"><button class="btn sm" id="rsPrint">Imprimeix</button><button class="btn alt sm" id="rsBack">Torna</button></span></div>
+   <div class="qtop"><span class="qlabel" id="rsLabel"></span><span class="row" id="rsBtns"><button class="btn sm" id="rsPrint">Imprimix</button><button class="btn alt sm" id="rsBack">Torna</button></span></div>
    <div id="rsOut"></div>
   </div>
  </section>
  <section id="report" hidden>
   <div class="sheet rep">
-   <div class="qtop"><span class="qlabel">Informe per a pares</span><span class="row" id="repBtns"><button class="btn alt sm" id="repPrint">Imprimeix</button><button class="btn alt sm" id="repBack">Torna</button></span></div>
+   <div class="qtop"><span class="qlabel">Informe per a pares</span><span class="row" id="repBtns"><button class="btn alt sm" id="repPrint">Imprimix</button><button class="btn alt sm" id="repBack">Torna</button></span></div>
    <div id="repOut"></div>
   </div>
  </section>
