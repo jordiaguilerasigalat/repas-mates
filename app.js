@@ -25,11 +25,11 @@ const lvl=k=>{const s=st(k);return s?Math.min(s.b,4)/4:0};
 const mastery=u=>{const ks=skills(u);return ks.reduce((a,k)=>a+lvl(k),0)/ks.length};
 const curUnit=()=>S.unit[S.who]||'1';
 const streak=()=>{const ds=new Set(P().days);let d=today();if(!ds.has(d))d--;let n=0;while(ds.has(d)){n++;d--}return n};
-function record(k,ok,seed,helped){const p=P(),d=today();const s=p.sk[k]||(p.sk[k]={b:0,d:d,n:0,ok:0,last:null});
+function record(k,ok,seed,helped,pb){const p=P(),d=today();const s=p.sk[k]||(p.sk[k]={b:0,d:d,n:0,ok:0,last:null});
  s.n++;p.n++;if(ok){s.ok++;p.ok++}
  if(ok&&!helped){s.b=Math.min(s.b+1,GAP.length-1);s.d=d+GAP[s.b]}else if(ok){s.d=d+1}else{s.b=Math.max(0,s.b-2);s.d=d+1}
  s.last=ok?1:0;
- if(!ok){p.err=p.err.filter(e=>!(e.k===k&&e.s===seed));p.err.push({k,s:seed});if(p.err.length>40)p.err.shift()}
+ if(!ok){p.err=p.err.filter(e=>!(e.k===k&&e.s===seed));p.err.push({k,s:seed,pb:pb?{q:pb.q,fig:pb.fig,proto:pb.proto,a:pb.a,st:pb.st,u:pb.u}:null});if(p.err.length>40)p.err.shift()}
  if(!p.days.includes(d)){p.days.push(d);if(p.days.length>400)p.days.shift()}save()}
 const gen=(k,seed)=>{const g=gOf(k);return g.g(M.rng(seed),LOf(k))};
 
@@ -66,23 +66,39 @@ function start(kind,arg){let list=[],label='';const d=today();
   let ks=due.concat(curNew.slice(0,Math.max(3,7-due.length)));for(const k of fresh){if(ks.length>=10)break;ks.push(k)}
   for(const k of shuf(all)){if(ks.length>=10)break;ks.push(k)}
   list=shuf(ks.slice(0,10)).map(k=>({k,s:rseed()}));label="Sessió d'avui"}
- else if(kind==='err'){list=shuf(P().err).slice(0,10).map(e=>({k:e.k,s:e.s,re:1}));label='Les meues errades'}
+ else if(kind==='err'){list=shuf(P().err.filter(e=>G[e.k.split('|')[0]])).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label='Les meues errades'}
  else if(kind==='prob'){const pk=allSkills().filter(k=>k.startsWith('pr_'));list=Array.from({length:6},(_,i)=>({k:shuf(pk)[0],s:rseed()}));label='Repte de problemes'}
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
  Q={kind,arg,list,i:0,ok:0,miss:[],label,med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
-function renderQ(){const it=Q.list[Q.i];const pb=gen(it.k,it.s);Q.pb=pb;Q.done=false;Q.helped=0;
+function renderQ(){const it=Q.list[Q.i];const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s);Q.pb=pb;Q.done=false;Q.helped=0;
  $('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%';
  $('#qIns').textContent=Q.kind==='skill'?'':gOf(it.k).n;
  $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';
  const h=$('#qA');Q.w=(W[pb.a.t]||W.num)(h,pb.a,pb,submit);
  if(!Q.w.auto)h.insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:12px"><button class="btn" id="chk">Comprova</button></div>`);
  const c=$('#chk');if(c)c.onclick=submit;
+ keypad(h);
  h.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}}));
  const fi=h.querySelector('input,svg.w');if(fi&&window.matchMedia('(pointer:fine)').matches)setTimeout(()=>fi.focus(),60);
  $('#help').className='help';$('#help').innerHTML='';$('#helpBtn').hidden=false;$('#helpBtn').textContent='Ajuda pas a pas';
  const fb=$('#fb');fb.className='fb';fb.innerHTML='';$('#next').hidden=true}
+/* teclat numèric en pantalla (mòbils i tauletes, o si es demana) */
+const coarse=()=>window.matchMedia('(pointer:coarse)').matches;
+function keypad(h){const ins=[...h.querySelectorAll('input.n')];if(!ins.length||Q.pb.a.t==='txt')return;let cur=ins[0];
+ ins.forEach(i=>i.addEventListener('focus',()=>cur=i));const on=coarse()||S.kp;
+ if(coarse())ins.forEach(i=>i.setAttribute('inputmode','none'));
+ const keys=['7','8','9','4','5','6','1','2','3','−','0',','];
+ const box=document.createElement('div');box.className='kp';box.hidden=!on;
+ box.innerHTML=keys.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')+'<button type="button" data-k="del" aria-label="Esborra">⌫</button>'+(ins.length>1?'<button type="button" data-k="next">Següent casella</button>':'');
+ const tg=document.createElement('button');tg.type='button';tg.className='kptg';tg.textContent=on?'Amaga el teclat':'Teclat en pantalla';
+ tg.onclick=()=>{box.hidden=!box.hidden;S.kp=!box.hidden;save();tg.textContent=box.hidden?'Teclat en pantalla':'Amaga el teclat'};
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur.disabled)return;const k=b.dataset.k;
+  if(k==='del')cur.value=cur.value.slice(0,-1);else if(k==='next'){cur=ins[(ins.indexOf(cur)+1)%ins.length]}
+  else if(k==='−'){cur.value=cur.value.startsWith('−')||cur.value.startsWith('-')?cur.value.slice(1):'−'+cur.value}else cur.value+=k;
+  ins.forEach(i=>i.classList.toggle('kpcur',i===cur))});
+ ins[0].classList.toggle('kpcur',on);const anchor=h.querySelector('.ans');anchor.after(box);box.before(tg)}
 function helpStep(){if(Q.done)return;const st=Q.pb.st||[];const n=Math.min(st.length-1,Q.helped+1);if(st.length<2&&Q.helped>=1)return;
  Q.helped=Math.max(1,n);const shown=st.slice(0,Math.max(1,st.length>1?n:1));
  $('#help').className='help show';$('#help').innerHTML=`<b>Pistes</b><ol>${shown.map(s=>`<li>${s}</li>`).join('')}</ol>`;
@@ -92,8 +108,8 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  const bad=v=>v!=null&&String(v).trim()&&isNaN(M.parse(v));const gv=Q.w.get();
  if((Q.pb.a.t==='num'&&bad(gv))||(Q.pb.a.t==='multi'&&gv.some(bad))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800.000 o 3,5).</b>';return}
  Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);
- record(it.k,ok,it.s,Q.helped>0);if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
- Q.w.lock(ok);const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
+ record(it.k,ok,it.s,Q.helped>0,pb);if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
+ Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');
  fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
   ${pb.st&&pb.st.length?`<details ${ok?'':'open'}><summary><b>Com es resol</b></summary><ol>${pb.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;

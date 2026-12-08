@@ -1,0 +1,18 @@
+// Comprova tots els generadors: no peten, no tenen "undefined"/NaN, la resposta correcta es dona per bona,
+// les opcions de test no es repeteixen, i totes les habilitats de unitats.js existeixen.
+global.window=global;const fs=require('fs'),path=require('path');const d=path.join(__dirname,'..');
+const files=[...fs.readFileSync(path.join(d,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>!['widgets.js','app.js'].includes(f));
+for(const f of files)eval(fs.readFileSync(path.join(d,f),'utf8'));
+const N=+process.env.N||300;let bad=0;const fail=(...a)=>{console.log('ERROR',...a);bad++};
+function correct(a){switch(a.t){case'num':return M.fmt(a.v);case'frac':return{n:String(a.n),d:String(a.d)};case'mc':return a.i;case'multi':return a.f.map(f=>M.fmt(f.v));case'txt':return a.v[0];case'angle':return a.v;
+ case'rect':{for(let w=1;w<=12;w++)for(let h=1;h<=8;h++)if(a.w!=null?(w===a.w&&h===a.h):((a.area==null||w*h===a.area)&&(a.per==null||2*(w+h)===a.per)))return{w,h};return null}
+ case'line':return a.v;case'point':return{x:a.x,y:a.y}}}
+const ids=new Set();
+for(const g of M.G){if(ids.has(g.id))fail('id repetit',g.id);ids.add(g.id);
+ for(const L of['M','P','E','F'])for(let s=1;s<=N;s++){let p;try{p=g.g(M.rng(s*7919+L.charCodeAt(0)),L)}catch(e){fail(g.id,L,s,e.message);break}
+  const str=JSON.stringify(p);if(/undefined|NaN|Infinity|\[object/.test(str)){fail(g.id,L,s,'text estrany',str.slice(0,200));break}
+  if(!p.st||!p.st.length){fail(g.id,L,s,'sense passos');break}
+  if(p.a.t==='mc'&&(p.a.i<0||new Set(p.a.o).size!==p.a.o.length||p.a.o.length<2)){fail(g.id,L,s,'opcions',p.a.o);break}
+  const c=correct(p.a);if(c==null||!M.check(p.a,c)){fail(g.id,L,s,'la resposta correcta no passa',JSON.stringify(p.a));break}}}
+for(const w in UNITATS)for(const u of[...UNITATS[w].u,...UNITATS[w].plus.u])for(const g of u[2])if(!ids.has(g))fail('unitats.js:',w,u[0],'no existeix',g);
+console.log(`${M.G.length} generadors, ${N} casos per nivell: ${bad?bad+' errors':'tot correcte'}`);process.exit(bad?1:0);
