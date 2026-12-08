@@ -38,7 +38,7 @@ function renderHead(){document.body.dataset.who=S.who;
  $('#who').innerHTML=Object.keys(UN).map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${w}">${w}<small>${UN[w].curs}</small></button>`).join('');
  $('#sub').textContent=`${UN[S.who].curs} · ${UN[S.who].llibre}`;
  $('#plus').checked=!!S.plus[S.who];$('#plusTxt').textContent=`Mostra també el nivell avançat (${UN[S.who].plus.nom.split('· ')[1]})`}
-function renderHome(){renderHead();const p=P();
+function renderHome(){renderHead();const p=P();$('#fxLink').href='fitxes.html?a='+S.who;
  $('#stStreak').textContent=streak();$('#stDone').textContent=p.n;$('#stAcc').textContent=p.n?Math.round(p.ok/p.n*100)+'%':'–';
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';$('#goErr').disabled=!p.err.length;
@@ -89,7 +89,9 @@ function helpStep(){if(Q.done)return;const st=Q.pb.st||[];const n=Math.min(st.le
  if(shown.length>=st.length-1)$('#helpBtn').hidden=true;else $('#helpBtn').textContent='Una altra pista'}
 const PRAISE=['Molt bé!','Perfecte!','Genial!','Correcte!','Així es fa!'];
 function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i.focus();return}
- Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,Q.w.get());
+ const bad=v=>v!=null&&String(v).trim()&&isNaN(M.parse(v));const gv=Q.w.get();
+ if((Q.pb.a.t==='num'&&bad(gv))||(Q.pb.a.t==='multi'&&gv.some(bad))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800.000 o 3,5).</b>';return}
+ Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);
  record(it.k,ok,it.s,Q.helped>0);if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
  Q.w.lock(ok);const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');

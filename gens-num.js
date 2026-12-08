@@ -15,7 +15,7 @@ add({id:'n_valor',b:'Nombres',n:'Valor de posició de les xifres',
  th:['Cada xifra val diferent segons la posició: <b>U</b> unitats, <b>D</b> desenes (10), <b>C</b> centenes (100), <b>UM</b> unitats de miler (1.000), <b>DM</b> (10.000), <b>CM</b> (100.000), <b>U. de milió</b> (1.000.000)…','Exemple: en 3.<b>4</b>71.025 el 4 està en les centenes de miler: val 400.000.'],
  g(R,L){const n=R.i(L==='M'?100000:1000000,L==='M'?99999999:999999999),s=String(n);let p;do p=R.i(1,s.length-1);while(s[s.length-1-p]==='0');
   const d=+s[s.length-1-p];const html=fmt(n).replace(/\d/g,(()=>{let k=s.length;return c=>(--k===p?`<u>${c}</u>`:c)})());
-  return{q:`Quin valor té la xifra subratllada en <b>${html}</b>?`,a:{t:'num',v:d*10**p},
+  return{q:`Quin valor té, <b>en unitats</b>, la xifra subratllada en <b>${html}</b>? <i>(Escriu-ho amb xifres: per exemple, si val 3 centenes, escriu 300.)</i>`,a:{t:'num',v:d*10**p},
    st:[`La xifra ${d} està en la posició de les <b>${POS[p]}</b>.`,`Les ${POS[p]} valen ${fmt(10**p)}, així que ${d} × ${fmt(10**p)} = <b>${fmt(d*10**p)}</b>.`]}}});
 
 add({id:'n_llegir',b:'Nombres',n:'Llegir i escriure nombres grans',

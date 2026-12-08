@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitxes de mates</title>
+<meta name="claude:search" content="Fitxes de matemàtiques per imprimir, 20 per unitat del llibre, generades amb exercicis variats i problemes, amb solucionari pas a pas al final. Es tria l'alumne i la unitat i s'imprimeixen en fulls DIN A4.">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2033;--mute:#5d6280;--line:#d9dce8;--soft:#f2f5fb;--c:#1f5fbf;--paper:#fff;--ok:#1d8a4e}
+body[data-who=Emma]{--c:#0f7f86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#eef1f7;color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif}
+button,select{font:inherit}
+.bar{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar h1{margin:0 12px 0 0;font-size:24px;font-weight:900}
+.bar select{border:0;border-radius:10px;padding:8px 10px;min-height:44px;font-weight:700;max-width:100%}
+.bar label{display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px}
+.bar input{width:20px;height:20px}
+.btn{border:0;border-radius:12px;padding:8px 16px;min-height:44px;font-weight:900;background:#fff;color:var(--c);cursor:pointer}
+.bar a{color:#fff;font-weight:800}
+.pages{padding:20px 0 60px}
+.page{background:var(--paper);width:min(210mm,100% - 24px);margin:0 auto 20px;padding:14mm 14mm 12mm;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:4px}
+.hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:3px solid var(--c);padding-bottom:6px;margin-bottom:10px}
+.hd h2{margin:0;font-size:20px;font-weight:900;color:var(--c)}
+.hd p{margin:2px 0 0;font-size:13px;color:var(--mute);font-weight:700}
+.nm{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.nm span{display:inline-block;border-bottom:1.5px solid var(--ink);width:150px;margin-left:4px}
+.dots{color:var(--c);letter-spacing:2px;font-size:15px}
+ol.ex{margin:0;padding-left:1.6em;display:grid;gap:4px}
+ol.ex>li{break-inside:avoid;padding:6px 0;border-bottom:1px dashed var(--line)}
+ol.ex>li::marker{font-weight:900;color:var(--c)}
+.kind{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:none;display:block}
+.qq{font-weight:700;font-size:15.5px}
+.qq b{color:var(--ink)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-weight:900}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px 1px}.fr>span:last-child{padding:1px 3px 0}
+svg.fig{display:block;max-width:100%;height:auto;max-height:105px;width:auto;color:var(--ink);margin:4px 0}
+svg.fig.sm{max-height:110px}
+.fig.w{max-height:210px;border:1px solid var(--line);border-radius:6px}
+.tb{border-collapse:collapse;margin:6px 0;font-size:14px}.tb th,.tb td{border:1.5px solid var(--line);padding:3px 9px;text-align:center}
+.blank{display:inline-block;border-bottom:1.5px solid var(--ink);min-width:110px;height:1.2em;margin:4px 6px 0 0;vertical-align:bottom}
+.bf{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:middle;margin-top:4px}.bf i{display:block;width:44px;height:22px;border:1.5px solid var(--ink);border-radius:4px}.bf hr{width:52px;border:0;border-top:2px solid var(--ink);margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;font-weight:700}
+.opts span::before{content:"☐ ";color:var(--mute)}
+.work{height:30px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:12px 12px;border-radius:4px;margin-top:6px;opacity:.7}
+.work.big{height:58px}
+.sol h2{color:var(--ok)}
+.sol ol{padding-left:1.6em;margin:0;font-size:13.5px;display:grid;gap:6px}
+.sol .fx{break-inside:avoid;margin-bottom:10px}
+.sol h3{margin:8px 0 4px;font-size:15px;color:var(--c)}
+.sol .st{color:var(--mute);font-size:12.5px}
+.ft{font-size:11px;color:var(--mute);margin-top:8px;text-align:right}
+@media print{body{background:#fff}.bar{display:none!important}.pages{padding:0}.page{box-shadow:none;margin:0;width:auto;padding:0;page-break-after:always;border-radius:0}@page{size:A4;margin:12mm}}
+</style>
+</head>
+<body data-who="Marc">
+<div class="bar">
+ <h1>Fitxes de mates</h1>
+ <select id="who" aria-label="Alumne"></select>
+ <select id="unit" aria-label="Unitat"></select>
+ <select id="which" aria-label="Fitxa"></select>
+ <label><input type="checkbox" id="sol" checked> Solucionari</label>
+ <button class="btn" id="print">Imprimeix</button>
+ <a href="index.html">Torna a la web</a>
+</div>
+<div class="pages" id="out"></div>
+
+<script src="motor.js"></script>
+<script src="gens-num.js"></script>
+<script src="gens-marc.js"></script>
+<script src="gens-fra.js"></script>
+<script src="gens-geo.js"></script>
+<script src="gens-alg.js"></script>
+<script src="unitats.js"></script>
+<script src="widgets.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
+const NFX=20,NEX=8;
+let who='Marc';try{const q=new URLSearchParams(location.search);if(UN[q.get('a')])who=q.get('a')}catch(e){}
+const unitsOf=w=>UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L})).concat(UN[w].plus.u.map(([id,n,gs])=>({id,n,gs,L:UN[w].plus.L,plus:1})));
+// llavor fixa: la mateixa fitxa sempre ix igual (per a poder tornar-la a imprimir)
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function fitxa(w,u,n){const R=M.rng(hash(w+u.id+'#'+n));const gs=u.gs.filter(g=>G[g]);const prob=gs.filter(g=>g.startsWith('pr_')),rest=gs.filter(g=>!g.startsWith('pr_'));
+ const lvl=n<=7?1:n<=14?2:3;const list=[];let pool=R.sh(rest.length?rest:gs);
+ while(list.length<NEX-(prob.length?(lvl===3?2:1):0)){if(!pool.length)pool=R.sh(rest.length?rest:gs);list.push(pool.shift())}
+ if(prob.length){const pp=R.sh(prob);list.push(pp[0]);if(lvl===3)list.push(pp[1]||pp[0])}
+ return{lvl,ex:list.map((g,i)=>{const p=G[g].g(M.rng(hash(w+u.id+n+'-'+i)),u.L);return{g,p}})}}
+// versió impresa de cada tipus de resposta
+function staticW(t,a,p){const d=document.createElement('div');W[t](d,a,p,()=>{});d.querySelectorAll('.wtip,#mk,#hd,#rc,#mv').forEach(e=>e.remove());const s=d.querySelector('svg');if(s){s.removeAttribute('tabindex');s.removeAttribute('style');s.classList.add('w')}return d.innerHTML}
+function ansBox(p){const a=p.a,u=p.u||a.u||'';
+ switch(a.t){
+  case'mc':return`<div class="opts">${a.o.map(o=>`<span>${o}</span>`).join('')}</div>`;
+  case'frac':return`<div><span class="bf"><i></i><hr><i></i></span></div>`;
+  case'multi':return`<div>${a.f.map(f=>`${f.l?`<small><b>${f.l}</b></small> `:''}<span class="blank"></span>`).join(' ')}</div>`;
+  case'angle':return`<div class="work big"></div><p class="kind">Fes-ho amb el transportador i el regle en el quadern o en el requadre.</p>`;
+  case'rect':case'line':case'point':return staticW(a.t,a,p);
+  default:return`<div><span class="blank"></span>${u?` <b>${u}</b>`:''}</div>`}}
+function page(w,u,n){const f=fitxa(w,u,n);const dots='●'.repeat(f.lvl)+'○'.repeat(3-f.lvl);
+ return`<section class="page"><div class="hd"><div><h2>${u.plus?'Avançat':'Unitat '+u.id} · ${u.n}</h2><p>Fitxa ${n} de ${NFX} · ${UN[w].curs} · dificultat <span class="dots">${dots}</span></p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span></div></div>
+ <ol class="ex">${f.ex.map(({g,p})=>{const fig=p.proto!=null?W.proto(p.proto):p.fig||'';const big=g.startsWith('pr_')||['o_mult','o_div','o_comb','z_comb','f_comb','a_eq','o_multzeros','d_div','d_mult'].includes(g);
+  return`<li><span class="kind">${G[g].n}</span><div class="qq">${p.q}</div>${fig}${ansBox(p)}${p.a.t==='angle'||['rect','line','point'].includes(p.a.t)?'':`<div class="work ${big?'big':''}"></div>`}</li>`}).join('')}</ol>
+ <p class="ft">Repàs de mates · ${w}</p></section>`}
+function solPage(w,u,ns){return`<section class="page sol"><div class="hd"><div><h2>Solucionari · ${u.plus?'Avançat':'Unitat '+u.id} · ${u.n}</h2><p>${UN[w].curs}</p></div></div>
+ ${ns.map(n=>{const f=fitxa(w,u,n);return`<div class="fx"><h3>Fitxa ${n}</h3><ol>${f.ex.map(({p})=>`<li><b>${M.show(p.a)}</b>${p.st&&p.st.length>1?`<div class="st">${p.st.slice(-2).join(' · ')}</div>`:''}</li>`).join('')}</ol></div>`}).join('')}</section>`}
+function render(){document.body.dataset.who=who;const us=unitsOf(who);const uid=$('#unit').value||us[0].id;const u=us.find(x=>x.id===uid)||us[0];
+ const wh=$('#which').value||'all';const ns=wh==='all'?Array.from({length:NFX},(_,i)=>i+1):[+wh];
+ $('#out').innerHTML=ns.map(n=>page(who,u,n)).join('')+($('#sol').checked?solPage(who,u,ns):'')}
+function fillSel(){$('#who').innerHTML=Object.keys(UN).map(w=>`<option ${w===who?'selected':''}>${w}</option>`).join('');
+ $('#unit').innerHTML=unitsOf(who).map(u=>`<option value="${u.id}">${u.plus?'Avançat '+u.id.slice(1):'Unitat '+u.id}: ${u.n}</option>`).join('');
+ $('#which').innerHTML=`<option value="all">Totes (${NFX} fitxes)</option>`+Array.from({length:NFX},(_,i)=>`<option value="${i+1}">Fitxa ${i+1}</option>`).join('')}
+$('#who').onchange=e=>{who=e.target.value;fillSel();render()};$('#unit').onchange=render;$('#which').onchange=render;$('#sol').onchange=render;
+$('#print').onclick=()=>window.print();
+fillSel();render();
+}
+</script>
+</body>
+</html>
