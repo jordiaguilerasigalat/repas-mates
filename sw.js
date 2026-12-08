@@ -1,4 +1,4 @@
-const V="mates-v202612082000";const CORE=["./","./index.html","./motor.js","./gens-num.js","./gens-marc.js","./gens-fra.js","./gens-geo.js","./gens-alg.js","./gens-extra.js","./unitats.js","./widgets.js","./app.js","./fitxes.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
+const V="mates-v202612082015";const CORE=["./","./index.html","./motor.js","./gens-num.js","./gens-marc.js","./gens-fra.js","./gens-geo.js","./gens-alg.js","./gens-extra.js","./unitats.js","./widgets.js","./app.js","./fitxes.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);

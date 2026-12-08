@@ -21,6 +21,11 @@ button,select{font:inherit}
 .btn{border:0;border-radius:12px;padding:8px 16px;min-height:44px;font-weight:900;background:#fff;color:var(--c);cursor:pointer}
 .bar a{color:#fff;font-weight:800}
 .pages{padding:20px 0 60px}
+.nums{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:14px max(4vw,16px) 0}
+.nums button{min-width:46px;min-height:44px;border:2px solid #d0d6e6;background:#fff;border-radius:10px;font-weight:900;color:var(--ink);cursor:pointer}
+.nums button.on{background:var(--c);border-color:var(--c);color:#fff}
+.nums button.all{padding:0 12px;font-weight:700}
+@media print{.nums{display:none}}
 .page{background:var(--paper);width:min(210mm,100% - 24px);margin:0 auto 20px;padding:14mm 14mm 12mm;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:4px}
 .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:3px solid var(--c);padding-bottom:6px;margin-bottom:10px}
 .hd h2{margin:0;font-size:20px;font-weight:900;color:var(--c)}
@@ -65,6 +70,7 @@ svg.fig.sm{max-height:110px}
  <button class="btn" id="print">Imprimeix</button>
  <a href="index.html">Torna a la web</a>
 </div>
+<nav class="nums" id="nums" aria-label="Fitxes de la unitat"></nav>
 <div class="pages" id="out"></div>
 
 <script src="motor.js"></script>
@@ -80,7 +86,7 @@ svg.fig.sm{max-height:110px}
 {
 const $=s=>document.querySelector(s);const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
 const NFX=20,NEX=8;
-let who='Marc',U0='';try{const q=new URLSearchParams(location.search);if(UN[q.get('a')])who=q.get('a');U0=q.get('u')||''}catch(e){}
+let who='Marc',U0='',F0='';try{const q=new URLSearchParams(location.search);if(UN[q.get('a')])who=q.get('a');U0=q.get('u')||'';F0=q.get('f')||''}catch(e){}
 const unitsOf=w=>UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L})).concat(UN[w].plus.u.map(([id,n,gs])=>({id,n,gs,L:UN[w].plus.L,plus:1})));
 // llavor fixa: la mateixa fitxa sempre ix igual (per a poder tornar-la a imprimir)
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
@@ -108,13 +114,15 @@ function solPage(w,u,ns){return`<section class="page sol"><div class="hd"><div><
  ${ns.map(n=>{const f=fitxa(w,u,n);return`<div class="fx"><h3>Fitxa ${n}</h3><ol>${f.ex.map(({p})=>`<li><b>${M.show(p.a)}</b>${p.st&&p.st.length>1?`<div class="st">${p.st.slice(-2).join(' · ')}</div>`:''}</li>`).join('')}</ol></div>`}).join('')}</section>`}
 function render(){document.body.dataset.who=who;const us=unitsOf(who);const uid=$('#unit').value||us[0].id;const u=us.find(x=>x.id===uid)||us[0];
  const wh=$('#which').value||'all';const ns=wh==='all'?Array.from({length:NFX},(_,i)=>i+1):[+wh];
+ $('#nums').innerHTML=Array.from({length:NFX},(_,i)=>`<button data-n="${i+1}" class="${wh==String(i+1)?'on':''}">${i+1}</button>`).join('')+`<button class="all ${wh==='all'?'on':''}" data-n="all">Totes</button>`;
  $('#out').innerHTML=ns.map(n=>page(who,u,n)).join('')+($('#sol').checked?solPage(who,u,ns):'')}
 function fillSel(){$('#who').innerHTML=Object.keys(UN).map(w=>`<option ${w===who?'selected':''}>${w}</option>`).join('');
  $('#unit').innerHTML=unitsOf(who).map(u=>`<option value="${u.id}">${u.plus?'Avançat '+u.id.slice(1):'Unitat '+u.id}: ${u.n}</option>`).join('');
  $('#which').innerHTML=`<option value="all">Totes (${NFX} fitxes)</option>`+Array.from({length:NFX},(_,i)=>`<option value="${i+1}">Fitxa ${i+1}</option>`).join('')}
 $('#who').onchange=e=>{who=e.target.value;fillSel();render()};$('#unit').onchange=render;$('#which').onchange=render;$('#sol').onchange=render;
 $('#print').onclick=()=>window.print();
-fillSel();if(U0&&unitsOf(who).some(u=>u.id===U0))$('#unit').value=U0;render();
+$('#nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#which').value=b.dataset.n;render();window.scrollTo(0,0)};
+fillSel();if(U0&&unitsOf(who).some(u=>u.id===U0))$('#unit').value=U0;$('#which').value=F0&&+F0>=1&&+F0<=NFX?F0:(U0?'1':'all');render();
 }
 </script>
 </body>

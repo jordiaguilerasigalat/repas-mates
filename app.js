@@ -110,7 +110,8 @@ function finish(){const p=P(),d=new Date();p.log.push({d:`${d.getDate()}/${d.get
 /* ---------- teoria i exemples de la unitat ---------- */
 function showUnit(id){const u=findU(id);if(!u)return;Q=null;
  $('#uLabel').textContent=`${u.plus?UN[S.who].plus.nom:'Unitat '+u.id} · Teoria i exemples`;$('#uTitle').textContent=u.n;
- $('#uGo').innerHTML=`<button class="btn" data-pu="${u.id}">Practica tota la unitat</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=${u.id}">20 fitxes per imprimir</a>`;
+ $('#uGo').innerHTML=`<button class="btn" data-pu="${u.id}">Practica tota la unitat</button>`;
+ $('#uFx').innerHTML=`<h3 style="margin:18px 0 6px;font-size:20px">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div>`;
  $('#uSkills').innerHTML=skills(u).map(k=>{const g=gOf(k),s=st(k);return`<div class="skill" data-k="${k}"><h3>${esc(g.n)}${s&&s.b>=3?' <span class="badge m">dominat</span>':''}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="ex" hidden></div><div class="row" style="margin-top:10px"><button class="btn alt sm" data-ex="${k}">Exemple resolt</button><button class="btn sm" data-sk="${k}">Practica això</button></div></div>`}).join('');
  show('unit')}
