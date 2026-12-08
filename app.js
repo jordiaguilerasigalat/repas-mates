@@ -67,7 +67,7 @@ function goBack(){if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){askLeave();ret
 window.addEventListener('popstate',()=>{if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){try{history.pushState({},'')}catch(e){}askLeave();return}goBack()});
 function askLeave(){$('#leave').hidden=false;$('#leave').scrollIntoView({block:'nearest'})}
 /* guardar la sessió a mitges */
-function saveSession(){if(!Q)return;const i=Q.done?Q.i+1:Q.i;if(i>=Q.list.length)return;
+function saveSession(){if(!Q)return;if(Q.kind==='prob'&&Q.done&&Q.i===Q.list.length-1&&!ladderNext())return;const i=Q.done?Q.i+1:Q.i;if(i>=Q.list.length)return;
  P().saved={kind:Q.kind,arg:Q.arg,label:Q.label,list:Q.list,i,ok:Q.ok,miss:Q.miss,med0:[...Q.med0],when:Date.now()};save()}
 function resumeSession(){const sv=P().saved;if(!sv)return;delete P().saved;save();
  Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],label:sv.label,med0:new Set(sv.med0||[])};show('quiz');renderQ()}
@@ -80,6 +80,12 @@ const findU=id=>units().find(u=>u.id===id);
 
 /* ---------- sessions ---------- */
 let Q=null;
+/* repte en escala: fàcil → mitjà → difícil; si falla, un altre problema del mateix nivell */
+const NIV=['','fàcil','mitjà','difícil'];
+function probPick(used,d){const L0=UN[S.who].L,LP=UN[S.who].plus.L;const ids=[...new Set(allSkills().filter(k=>k.startsWith('pr_')||k.startsWith('rv_')).map(k=>k.split('|')[0]).concat(M.G.filter(g=>g.id.startsWith('rv_')).map(g=>g.id)))].filter(id=>G[id]);
+ const uu=new Set(used.map(k=>k.split('|')[0]));let c=ids.filter(id=>!uu.has(id));if(!c.length)c=ids;return shuf(c)[0]+'|'+(d===3?LP:L0)}
+function ladderNext(){const it=Q.list[Q.list.length-1];if(it.r&&it.d===3)return false;if(Q.list.length>=15)return false;
+ const d=it.r?it.d+1:it.d;Q.list.push({k:probPick(Q.list.map(x=>x.k),d),s:rseed(),d});return true}
 function start(kind,arg){let list=[],label='';const d=today();
  if(kind==='daily'){const all=allSkills(),cu=findU(curUnit()),cus=cu?skills(cu):[];
   const due=shuf(all.filter(k=>st(k)&&st(k).d<=d)).sort((a,b)=>st(a).b-st(b).b).slice(0,5);
@@ -89,14 +95,14 @@ function start(kind,arg){let list=[],label='';const d=today();
   for(const k of shuf(all)){if(ks.length>=10)break;ks.push(k)}
   list=shuf(ks.slice(0,10)).map(k=>({k,s:rseed()}));label="Sessió d'avui"}
  else if(kind==='err'){const uk=arg?new Set(skills(findU(arg))):null;list=shuf(P().err.filter(e=>G[e.k.split('|')[0]]&&(!uk||uk.has(e.k)))).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label=arg?`Errades de la unitat ${arg}`:'Les meues errades'}
- else if(kind==='prob'){const L0=UN[S.who].L,pk=[...new Set(allSkills().filter(k=>k.startsWith('pr_')||k.startsWith('rv_')).concat(M.G.filter(g=>g.id.startsWith('rv_')).map(g=>g.id+'|'+L0)))].filter(k=>G[k.split('|')[0]]);let pool=shuf(pk);list=Array.from({length:6},()=>{if(!pool.length)pool=shuf(pk);return{k:pool.shift(),s:rseed()}});P().rp=P().rp&&P().rp.d===today()?{d:today(),n:P().rp.n+1}:{d:today(),n:1};save();label=`Repte de problemes${P().rp.n>1?' nº '+P().rp.n+' d\'avui':''}`}
+ else if(kind==='prob'){list=[{k:probPick([],1),s:rseed(),d:1}];P().rp=P().rp&&P().rp.d===today()?{d:today(),n:P().rp.n+1}:{d:today(),n:1};save();label=`Repte de problemes${P().rp.n>1?' nº '+P().rp.n+' d\'avui':''}`}
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
  else if(kind==='exam'){const u=findU(arg);const ks=shuf(skills(u));const ds=[1,1,1,2,2,2,2,3,3,3];list=ds.map((d,i)=>({k:ks[i%ks.length],s:rseed(),d}));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
  Q={kind,arg,list,i:0,ok:0,miss:[],label,med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
 function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
- $('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%';
+ if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
  $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'');
  $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';
  const h=$('#qA');Q.w=(W[pb.a.t]||W.num)(h,pb.a,pb,submit);
@@ -131,21 +137,24 @@ const PRAISE=['Molt bé!','Perfecte!','Genial!','Correcte!','Així es fa!'];
 function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i.focus();return}
  const bad=v=>v!=null&&String(v).trim()&&isNaN(M.parse(v));const gv=Q.w.get();
  if((Q.pb.a.t==='num'&&bad(gv))||(Q.pb.a.t==='multi'&&gv.some(bad))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800.000 o 3,5).</b>';return}
- Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);
+ Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);it.r=ok;
  record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');
  fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
   ${pb.st&&pb.st.length?`<details ${ok?'':'open'}><summary><b>Com es resol</b></summary><ol>${pb.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;
- const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';n.focus()}
+ const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';
+ if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}
+ n.focus()}
 function finish(){const p=P(),d=new Date();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
  const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();const r=Q.ok/Q.list.length;
  $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
+ const lastIt=Q.list[Q.list.length-1],won=Q.kind==='prob'&&lastIt.r&&lastIt.d===3;if(Q.kind==='prob')$('#eScore').textContent=won?'🏆 Repte superat!':`Has arribat al nivell ${NIV[Math.max(...Q.list.map(x=>x.d))]}`;
  if(Q.kind==='exam'){const nota=Math.round(Q.ok/Q.list.length*100)/10;(p.ex=p.ex||[]).push({d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
   $('#eScore').innerHTML=`Nota: ${M.fmt(nota)}<small style="font-size:.45em"> / 10</small>`}
  const extra=[];if(w0<GOAL&&weekN(p)>=GOAL)extra.push('Objectiu de la setmana aconseguit! 🎉');
  const nm=units().filter(u=>mastery(u)>=.8&&!Q.med0.has(u.id));if(nm.length)extra.push('Nova medalla 🏅: '+nm.map(u=>u.n).join(', '));
- $('#eMsg').textContent=(Q.kind==='exam'?(r>=.9?'Excel·lent! ':r>=.7?'Notable! ':r>=.5?'Aprovat. ':'Encara no està aprovat. ')+(r<1?'Mira a baix què has fallat i repassa-ho. ':''):'')+(Q.kind==='exam'?'':(r===1?'Perfecte! Ho domines.':r>=.8?'Molt bé! Quasi tot correcte.':r>=.5?'Bé! Repassa les que has fallat.':'Cal repassar-ho una mica més. Les errades tornaran a eixir.'))+(extra.length?' '+extra.join(' '):'');
+ $('#eMsg').textContent=Q.kind==='prob'?(won?`Has fet els tres nivells (fàcil, mitjà i difícil) en ${Q.list.length} problemes.`+(Q.list.length===3?' Sense cap errada! 🎉':''):'Torna-ho a provar amb un repte nou.'):(Q.kind==='exam'?(r>=.9?'Excel·lent! ':r>=.7?'Notable! ':r>=.5?'Aprovat. ':'Encara no està aprovat. ')+(r<1?'Mira a baix què has fallat i repassa-ho. ':''):'')+(Q.kind==='exam'?'':(r===1?'Perfecte! Ho domines.':r>=.8?'Molt bé! Quasi tot correcte.':r>=.5?'Bé! Repassa les que has fallat.':'Cal repassar-ho una mica més. Les errades tornaran a eixir.'))+(extra.length?' '+extra.join(' '):'');
  $('#again').textContent=Q.kind==='exam'?'Un altre examen':Q.kind==='prob'?'Un altre repte (problemes nous)':'Una altra ronda';$('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
  show('end')}
 
@@ -230,7 +239,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
  if(t.dataset.sk){start('skill',t.dataset.sk);return}
  switch(t.id){
   case'goDaily':start('daily');break;case'goErr':start('err');break;case'goProb':start('prob');break;
-  case'next':Q.i++;if(Q.i<Q.list.length)renderQ();else finish();break;
+  case'next':if(Q.kind==='prob'&&Q.i===Q.list.length-1&&!ladderNext()){finish();break}Q.i++;if(Q.i<Q.list.length)renderQ();else finish();break;
   case'helpBtn':helpStep();break;
   case'quit':case'backF':case'uBack':case'repBack':goBack();break;
   case'home2':renderHome();show('home');break;
@@ -254,4 +263,5 @@ const APPV=document.querySelector('meta[name=app-version]').content;
 async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV)$('#upd').hidden=false}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(checkV,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV()})}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.dbg={get Q(){return Q}};
 }

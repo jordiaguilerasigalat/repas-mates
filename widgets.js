@@ -69,3 +69,16 @@ W.point=function(h,a){const lo=a.min,hi=a.max,n=hi-lo,C=Math.min(40,400/n),o=34,
  svg.addEventListener('keydown',e=>{if(svg.dataset.lock)return;const k={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,-1],ArrowUp:[0,1]}[e.key];if(k){const b=P||{x:Math.max(lo,0),y:Math.max(lo,0)};set(b.x+k[0],b.y+k[1]);e.preventDefault()}});
  return{get:()=>P,empty:()=>!P,lock(ok){svg.dataset.lock=1;if(!ok)svg.querySelector('#sol').innerHTML=`<circle cx="${X(a.x)}" cy="${Y(a.y)}" r="11" fill="none" stroke="var(--ok)" stroke-width="4"/>`;h.querySelector('.wtip').textContent=P?`Has marcat (${fmt(P.x)}, ${fmt(P.y)}).${ok?'':' El correcte és el cercle verd.'}`:''}}};
 })();
+
+/* quadrícula per a pintar quadrets: toca (o arrossega) per a pintar o esborrar */
+W.paint=function(h,a){const C=a.C||30,o=8;const fx=new Set((a.fix||[]).map(c=>c[0]+','+c[1]));const on=new Set();
+ h.innerHTML=`<div class="ans">${M.gridSVG(a,[])}</div><p class="wtip">Toca els quadrets per a pintar-los (torna a tocar per a esborrar). <span class="pcnt"></span></p>`;
+ const svg=h.querySelector('svg');svg.classList.add('w');svg.style.touchAction='none';svg.style.cursor='pointer';svg.style.maxWidth='520px';svg.style.width='100%';
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');svg.insertBefore(g,svg.querySelector('line'));
+ const draw=()=>{g.innerHTML=[...on].map(k=>{const[x,y]=k.split(',').map(Number);return`<rect x="${o+x*C}" y="${o+y*C}" width="${C}" height="${C}" fill="var(--c)" fill-opacity=".7"/>`}).join('');h.querySelector('.pcnt').textContent=on.size?`Has pintat ${on.size} quadret${on.size>1?'s':''}.`:''};
+ const cellAt=e=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;const x=Math.floor(((e.clientX-r.left)/r.width*vb.width-o)/C),y=Math.floor(((e.clientY-r.top)/r.height*vb.height-o)/C);return x>=0&&y>=0&&x<a.nx&&y<a.ny?x+','+y:null};
+ let mode=null;svg.addEventListener('pointerdown',e=>{if(svg.dataset.lock)return;const k=cellAt(e);if(!k||fx.has(k))return;mode=on.has(k)?'off':'on';mode==='on'?on.add(k):on.delete(k);draw();try{svg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ svg.addEventListener('pointermove',e=>{if(!mode||svg.dataset.lock)return;const k=cellAt(e);if(!k||fx.has(k))return;mode==='on'?on.add(k):on.delete(k);draw()});
+ const up=()=>mode=null;svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ const row=document.createElement('div');row.className='row';row.innerHTML='<button type="button" class="btn alt sm">Esborra-ho tot</button>';row.firstChild.onclick=()=>{if(!svg.dataset.lock){on.clear();draw()}};h.appendChild(row);
+ return{get:()=>[...on].map(k=>k.split(',').map(Number)),empty:()=>!on.size,lock(ok){svg.dataset.lock=1;row.remove();h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};

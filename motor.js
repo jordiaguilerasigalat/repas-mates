@@ -155,3 +155,19 @@ M.angleFig=function(deg,o){o=o||{};const cx=o.cx||150,cy=o.cy||150,r=120,rot=o.r
   rows.forEach((r,k)=>{h+=`<tr>${L(r.t,r.end)}${k===0?R(q,'color:var(--c,#1f5fbf)'):'<td></td>'}</tr>`});
   return h+'</table>'};
 })();
+
+/* ---------- quadrícula per a pintar (simetries, translacions, àrees) ---------- */
+M.perim=cells=>{const s=new Set(cells.map(c=>c[0]+','+c[1]));let p=0;for(const[x,y]of cells)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(!s.has((x+dx)+','+(y+dy)))p++;return p};
+M.gridSVG=(a,cells,col)=>{const C=a.C||30,o=8,W=a.nx*C+2*o,H=a.ny*C+2*o;let s='';
+ for(const[x,y]of a.fix||[])s+=`<rect x="${o+x*C}" y="${o+y*C}" width="${C}" height="${C}" fill="#9aa6b8"/>`;
+ for(const[x,y]of cells||[])s+=`<rect x="${o+x*C}" y="${o+y*C}" width="${C}" height="${C}" fill="${col||'var(--c,#1f5fbf)'}" fill-opacity=".75"/>`;
+ for(let x=0;x<=a.nx;x++)s+=`<line x1="${o+x*C}" y1="${o}" x2="${o+x*C}" y2="${o+a.ny*C}" stroke="#c9d3e3" stroke-width="1.2"/>`;
+ for(let y=0;y<=a.ny;y++)s+=`<line x1="${o}" y1="${o+y*C}" x2="${o+a.nx*C}" y2="${o+y*C}" stroke="#c9d3e3" stroke-width="1.2"/>`;
+ if(a.ax&&a.ax.v!=null)s+=`<line x1="${o+a.ax.v*C}" y1="${o-6}" x2="${o+a.ax.v*C}" y2="${o+a.ny*C+6}" stroke="#d23b2a" stroke-width="3" stroke-dasharray="8 5"/>`;
+ if(a.ax&&a.ax.h!=null)s+=`<line x1="${o-6}" y1="${o+a.ax.h*C}" x2="${o+a.nx*C+6}" y2="${o+a.ax.h*C}" stroke="#d23b2a" stroke-width="3" stroke-dasharray="8 5"/>`;
+ return`<svg class="fig gsol" viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(W,420)}px">${s}</svg>`};
+(function(){const ck=M.check,sh=M.show;
+ M.check=function(a,inp){if(a.t!=='paint')return ck(a,inp);if(!inp)return false;
+  if(a.want){const k=c=>c[0]+','+c[1];const w=new Set(a.want.map(k));return inp.length===w.size&&inp.every(c=>w.has(k(c)))}
+  return inp.length===a.area&&(a.per==null||M.perim(inp)===a.per)};
+ M.show=function(a){if(a.t!=='paint')return sh(a);return a.want?M.gridSVG(a,a.want,'#1a8a3a'):a.sol||`${a.area} quadrets`}})();

@@ -80,7 +80,7 @@ svg.fig.sm{max-height:110px}
 <script src="gens-fra.js"></script>
 <script src="gens-geo.js"></script>
 <script src="gens-alg.js"></script>
-<script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script>
+<script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script><script src="gens-geo2.js"></script>
 <script src="unitats.js"></script>
 <script src="widgets.js"></script>
 <script>
@@ -105,6 +105,7 @@ function ansBox(p){const a=p.a,u=p.u||a.u||'';
   case'multi':return`<div>${a.f.map(f=>`${f.l?`<small><b>${f.l}</b></small> `:''}<span class="blank"></span>`).join(' ')}</div>`;
   case'angle':return`<div class="work big"></div><p class="kind">Fes-ho amb el transportador i el regle en el quadern o en el requadre.</p>`;
   case'rect':case'line':case'point':return staticW(a.t,a,p);
+  case'paint':return M.gridSVG(a,[]);
   default:return`<div><span class="blank"></span>${u?` <b>${u}</b>`:''}</div>`}}
 function page(w,u,n){const f=fitxa(w,u,n);const dots='●'.repeat(f.lvl)+'○'.repeat(3-f.lvl);
  return`<section class="page"><div class="hd"><div><h2>${u.plus?'Avançat':'Unitat '+u.id} · ${u.n}</h2><p>Fitxa ${n} de ${NFX} · ${UN[w].curs} · dificultat <span class="dots">${dots}</span></p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span></div></div>
