@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612090000">
+<meta name="app-version" content="202612090030">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
@@ -13,16 +13,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mates">
-<meta name="theme-color" content="#1f5fbf">
+<meta name="theme-color" content="#cc0000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Germana de la web de llengües: mateix quadern, però en full quadriculat i en blau. */
 :root{--bg:#fff;--ink:#1d2033;--mute:#5d6280;--line:#e4e6ef;--paper:#fff;--soft:#f2f5fb;--rule:#e3eaf7;--margin:#f2b5ae;
- --ok:#1d8a4e;--okbg:#e6f5ec;--bad:#c2372a;--badbg:#fdecea;--c:#1f5fbf;--band:#1f5fbf;--gold:#f4b400}
+ --ok:#1d8a4e;--okbg:#e6f5ec;--bad:#c2410c;--badbg:#fff1e6;--c:#c00000;--band:#cc0000;--gold:#f4b400}
 body[data-who=Emma]{--c:#0f7f86;--band:#0f7f86}
 @media(prefers-color-scheme:dark){:root{--bg:#14162a;--ink:#eef0fa;--mute:#a7acc9;--line:#2c3050;--paper:#1c1f37;--soft:#22264a;--rule:#262b4a;--margin:#6b2c28;
- --ok:#5fd394;--okbg:#173a2a;--bad:#ff8b80;--badbg:#45201d;--c:#7fb0ff;--band:#173f80}
+ --ok:#5fd394;--okbg:#173a2a;--bad:#ffa066;--badbg:#45291a;--c:#ff7a7a;--band:#8f0000}
  body[data-who=Emma]{--c:#5fd0d6;--band:#0b5459}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -154,6 +154,17 @@ html.big main,html.big .abar{zoom:1.18}
 html.hc{--ink:#000;--mute:#2b2f45;--line:#8f98b3;--soft:#e8ecf6;--rule:#cfd8ea}html.hc .btn.alt,html.hc .ab{border-color:#5d6684}
 @media(prefers-color-scheme:dark){html.hc{--ink:#fff;--mute:#dfe3f5;--line:#7d86a8;--soft:#2a2f58}}
 .burst{position:fixed;pointer-events:none;z-index:90;font-size:28px;animation:burst 1s ease-out forwards}@keyframes burst{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+.ord .osrc,.ord .odst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:54px;padding:8px;border-radius:12px}
+.ord .odst{background:var(--soft);margin-top:8px}.ochip{min-width:58px;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:800 19px Nunito,system-ui,sans-serif;cursor:pointer}
+.ochip.on{border-color:var(--c);color:var(--c)}.ochip[disabled]{opacity:.35}.olt{font-weight:900;color:var(--mute)}
+.help .hf svg{max-width:420px;width:100%;height:auto;margin-top:8px}
+.scratch{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1000px,100%);height:min(58vh,560px);z-index:70;background:#fff;border:2px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.scratch[hidden]{display:none}.stool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:2px solid #e4e6ef;color:#1d2033}
+.sb{min-height:40px;min-width:40px;padding:4px 10px;border-radius:10px;border:2px solid #dfe3ee;background:#f2f5fb;color:#1d2033;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}.sb.on{border-color:#1d2033}.sb i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}
+#scClose{margin-left:auto}#scCanvas{flex:1;width:100%;touch-action:none;cursor:crosshair;background:#fff;background-image:linear-gradient(#dfe7f5 1px,transparent 1px),linear-gradient(90deg,#dfe7f5 1px,transparent 1px);background-size:24px 24px;border-radius:0}
+@media print{.scratch{display:none!important}}
+.sc-open main{padding-bottom:62vh!important}
+@media(max-width:1000px),(pointer:coarse){.v-quiz .scratch{bottom:74px;height:min(50vh,520px);border-radius:18px}}
 .abar{display:none}
 @media(min-width:900px) and (orientation:landscape){.qgrid.hasfig{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}.qgrid.hasfig .qL{position:sticky;top:12px}}
 @media(max-width:1000px),(pointer:coarse){.v-quiz .abar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:46;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
@@ -279,7 +290,7 @@ body{padding-bottom:76px}
 
  <section id="quiz" hidden>
   <div class="sheet">
-   <div class="qtop"><span class="qlabel" id="qLabel"></span><span class="row"><button class="btn alt sm" id="qSave" title="Guarda on vas i continua després">💾 Guarda<span class="lg"> i continua després</span></button><button class="btn alt sm" id="quit">Eixir</button></span></div>
+   <div class="qtop"><span class="qlabel" id="qLabel"></span><span class="row"><button class="btn alt sm" id="scratchBtn">✏️ Borrador</button><button class="btn alt sm" id="qSave" title="Guarda on vas i continua després">💾 Guarda<span class="lg"> i continua després</span></button><button class="btn alt sm" id="quit">Eixir</button></span></div>
    <div class="leave" id="leave" hidden><b>Vols guardar la sessió per a continuar després des d'ací?</b><div class="row"><button class="btn sm" id="lvSave">Sí, guarda-la</button><button class="btn alt sm" id="lvNo">No, ix sense guardar</button><button class="btn alt sm" id="lvStay">Continue fent exercicis</button></div></div>
    <div class="prog"><i id="qProg"></i></div>
    <div class="qgrid" id="qGrid"><div class="qL">
@@ -309,8 +320,9 @@ body{padding-bottom:76px}
 <div class="upd" id="upd" hidden role="status"><span>Hi ha una versió nova de la web.</span><button class="btn sm" id="updGo">Actualitza</button></div>
 <footer class="wrap">Els exercicis es generen cada vegada amb números nous. El progrés es guarda en este navegador (cada ordinador o tauleta porta el seu). Funciona sense connexió després de la primera visita.</footer>
 
+<div class="scratch" id="scratch" hidden><div class="stool"><b>✏️ Borrador</b><button type="button" class="sb on" data-tool="pen" style="--k:#1d2033">Llapis</button><button type="button" class="sb" data-col="#1d2033" aria-label="Negre"><i style="background:#1d2033"></i></button><button type="button" class="sb" data-col="#1f5fbf" aria-label="Blau"><i style="background:#1f5fbf"></i></button><button type="button" class="sb" data-col="#cc0000" aria-label="Roig"><i style="background:#cc0000"></i></button><button type="button" class="sb" data-col="#1d8a4e" aria-label="Verd"><i style="background:#1d8a4e"></i></button><button type="button" class="sb" data-tool="eraser">Goma</button><button type="button" class="sb" id="scClear">Esborra-ho tot</button><button type="button" class="sb" id="scClose">Tanca ✕</button></div><canvas id="scCanvas"></canvas></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
-<div class="abar" id="abar"><button class="ab" id="abBack">← Torna</button><button class="ab" id="abHelp">Ajuda</button><button class="ab main" id="abMain">Comprova</button></div>
+<div class="abar" id="abar"><button class="ab" id="abBack">← Torna</button><button class="ab" id="abHelp">Ajuda</button><button class="ab" id="abScratch" aria-label="Borrador">✏️</button><button class="ab main" id="abMain">Comprova</button></div>
 <button class="backF" id="backF" hidden aria-label="Torna a la pàgina anterior">← Torna</button>
 <script src="motor.js"></script>
 <script src="gens-num.js"></script>
@@ -318,7 +330,7 @@ body{padding-bottom:76px}
 <script src="gens-fra.js"></script>
 <script src="gens-geo.js"></script>
 <script src="gens-alg.js"></script>
-<script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script><script src="gens-geo2.js"></script><script src="gens-2eso.js"></script>
+<script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script><script src="gens-geo2.js"></script><script src="gens-2eso.js"></script><script src="gens-more.js"></script>
 <script src="unitats.js"></script>
 <script src="widgets.js"></script>
 <script src="app.js"></script>

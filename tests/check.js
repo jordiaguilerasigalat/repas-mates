@@ -3,10 +3,11 @@
 global.window=global;const fs=require('fs'),path=require('path');const d=path.join(__dirname,'..');
 const files=[...fs.readFileSync(path.join(d,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]).filter(f=>!['widgets.js','app.js'].includes(f));
 for(const f of files)eval(fs.readFileSync(path.join(d,f),'utf8'));
+for(const f of['widgets.js','app.js']){try{new Function(fs.readFileSync(path.join(d,f),'utf8'))}catch(e){console.log('ERROR sintaxi '+f+': '+e.message);process.exit(1)}}
 const N=+process.env.N||300;let bad=0;const fail=(...a)=>{console.log('ERROR',...a);bad++};
 function correct(a){switch(a.t){case'num':return M.fmt(a.v);case'frac':return{n:String(a.n),d:String(a.d)};case'mc':return a.i;case'multi':return a.f.map(f=>M.fmt(f.v));case'txt':return a.v[0];case'angle':return a.v;
  case'rect':{for(let w=1;w<=12;w++)for(let h=1;h<=8;h++)if(a.w!=null?(w===a.w&&h===a.h):((a.area==null||w*h===a.area)&&(a.per==null||2*(w+h)===a.per)))return{w,h};return null}
- case'line':return a.v;case'point':return{x:a.x,y:a.y};
+ case'line':return a.v;case'point':return{x:a.x,y:a.y};case'order':return a.want.slice();
  case'paint':{if(a.want){const fx=new Set((a.fix||[]).map(c=>c+''));if(a.want.some(c=>fx.has(c+'')||c[0]<0||c[1]<0||c[0]>=a.nx||c[1]>=a.ny))return null;return a.want}
   for(let w=1;w<=a.nx;w++)for(let h=1;h<=a.ny;h++)if(w*h===a.area&&(a.per==null||2*(w+h)===a.per)){const r=[];for(let x=0;x<w;x++)for(let y=0;y<h;y++)r.push([x,y]);return r}
   if(a.per==null&&a.area<=a.nx*a.ny){const r=[];for(let i=0;i<a.area;i++)r.push([i%a.nx,Math.floor(i/a.nx)]);return r}return null}}}

@@ -66,7 +66,7 @@ function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborra
 let VIEW='home',VARG=null,NAV=[],BACKING=false;
 function show(v,arg){if(!BACKING&&(v!==VIEW||arg!==VARG)){if(VIEW!=='end'&&!(VIEW==='quiz'&&v==='end')){NAV.push({v:VIEW,a:VARG});try{history.pushState({n:NAV.length},'')}catch(e){}}}
  if(v==='home')NAV=[];VIEW=v;VARG=arg??null;
- for(const s of['home','quiz','end','unit','report'])$('#'+s).hidden=s!==v;document.body.classList.toggle('v-quiz',v==='quiz');$('#backF').hidden=v==='home';window.scrollTo(0,0)}
+ for(const s of['home','quiz','end','unit','report'])$('#'+s).hidden=s!==v;document.body.classList.toggle('v-quiz',v==='quiz');if(v!=='quiz')scReset();$('#backF').hidden=v==='home';window.scrollTo(0,0)}
 /* tornar arrere: botó flotant i botó del navegador */
 function goBack(){if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){askLeave();return}
  let t=NAV.pop();while(t&&(t.v==='quiz'||t.v==='end'))t=NAV.pop();if(!t)t={v:'home'};
@@ -108,7 +108,7 @@ function start(kind,arg){let list=[],label='';const d=today();
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
  Q={kind,arg,list,i:0,ok:0,miss:[],label,med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
-function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
+function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!$('#scratch').hidden)setTimeout(scOpen,0);if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
  if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
  $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'');
  $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';$('#qGrid').classList.toggle('hasfig',!!fig||/<table|<svg/.test(pb.q));
@@ -137,7 +137,7 @@ function keypad(h){const ins=[...h.querySelectorAll('input.n')];if(!ins.length||
  ins[0].classList.toggle('kpcur',on);const anchor=h.querySelector('.ans');anchor.after(box);box.before(tg)}
 function helpStep(){if(Q.done)return;const st=Q.pb.st||[];const n=Math.min(st.length-1,Q.helped+1);if(st.length<2&&Q.helped>=1)return;
  Q.helped=Math.max(1,n);const shown=st.slice(0,Math.max(1,st.length>1?n:1));
- $('#help').className='help show';$('#help').innerHTML=`<b>Pistes</b><ol>${shown.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+ $('#help').className='help show';$('#help').innerHTML=`<b>Pistes</b><ol>${shown.map(s=>`<li>${s}</li>`).join('')}</ol>${Q.pb.hf?`<div class="hf">${Q.pb.hf}</div>`:''}`;
  if(shown.length>=st.length-1)$('#helpBtn').hidden=true;else $('#helpBtn').textContent='Una altra pista'}
 function givenTxt(a,v){try{if(a.t==='mc')return a.o[v];if(a.t==='frac')return v.n+'/'+v.d;if(a.t==='multi')return v.join(' · ');if(typeof v==='object')return null;return String(v)}catch(e){return null}}
 const PRAISE=['Molt bé!','Perfecte!','Genial!','Correcte!','Així es fa!'];
@@ -238,11 +238,28 @@ function applyOpt(){const o=S.opt||{};document.documentElement.classList.toggle(
 ['optBig','optHc','optSnd'].forEach(id=>$('#'+id).addEventListener('change',e=>{S.opt=S.opt||{};S.opt[{optBig:'big',optHc:'hc',optSnd:'snd'}[id]]=e.target.checked;save();applyOpt()}));
 let AC=null;function beep(ok){if(!(S.opt&&S.opt.snd))return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[523,659,784]:[220,180]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type=ok?'triangle':'sine';g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.2);o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.22)})}catch(e){}
  if(ok&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=$('#fb').getBoundingClientRect();for(let i=0;i<10;i++){const e=document.createElement('span');e.className='burst';e.textContent=['⭐','✨','🎉','💙'][i%4];e.style.left=(r.left+40)+'px';e.style.top=(r.top+10)+'px';e.style.setProperty('--dx',(Math.random()*240-120)+'px');e.style.setProperty('--dy',(-Math.random()*140-20)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),1100)}}}
+/* paper de borrador: dibuixar amb el ratolí, el dit o el llapis */
+const SC={tool:'pen',col:'#1d2033',ctx:null,key:null,w:0,h:0};
+function scSize(){const c=$('#scCanvas'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(W===c.width&&H===c.height)return;
+ const old=c.width?c.toDataURL():null;c.width=W;c.height=H;SC.ctx=c.getContext('2d');SC.ctx.lineCap='round';SC.ctx.lineJoin='round';if(old){const im=new Image();im.onload=()=>SC.ctx.drawImage(im,0,0);im.src=old}}
+function scOpen(){const k=Q?Q.i+'|'+(Q.list[Q.i]||{}).s:'x';if(SC.key!==k){SC.key=k;const c=$('#scCanvas');c.width=0}$('#scratch').hidden=false;document.body.classList.add('sc-open');scSize()}
+function scReset(){SC.key=null;scHide()}
+function scHide(){$('#scratch').hidden=true;document.body.classList.remove('sc-open')}
+(function(){const c=$('#scCanvas');let on=false,last=null;const pt=e=>{const r=c.getBoundingClientRect(),dpr=c.width/r.width;return[(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr]};
+ c.addEventListener('pointerdown',e=>{scSize();on=true;last=pt(e);try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();draw(e)});
+ const draw=e=>{if(!on)return;const p=pt(e),x=SC.ctx,dpr=window.devicePixelRatio||1;x.globalCompositeOperation=SC.tool==='eraser'?'destination-out':'source-over';x.strokeStyle=SC.col;x.lineWidth=(SC.tool==='eraser'?26:3)*dpr*(e.pointerType==='pen'&&e.pressure?(.6+e.pressure):1);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0]+.01,p[1]);x.stroke();last=p};
+ c.addEventListener('pointermove',draw);const up=()=>on=false;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ $('#scratch').addEventListener('click',e=>{const b=e.target.closest('.sb');if(!b)return;
+  if(b.dataset.tool){SC.tool=b.dataset.tool}if(b.dataset.col){SC.col=b.dataset.col;SC.tool='pen'}
+  document.querySelectorAll('#scratch [data-tool]').forEach(x=>x.classList.toggle('on',x.dataset.tool===SC.tool));
+  if(b.id==='scClear'&&SC.ctx){SC.ctx.globalCompositeOperation='source-over';SC.ctx.clearRect(0,0,c.width,c.height)}
+  if(b.id==='scClose')scHide()});
+ window.addEventListener('resize',()=>{if(!$('#scratch').hidden)scSize()})})();
 /* finestra emergent */
 function modal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;const i=$('#mbox input');if(i)setTimeout(()=>i.focus(),50)}
 function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
 /* 12. qui eres? (cada vegada que s'obri, si no s'ha demanat recordar-ho) */
-const COL={Marc:'#1f5fbf',Emma:'#0f7f86'};
+const COL={Marc:'#cc0000',Emma:'#0f7f86'};
 function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">+ Un altre<small>afig un nom</small></button></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="whoKeep"> Recorda-ho en este aparell</label>`)}
 /* 13. PIN de pares: protegeix l'informe, esborrar el progrés i recuperar còpies */
 let pinOK=false;
@@ -283,6 +300,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'nwOk':{const n=$('#nwName').value.trim().replace(/[<>"&]/g,''),b=$('#nwBase').value;if(!n){$('#nwMsg').textContent='Escriu un nom.';break}if(UN[n]){$('#nwMsg').textContent='Ja hi ha algú amb este nom.';break}
    S.extra.push({n,b});UN[n]=UN[b];S.p[n]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};S.who=n;save();closeModal();renderHome();show('home');break}
   case'delWho':{const n=S.who;S.extra=S.extra.filter(x=>x.n!==n);delete S.p[n];delete UN[n];S.who=BASES[0];save();renderHome();show('home');break}
+  case'scratchBtn':case'abScratch':$('#scratch').hidden?scOpen():scHide();break;
   case'abBack':goBack();break;case'abHelp':helpStep();break;case'abMain':if(Q&&Q.done)$('#next').click();else submit();break;
   case'goNext':{const a=t.dataset.act;if(a==='resume')resumeSession();else start(a);break}
   case'goDaily':start('daily');break;case'goErr':start('err');break;case'goProb':start('prob');break;

@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d2033;--mute:#5d6280;--line:#d9dce8;--soft:#f2f5fb;--c:#1f5fbf;--paper:#fff;--ok:#1d8a4e}
+:root{--ink:#1d2033;--mute:#5d6280;--line:#d9dce8;--soft:#f2f5fb;--c:#c00000;--paper:#fff;--ok:#1d8a4e}
 body[data-who=Emma]{--c:#0f7f86}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#eef1f7;color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif}
@@ -27,7 +27,7 @@ button,select{font:inherit}
 .nums button.all{padding:0 12px;font-weight:700}
 @media print{.nums{display:none}}
 @media screen and (max-width:600px){.page{padding:6mm 4mm;overflow-x:auto}.nm span{width:110px!important}}
-.backF{position:fixed;right:14px;bottom:14px;z-index:45;background:#1f5fbf;color:#fff;border:0;border-radius:99px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
+.backF{position:fixed;right:14px;bottom:14px;z-index:45;background:var(--c);color:#fff;border:0;border-radius:99px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
 .page{background:var(--paper);width:min(210mm,100% - 24px);margin:0 auto 20px;padding:14mm 14mm 12mm;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:4px}
 .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:3px solid var(--c);padding-bottom:6px;margin-bottom:10px}
 .hd h2{margin:0;font-size:20px;font-weight:900;color:var(--c)}
@@ -114,6 +114,7 @@ function ansBox(p){const a=p.a,u=p.u||a.u||'';
   case'angle':return`<div class="work big"></div><p class="kind">Fes-ho amb el transportador i el regle en el quadern o en el requadre.</p>`;
   case'rect':case'line':case'point':return staticW(a.t,a,p);
   case'paint':return M.gridSVG(a,[]);
+  case'order':return`<div class="opts">${a.items.map(o=>`<span>${o}</span>`).join('')}</div><div><span class="blank" style="width:80%"></span></div>`;
   default:return`<div><span class="blank"></span>${u?` <b>${u}</b>`:''}</div>`}}
 function page(w,u,n){const f=fitxa(w,u,n);const dots='●'.repeat(f.lvl)+'○'.repeat(3-f.lvl);
  return`<section class="page"><div class="hd"><div><h2>${u.tri?u.n:lab(u)+' · '+u.n}</h2><p>Fitxa ${n} de ${NFX} · ${UN[w].curs} · dificultat <span class="dots">${dots}</span></p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span></div></div>

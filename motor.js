@@ -169,7 +169,7 @@ M.gridSVG=(a,cells,col)=>{const C=a.C||30,o=8,W=a.nx*C+2*o,H=a.ny*C+2*o;let s=''
  if(a.ax&&a.ax.h!=null)s+=`<line x1="${o-6}" y1="${o+a.ax.h*C}" x2="${o+a.nx*C+6}" y2="${o+a.ax.h*C}" stroke="#d23b2a" stroke-width="3" stroke-dasharray="8 5"/>`;
  return`<svg class="fig gsol" viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(W,420)}px">${s}</svg>`};
 (function(){const ck=M.check,sh=M.show;
- M.check=function(a,inp){if(a.t!=='paint')return ck(a,inp);if(!inp)return false;
+ M.check=function(a,inp){if(a.t==='order')return Array.isArray(inp)&&inp.length===a.want.length&&inp.every((x,i)=>x===a.want[i]);if(a.t!=='paint')return ck(a,inp);if(!inp)return false;
   if(a.want){const k=c=>c[0]+','+c[1];const w=new Set(a.want.map(k));return inp.length===w.size&&inp.every(c=>w.has(k(c)))}
   return inp.length===a.area&&(a.per==null||M.perim(inp)===a.per)};
- M.show=function(a){if(a.t!=='paint')return sh(a);return a.want?M.gridSVG(a,a.want,'#1a8a3a'):a.sol||`${a.area} quadrets`}})();
+ M.show=function(a){if(a.t==='order')return a.want.map(i=>a.items[i]).join(' '+(a.sep||'&lt;')+' ');if(a.t!=='paint')return sh(a);return a.want?M.gridSVG(a,a.want,'#1a8a3a'):a.sol||`${a.area} quadrets`}})();
