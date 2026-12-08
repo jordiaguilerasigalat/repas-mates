@@ -1,6 +1,6 @@
 // Respostes interactives: cada funció munta l'entrada dins de host i torna {get(), lock(), reveal()}.
 (function(){const W=window.W={};const NS='http://www.w3.org/2000/svg';const fmt=M.fmt;
-const inp=(cls,lab)=>`<input class="n ${cls||''}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${lab||'Resposta'}">`;
+const inp=(cls,lab)=>`<input class="n ${cls||''}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${String(lab||'Resposta').replace(/<[^>]*>/g,'').replace(/"/g,'')}">`;
 const pt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
 function drag(svg,fn){let on=false;svg.addEventListener('pointerdown',e=>{if(svg.dataset.lock)return;on=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}fn(pt(svg,e));e.preventDefault()});
  svg.addEventListener('pointermove',e=>{if(on&&!svg.dataset.lock)fn(pt(svg,e))});const off=()=>on=false;svg.addEventListener('pointerup',off);svg.addEventListener('pointercancel',off)}
@@ -11,7 +11,7 @@ W.txt=function(h,a){h.innerHTML=`<div class="ans"><input class="n" autocomplete=
  const i=h.querySelector('input');return{get:()=>i.value,empty:()=>!i.value.trim(),lock(ok){i.disabled=true;h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
 W.frac=function(h,a){h.innerHTML=`<div class="ans"><span class="fin">${inp('','Numerador')}<hr>${inp('','Denominador')}</span>${a.irr?'<span class="note">(irreductible)</span>':''}</div>`;
  const[n,d]=h.querySelectorAll('input');return{get:()=>({n:n.value,d:d.value}),empty:()=>!n.value.trim()||!d.value.trim(),lock(ok){n.disabled=d.disabled=true;h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
-W.multi=function(h,a){h.innerHTML=`<div class="ans mf">${a.f.map(f=>`<label>${f.l||''}${inp('',f.l)}</label>`).join('')}</div>`;
+W.multi=function(h,a){h.innerHTML=`<div class="ans mf">${a.f.map(f=>`<label><span class="ml">${f.l||''}</span>${inp('',f.l)}</label>`).join('')}</div>`;
  const is=[...h.querySelectorAll('input')];return{get:()=>is.map(i=>i.value),empty:()=>is.some(i=>!i.value.trim()),lock(ok){is.forEach(i=>i.disabled=true);h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
 W.mc=function(h,a,p,submit){h.innerHTML=`<div class="opts">${a.o.map((x,j)=>`<button class="opt" data-o="${j}"><b>${j+1}</b><span>${x}</span></button>`).join('')}</div>`;let v=null;
  h.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{v=+b.dataset.o;submit()});
