@@ -1,6 +1,9 @@
 // Geometria interactiva: completar simetries, traslladar figures, pintar àrees,
 // comptar quadrets, mesurar amb el regle i eixos de simetria.
 (function(){const{add,fmt,F}=M;
+/* ajuda visual: la quadrícula amb anotacions */
+const HG=(a,cells,extra)=>{const C=a.C||30,o=8;let s=M.gridSVG(a,cells||[],'#7fb07f');return s.replace('</svg>',extra(C,o)+'</svg>')};
+const TX=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="900" fill="${c||'#fff'}">${t}</text>`;
 /* figura de n quadrets connectats dins d'una zona */
 const poly=(R,n,x0,x1,y0,y1)=>{const k=(x,y)=>x+','+y;const s=new Map();let x=R.i(x0,x1),y=R.i(y0,y1);s.set(k(x,y),[x,y]);let t=0;
  while(s.size<n&&t++<500){const c=R.p([...s.values()]);const[dx,dy]=R.p([[1,0],[-1,0],[0,1],[0,-1]]);const nx=c[0]+dx,ny=c[1]+dy;if(nx>=x0&&nx<=x1&&ny>=y0&&ny<=y1)s.set(k(nx,ny),[nx,ny])}
@@ -10,16 +13,19 @@ add({id:'g_simcompleta',b:'Geometria',n:'Completa la figura simètrica',
  th:['L\'eix de simetria és com un espill: cada quadret té la seua parella a la mateixa distància de l\'eix, a l\'altre costat.','Compta quants quadrets hi ha fins a l\'eix i pinta la parella a la mateixa distància.'],
  g(R,L){const hor=R.d===3&&R.ch(.5);const n=R.d===1?R.i(3,5):R.d===2?R.i(5,8):R.i(7,10);
   if(!hor){const nx=12,ny=8,ax=6;const fix=poly(R,n,ax-4+(R.d===1?2:0),ax-1,1,6);const want=fix.map(([x,y])=>[2*ax-1-x,y]);
-   return{q:'La línia roja és un <b>eix de simetria</b>. Pinta els quadrets que falten perquè la figura siga simètrica.',a:{t:'paint',nx,ny,fix,ax:{v:ax},want},st:['Per a cada quadret gris, compta a quants quadrets està de l\'eix.','Pinta el seu simètric a la mateixa distància, a l\'altre costat de l\'eix.',`Has de pintar ${want.length} quadrets.`]}}
+   const aa={nx,ny,fix,ax:{v:ax}};const c0=fix[0];const hf=HG(aa,[],(C,o)=>fix.map(([x,y])=>TX(o+x*C+C/2,o+y*C+C/2,ax-x)).join('')+`<line x1="${o+(c0[0]+1)*C}" y1="${o+c0[1]*C+C/2}" x2="${o+(2*ax-1-c0[0])*C}" y2="${o+c0[1]*C+C/2}" stroke="#1d8a4e" stroke-width="3" stroke-dasharray="5 4"/><rect x="${o+(2*ax-1-c0[0])*C+3}" y="${o+c0[1]*C+3}" width="${C-6}" height="${C-6}" fill="none" stroke="#1d8a4e" stroke-width="3"/>`);
+   return{hf,q:'La línia roja és un <b>eix de simetria</b>. Pinta els quadrets que falten perquè la figura siga simètrica.',a:{t:'paint',nx,ny,fix,ax:{v:ax},want},st:['Per a cada quadret gris, compta a quants quadrets està de l\'eix.','Pinta el seu simètric a la mateixa distància, a l\'altre costat de l\'eix.',`Has de pintar ${want.length} quadrets.`]}}
   const nx=10,ny=8,ax=4;const fix=poly(R,n,1,8,0,ax-1);const want=fix.map(([x,y])=>[x,2*ax-1-y]);
-  return{q:'La línia roja és un <b>eix de simetria horitzontal</b>. Pinta la part que falta de la figura.',a:{t:'paint',nx,ny,fix,ax:{h:ax},want},st:['Cada quadret té el seu simètric just a l\'altre costat de l\'eix, a la mateixa distància.',`Has de pintar ${want.length} quadrets.`]}}});
+  const aa={nx,ny,fix,ax:{h:ax}};const hf=HG(aa,[],(C,o)=>fix.map(([x,y])=>TX(o+x*C+C/2,o+y*C+C/2,ax-y)).join(''));
+  return{hf,q:'La línia roja és un <b>eix de simetria horitzontal</b>. Pinta la part que falta de la figura.',a:{t:'paint',nx,ny,fix,ax:{h:ax},want},st:['Cada quadret té el seu simètric just a l\'altre costat de l\'eix, a la mateixa distància.',`Has de pintar ${want.length} quadrets.`]}}});
 
 add({id:'g_traslada',b:'Geometria',n:'Trasllada la figura',
  th:['Traslladar és moure la figura sense girar-la ni canviar-la de grandària.','Mou <b>cada quadret</b> el mateix nombre de quadrets a la dreta/esquerra i amunt/avall.'],
  g(R,L){const nx=12,ny=9,n=R.d===1?R.i(3,4):R.i(4,7);const fix=poly(R,n,0,3,0,3);let dx=R.i(4,7),dy=R.d===1?0:R.i(R.d===3?-0:1,4);
   if(R.d===3&&R.ch(.5)){/* comença baix i puja */for(const c of fix)c[1]+=5;dy=-R.i(2,4)}
   const want=fix.map(([x,y])=>[x+dx,y+dy]);const dir=`<b>${dx} quadrets a la dreta</b>${dy?` i <b>${Math.abs(dy)} ${dy>0?'avall':'amunt'}</b>`:''}`;
-  return{q:`Trasllada la figura grisa ${dir}. Pinta on queda.`,a:{t:'paint',nx,ny,fix,want},st:['Agafa un quadret de la figura i mou-lo: compta '+dx+' cap a la dreta'+(dy?` i ${Math.abs(dy)} ${dy>0?'avall':'amunt'}`:'')+'.','Fes el mateix amb tots: la figura ha de quedar igual, sense girar.',`Són ${want.length} quadrets.`]}}});
+  const c0=fix[0];const hf=HG({nx,ny,fix},[[c0[0]+dx,c0[1]+dy]],(C,o)=>{const x0=o+c0[0]*C+C/2,y0=o+c0[1]*C+C/2,x1=o+(c0[0]+dx)*C+C/2,y1=o+(c0[1]+dy)*C+C/2;return`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#cc0000"/></marker></defs><path d="M${x0},${y0} H${x1} V${y1}" fill="none" stroke="#cc0000" stroke-width="3" marker-end="url(#ah)"/>`+TX(x0,y0,'●','#cc0000')});
+  return{hf,q:`Trasllada la figura grisa ${dir}. Pinta on queda.`,a:{t:'paint',nx,ny,fix,want},st:['Agafa un quadret de la figura i mou-lo: compta '+dx+' cap a la dreta'+(dy?` i ${Math.abs(dy)} ${dy>0?'avall':'amunt'}`:'')+'.','Fes el mateix amb tots: la figura ha de quedar igual, sense girar.',`Són ${want.length} quadrets.`]}}});
 
 add({id:'g_pintaarea',b:'Àrees',n:'Dibuixa figures amb una àrea donada',
  th:['L\'<b>àrea</b> és el nombre de quadrets que ocupa la figura.','El <b>perímetre</b> és el nombre de costats de quadret que hi ha a la vora.','Figures diferents poden tindre la mateixa àrea però diferent perímetre.'],
@@ -35,7 +41,8 @@ add({id:'g_comptaarea',b:'Àrees',n:'Compta l\'àrea en quadrets',
   for(const[x,y,dx,dy]of halves){const X=o+x*C,Y=o+y*C;const pts=dx===1?`${X},${Y} ${X},${Y+C} ${X+C},${Y+C}`:dx===-1?`${X+C},${Y} ${X+C},${Y+C} ${X},${Y+C}`:dy===1?`${X},${Y} ${X+C},${Y} ${X},${Y+C}`:`${X},${Y+C} ${X+C},${Y+C} ${X+C},${Y}`;s+=`<polygon points="${pts}" fill="var(--c,#1f5fbf)" fill-opacity=".6"/>`}
   for(let x=0;x<=nx;x++)s+=`<line x1="${o+x*C}" y1="${o}" x2="${o+x*C}" y2="${o+ny*C}" stroke="#c9d3e3"/>`;for(let y=0;y<=ny;y++)s+=`<line x1="${o}" y1="${o+y*C}" x2="${o+nx*C}" y2="${o+y*C}" stroke="#c9d3e3"/>`;
   const v=full.length+halves.length/2;
-  return{q:`Cada quadret fa <b>1 cm²</b>. Quina és l'àrea de la figura pintada?`,fig:M.svg(nx*C+2*o,ny*C+2*o,s),a:{t:'num',v,u:'cm²'},u:'cm²',st:[`Quadrets sencers: ${full.length}.`,...(halves.length?[`Mitjos quadrets: ${halves.length} → ${fmt(halves.length/2)} quadrets.`]:[]),`Àrea: <b>${fmt(v)} cm²</b>`]}}});
+  const hs=s+full.map(([x,y],i)=>`<text x="${o+x*C+C/2}" y="${o+y*C+C/2}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#fff">${i+1}</text>`).join('')+halves.map(([x,y])=>`<text x="${o+x*C+C/2}" y="${o+y*C+C/2}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#cc0000">½</text>`).join('');
+  return{hf:M.svg(nx*C+2*o,ny*C+2*o,hs),q:`Cada quadret fa <b>1 cm²</b>. Quina és l'àrea de la figura pintada?`,fig:M.svg(nx*C+2*o,ny*C+2*o,s),a:{t:'num',v,u:'cm²'},u:'cm²',st:[`Quadrets sencers: ${full.length}.`,...(halves.length?[`Mitjos quadrets: ${halves.length} → ${fmt(halves.length/2)} quadrets.`]:[]),`Àrea: <b>${fmt(v)} cm²</b>`]}}});
 
 add({id:'g_regle',b:'Mesura',n:'Mesura amb el regle',
  th:['Col·loca el 0 del regle a l\'inici del segment.','Cada cm té 10 mm: les ratlletes menudes són mil·límetres.','Si el segment no comença al 0, resta: final − inici.'],

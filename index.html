@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612090030">
+<meta name="app-version" content="202612091810">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
@@ -13,16 +13,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mates">
-<meta name="theme-color" content="#cc0000">
+<meta name="theme-color" content="#2e7d32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Germana de la web de llengües: mateix quadern, però en full quadriculat i en blau. */
 :root{--bg:#fff;--ink:#1d2033;--mute:#5d6280;--line:#e4e6ef;--paper:#fff;--soft:#f2f5fb;--rule:#e3eaf7;--margin:#f2b5ae;
- --ok:#1d8a4e;--okbg:#e6f5ec;--bad:#c2410c;--badbg:#fff1e6;--c:#c00000;--band:#cc0000;--gold:#f4b400}
+ --ok:#1d8a4e;--okbg:#e6f5ec;--bad:#c62828;--badbg:#fdecec;--c:#1e6b34;--band:#2e7d32;--gold:#f4b400}
 body[data-who=Emma]{--c:#0f7f86;--band:#0f7f86}
 @media(prefers-color-scheme:dark){:root{--bg:#14162a;--ink:#eef0fa;--mute:#a7acc9;--line:#2c3050;--paper:#1c1f37;--soft:#22264a;--rule:#262b4a;--margin:#6b2c28;
- --ok:#5fd394;--okbg:#173a2a;--bad:#ffa066;--badbg:#45291a;--c:#ff7a7a;--band:#8f0000}
+ --ok:#5fd394;--okbg:#173a2a;--bad:#ff7a7a;--badbg:#45201f;--c:#7fd99a;--band:#1f5a2c}
  body[data-who=Emma]{--c:#5fd0d6;--band:#0b5459}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -158,13 +158,17 @@ html.hc{--ink:#000;--mute:#2b2f45;--line:#8f98b3;--soft:#e8ecf6;--rule:#cfd8ea}h
 .ord .odst{background:var(--soft);margin-top:8px}.ochip{min-width:58px;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:800 19px Nunito,system-ui,sans-serif;cursor:pointer}
 .ochip.on{border-color:var(--c);color:var(--c)}.ochip[disabled]{opacity:.35}.olt{font-weight:900;color:var(--mute)}
 .help .hf svg{max-width:420px;width:100%;height:auto;margin-top:8px}
-.scratch{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(1000px,100%);height:min(58vh,560px);z-index:70;background:#fff;border:2px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.scratch{position:fixed;left:0;top:0;width:400px;height:400px;z-index:70;background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.stool .grip{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 10px;border-radius:10px;background:#eef1f8;white-space:nowrap}.stool .grip:active{background:#dde3f2}
+.rz{position:absolute;bottom:0;width:30px;height:30px;touch-action:none;z-index:2}.rz.r{right:0;cursor:nwse-resize;background:linear-gradient(135deg,transparent 55%,#8f98b8 55%)}.rz.l{left:0;cursor:nesw-resize;background:linear-gradient(225deg,transparent 55%,#8f98b8 55%)}
+body.sc-dr main,body.sc-dr header,body.sc-dr footer{padding-right:var(--scw)}body.sc-dr .backF{right:calc(var(--scw) + 6px)}body.sc-db main{padding-bottom:var(--sch)!important}.scratch.drag{opacity:.92}
 .scratch[hidden]{display:none}.stool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:2px solid #e4e6ef;color:#1d2033}
 .sb{min-height:40px;min-width:40px;padding:4px 10px;border-radius:10px;border:2px solid #dfe3ee;background:#f2f5fb;color:#1d2033;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}.sb.on{border-color:#1d2033}.sb i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}
 #scClose{margin-left:auto}#scCanvas{flex:1;width:100%;touch-action:none;cursor:crosshair;background:#fff;background-image:linear-gradient(#dfe7f5 1px,transparent 1px),linear-gradient(90deg,#dfe7f5 1px,transparent 1px);background-size:24px 24px;border-radius:0}
 @media print{.scratch{display:none!important}}
-.sc-open main{padding-bottom:62vh!important}
-@media(max-width:1000px),(pointer:coarse){.v-quiz .scratch{bottom:74px;height:min(50vh,520px);border-radius:18px}}
+.rs h1{font-size:28px;margin:8px 0 4px}.rs .rsk{break-inside:avoid;border-top:2px solid var(--line);padding:10px 0}.rs .rsk h3{margin:0 0 4px;color:var(--c);font-size:19px}
+.rs .rsk ul{margin:4px 0;padding-left:1.3em}.rs .rex{background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:15px}.rs .rex ol{margin:4px 0;padding-left:1.3em}.rs svg{max-width:260px;height:auto}
+@media print{#rsBtns,.backF,.abar{display:none!important}.rs{columns:2;column-gap:24px;font-size:12.5px}.rs h1{column-span:all;font-size:20px}.rs .rex{background:#f3f3f3}}
 .abar{display:none}
 @media(min-width:900px) and (orientation:landscape){.qgrid.hasfig{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}.qgrid.hasfig .qL{position:sticky;top:12px}}
 @media(max-width:1000px),(pointer:coarse){.v-quiz .abar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:46;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
@@ -258,6 +262,7 @@ body{padding-bottom:76px}
   <p class="secp">20 fitxes per unitat, de menys a més dificultat (●○○ a ●●●), amb el solucionari al final. Sempre ixen iguals, així es poden tornar a imprimir.</p>
   <div class="row"><a class="btn" id="fxLink" href="fitxes.html" style="text-decoration:none;display:inline-flex;align-items:center">Obri les fitxes</a></div>
   <p class="note" style="margin:12px 0 6px">Fitxes de repàs que barregen les unitats de cada trimestre:</p><div class="row" id="triLinks"></div>
+  <p class="note" style="margin:12px 0 6px">Examen del trimestre en pantalla (10 preguntes de les quatre unitats, nota sobre 10):</p><div class="row" id="triExams"></div>
 
   <h2 class="sec">Progrés</h2>
   <div class="card">
@@ -281,6 +286,12 @@ body{padding-bottom:76px}
   </div>
  </section>
 
+ <section id="resum" hidden>
+  <div class="sheet">
+   <div class="qtop"><span class="qlabel" id="rsLabel"></span><span class="row" id="rsBtns"><button class="btn sm" id="rsPrint">Imprimeix</button><button class="btn alt sm" id="rsBack">Torna</button></span></div>
+   <div id="rsOut"></div>
+  </div>
+ </section>
  <section id="report" hidden>
   <div class="sheet rep">
    <div class="qtop"><span class="qlabel">Informe per a pares</span><span class="row" id="repBtns"><button class="btn alt sm" id="repPrint">Imprimeix</button><button class="btn alt sm" id="repBack">Torna</button></span></div>
@@ -320,7 +331,7 @@ body{padding-bottom:76px}
 <div class="upd" id="upd" hidden role="status"><span>Hi ha una versió nova de la web.</span><button class="btn sm" id="updGo">Actualitza</button></div>
 <footer class="wrap">Els exercicis es generen cada vegada amb números nous. El progrés es guarda en este navegador (cada ordinador o tauleta porta el seu). Funciona sense connexió després de la primera visita.</footer>
 
-<div class="scratch" id="scratch" hidden><div class="stool"><b>✏️ Borrador</b><button type="button" class="sb on" data-tool="pen" style="--k:#1d2033">Llapis</button><button type="button" class="sb" data-col="#1d2033" aria-label="Negre"><i style="background:#1d2033"></i></button><button type="button" class="sb" data-col="#1f5fbf" aria-label="Blau"><i style="background:#1f5fbf"></i></button><button type="button" class="sb" data-col="#cc0000" aria-label="Roig"><i style="background:#cc0000"></i></button><button type="button" class="sb" data-col="#1d8a4e" aria-label="Verd"><i style="background:#1d8a4e"></i></button><button type="button" class="sb" data-tool="eraser">Goma</button><button type="button" class="sb" id="scClear">Esborra-ho tot</button><button type="button" class="sb" id="scClose">Tanca ✕</button></div><canvas id="scCanvas"></canvas></div>
+<div class="scratch" id="scratch" hidden><div class="stool"><b class="grip" id="scGrip" title="Arrossega per a moure">✥ Borrador</b><button type="button" class="sb on" data-tool="pen" style="--k:#1d2033">Llapis</button><button type="button" class="sb" data-col="#1d2033" aria-label="Negre"><i style="background:#1d2033"></i></button><button type="button" class="sb" data-col="#1f5fbf" aria-label="Blau"><i style="background:#1f5fbf"></i></button><button type="button" class="sb" data-col="#cc0000" aria-label="Roig"><i style="background:#cc0000"></i></button><button type="button" class="sb" data-col="#1d8a4e" aria-label="Verd"><i style="background:#1d8a4e"></i></button><button type="button" class="sb" data-tool="eraser">Goma</button><button type="button" class="sb" id="scClear">Esborra-ho tot</button><button type="button" class="sb" id="scDock" title="Torna-la al seu lloc">⇥ Al costat</button><button type="button" class="sb" id="scClose">Tanca ✕</button></div><canvas id="scCanvas"></canvas><span class="rz l" data-rz="l" title="Canvia la mida"></span><span class="rz r" data-rz="r" title="Canvia la mida"></span></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div class="abar" id="abar"><button class="ab" id="abBack">← Torna</button><button class="ab" id="abHelp">Ajuda</button><button class="ab" id="abScratch" aria-label="Borrador">✏️</button><button class="ab main" id="abMain">Comprova</button></div>
 <button class="backF" id="backF" hidden aria-label="Torna a la pàgina anterior">← Torna</button>

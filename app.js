@@ -48,7 +48,7 @@ function nextAction(){const p=P();if(p.saved)return['resume','Continua on ho vas
  return['prob','Fes un repte de problemes','Ja ho has fet tot per avui! Si vols més: fàcil → mitjà → difícil.']}
 function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAction();
  $('#goNext').innerHTML=`<span class="gn1">▶ ${esc(na[1])}</span><span class="gn2">${esc(na[2])}</span>`;$('#goNext').dataset.act=na[0];
- $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');
+ $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${encodeURIComponent(S.who)}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');$('#triExams').innerHTML=['1r','2n','3r'].map((t,i)=>{const lx=(P().ex||[]).filter(e=>e.u==='T'+(i+1)).pop();return`<button class="btn alt" data-xu="T${i+1}">Examen del ${t} trimestre${lx?` · últim: ${M.fmt(lx.nota)}`:''}</button>`}).join('');
  $('#stStreak').textContent=streak();$('#stDone').textContent=p.n;$('#stAcc').textContent=p.n?Math.round(p.ok/p.n*100)+'%':'–';
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';$('#goErr').disabled=!p.err.length;
@@ -66,11 +66,11 @@ function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborra
 let VIEW='home',VARG=null,NAV=[],BACKING=false;
 function show(v,arg){if(!BACKING&&(v!==VIEW||arg!==VARG)){if(VIEW!=='end'&&!(VIEW==='quiz'&&v==='end')){NAV.push({v:VIEW,a:VARG});try{history.pushState({n:NAV.length},'')}catch(e){}}}
  if(v==='home')NAV=[];VIEW=v;VARG=arg??null;
- for(const s of['home','quiz','end','unit','report'])$('#'+s).hidden=s!==v;document.body.classList.toggle('v-quiz',v==='quiz');if(v!=='quiz')scReset();$('#backF').hidden=v==='home';window.scrollTo(0,0)}
+ for(const s of['home','quiz','end','unit','report','resum'])$('#'+s).hidden=s!==v;document.body.classList.toggle('v-quiz',v==='quiz');if(v!=='quiz')scReset();$('#backF').hidden=v==='home';window.scrollTo(0,0)}
 /* tornar arrere: botó flotant i botó del navegador */
 function goBack(){if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){askLeave();return}
  let t=NAV.pop();while(t&&(t.v==='quiz'||t.v==='end'))t=NAV.pop();if(!t)t={v:'home'};
- BACKING=true;try{if(t.v==='unit'&&findU(t.a))showUnit(t.a);else if(t.v==='report')renderReport();else{renderHome();show('home')}}finally{BACKING=false}}
+ BACKING=true;try{if(t.v==='unit'&&findU(t.a))showUnit(t.a);else if(t.v==='resum'&&findU(t.a))showResum(t.a);else if(t.v==='report')renderReport();else{renderHome();show('home')}}finally{BACKING=false}}
 window.addEventListener('popstate',()=>{if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){try{history.pushState({},'')}catch(e){}askLeave();return}goBack()});
 function askLeave(){$('#leave').hidden=false;$('#leave').scrollIntoView({block:'nearest'})}
 /* guardar la sessió a mitges */
@@ -104,6 +104,8 @@ function start(kind,arg){let list=[],label='';const d=today();
  else if(kind==='err'){const uk=arg?new Set(skills(findU(arg))):null;list=shuf(P().err.filter(e=>G[e.k.split('|')[0]]&&(!uk||uk.has(e.k)))).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label=arg?`Errades de la unitat ${arg}`:'Les meues errades'}
  else if(kind==='prob'){list=[{k:probPick([],1),s:rseed(),d:1}];P().rp=P().rp&&P().rp.d===today()?{d:today(),n:P().rp.n+1}:{d:today(),n:1};save();label=`Repte de problemes${P().rp.n>1?' nº '+P().rp.n+' d\'avui':''}`}
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
+ else if(kind==='exam'&&/^T\d$/.test(arg)){const i=+arg[1]-1,base=units().filter(u=>!u.plus&&+u.id>=i*4+1&&+u.id<=i*4+4);const pools=base.map(u=>shuf(skills(u)));const ds=[1,1,1,2,2,2,2,3,3,3];
+  list=ds.map((d,j)=>{const pl=pools[j%pools.length];return{k:pl[Math.floor(j/pools.length)%pl.length],s:rseed(),d}});list=shuf(list).sort((a,b)=>a.d-b.d);label=`Examen · ${['1r','2n','3r'][i]} trimestre (unitats ${i*4+1}-${i*4+4})`}
  else if(kind==='exam'){const u=findU(arg);const ks=shuf(skills(u));const ds=[1,1,1,2,2,2,2,3,3,3];list=ds.map((d,i)=>({k:ks[i%ks.length],s:rseed(),d}));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
@@ -184,6 +186,13 @@ const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de
  'Estadística':['Oblidar dividir entre el nombre de dades per a fer la mitjana.','Confondre moda (la que més es repeteix) i mitjana.'],
  'Probabilitat':['Posar els casos possibles dalt i els favorables baix.'],'Potències':['Fer a × n en compte de a · a · … (2³ no és 6).','Pensar que a⁰ = 0 (és 1).'],
  'Vertader o fals':['Contestar sense comprovar-ho amb un exemple.'],"Troba l'error":['Mirar només el resultat final i no cada línia.']};
+function showResum(id){const u=findU(id);if(!u)return;const ks=skills(u);
+ const hs=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
+ $('#rsLabel').textContent=(u.plus?UN[S.who].plus.nom:'Unitat '+u.id)+' · Full resum';
+ $('#rsOut').innerHTML=`<div class="rs"><h1>${esc(u.n)}</h1><p class="note">${UN[S.who].curs} · teoria i un exemple resolt de cada tipus d'exercici</p>${ks.map(k=>{const g=gOf(k);let pb;try{const R=M.rng(hs(k+u.id));R.d=2;pb=g.g(R,LOf(k))}catch(e){pb=null}
+  const fig=pb&&(pb.proto!=null?W.proto(pb.proto):pb.fig);
+  return`<div class="rsk"><h3>${esc(g.n)}</h3><ul>${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>${pb?`<div class="rex"><b>Exemple:</b> ${pb.q}${fig?`<div>${fig}</div>`:''}<ol>${(pb.st||[]).map(x=>`<li>${x}</li>`).join('')}</ol><b>Solució:</b> ${M.show(pb.a)}</div>`:''}</div>`}).join('')}</div>`;
+ show('resum',id)}
 function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skills(u),kset=new Set(ks);
  const n=ks.reduce((a,k)=>a+(st(k)?st(k).n:0),0),ok=ks.reduce((a,k)=>a+(st(k)?st(k).ok:0),0),m=mastery(u);
  const exs=(p.ex||[]).filter(e=>e.u===u.id),lx=exs[exs.length-1],errs=p.err.filter(e=>kset.has(e.k)),hx=(p.hx||[]).filter(e=>kset.has(e.k));
@@ -191,7 +200,7 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']];
  $('#uGo').innerHTML=`<div class="ustats"><div class="stat"><b>${Math.round(m*100)}%</b><span>dominat</span></div><div class="stat"><b>${n}</b><span>exercicis</span></div><div class="stat"><b>${n?Math.round(ok/n*100)+'%':'–'}</b><span>encerts</span></div><div class="stat"><b>${lx?M.fmt(lx.nota):'–'}</b><span>últim examen</span></div></div>
   <div class="bar" style="margin:10px 0 14px"><i style="width:${Math.round(m*100)}%"></i></div>
-  <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repeteix les ${errs.length} errades</button>`:''}</div>
+  <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button><button class="btn alt" data-rs="${u.id}">📄 Full resum</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repeteix les ${errs.length} errades</button>`:''}</div>
   <nav class="unav">${nav.map(([a,t])=>`<a href="#${a}" data-go="${a}">${t}</a>`).join('')}</nav>`;
  // resultats
  const logs=p.log.filter(l=>l.u===u.id).slice(-8).reverse();
@@ -239,12 +248,16 @@ function applyOpt(){const o=S.opt||{};document.documentElement.classList.toggle(
 let AC=null;function beep(ok){if(!(S.opt&&S.opt.snd))return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[523,659,784]:[220,180]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type=ok?'triangle':'sine';g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.2);o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.22)})}catch(e){}
  if(ok&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=$('#fb').getBoundingClientRect();for(let i=0;i<10;i++){const e=document.createElement('span');e.className='burst';e.textContent=['⭐','✨','🎉','💙'][i%4];e.style.left=(r.left+40)+'px';e.style.top=(r.top+10)+'px';e.style.setProperty('--dx',(Math.random()*240-120)+'px');e.style.setProperty('--dy',(-Math.random()*140-20)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),1100)}}}
 /* paper de borrador: dibuixar amb el ratolí, el dit o el llapis */
-const SC={tool:'pen',col:'#1d2033',ctx:null,key:null,w:0,h:0};
+const SC={tool:'pen',col:'#1d2033',ctx:null,key:null,w:0,h:0,g:(()=>{try{return JSON.parse(localStorage.getItem('mates-scg'))}catch(_){return null}})()};
+function scLayout(){const el=$('#scratch');if(el.hidden)return;const vw=document.documentElement.clientWidth,a=document.querySelector('.abar'),ab=a&&getComputedStyle(a).display!=='none'?a.getBoundingClientRect().height:0,vh=innerHeight-ab;let g=SC.g?{...SC.g}:null,dock=null;
+ if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.42,220));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
+ g.w=Math.max(220,Math.min(g.w,vw-8));g.h=Math.max(180,Math.min(g.h,vh-8));g.x=Math.max(0,Math.min(g.x,vw-g.w));g.y=Math.max(0,Math.min(g.y,vh-g.h));SC.cur=g;
+ Object.assign(el.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});const b=document.body;b.classList.toggle('sc-dr',dock==='r');b.classList.toggle('sc-db',dock==='b');b.style.setProperty('--scw',(g.w+14)+'px');b.style.setProperty('--sch',(g.h+20)+'px');$('#scDock').hidden=!SC.g;scSize()}
 function scSize(){const c=$('#scCanvas'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(W===c.width&&H===c.height)return;
  const old=c.width?c.toDataURL():null;c.width=W;c.height=H;SC.ctx=c.getContext('2d');SC.ctx.lineCap='round';SC.ctx.lineJoin='round';if(old){const im=new Image();im.onload=()=>SC.ctx.drawImage(im,0,0);im.src=old}}
-function scOpen(){const k=Q?Q.i+'|'+(Q.list[Q.i]||{}).s:'x';if(SC.key!==k){SC.key=k;const c=$('#scCanvas');c.width=0}$('#scratch').hidden=false;document.body.classList.add('sc-open');scSize()}
+function scOpen(){const k=Q?Q.i+'|'+(Q.list[Q.i]||{}).s:'x';if(SC.key!==k){SC.key=k;const c=$('#scCanvas');c.width=0}$('#scratch').hidden=false;document.body.classList.add('sc-open');scLayout()}
 function scReset(){SC.key=null;scHide()}
-function scHide(){$('#scratch').hidden=true;document.body.classList.remove('sc-open')}
+function scHide(){$('#scratch').hidden=true;document.body.classList.remove('sc-open','sc-dr','sc-db')}
 (function(){const c=$('#scCanvas');let on=false,last=null;const pt=e=>{const r=c.getBoundingClientRect(),dpr=c.width/r.width;return[(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr]};
  c.addEventListener('pointerdown',e=>{scSize();on=true;last=pt(e);try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();draw(e)});
  const draw=e=>{if(!on)return;const p=pt(e),x=SC.ctx,dpr=window.devicePixelRatio||1;x.globalCompositeOperation=SC.tool==='eraser'?'destination-out':'source-over';x.strokeStyle=SC.col;x.lineWidth=(SC.tool==='eraser'?26:3)*dpr*(e.pointerType==='pen'&&e.pressure?(.6+e.pressure):1);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0]+.01,p[1]);x.stroke();last=p};
@@ -253,13 +266,18 @@ function scHide(){$('#scratch').hidden=true;document.body.classList.remove('sc-o
   if(b.dataset.tool){SC.tool=b.dataset.tool}if(b.dataset.col){SC.col=b.dataset.col;SC.tool='pen'}
   document.querySelectorAll('#scratch [data-tool]').forEach(x=>x.classList.toggle('on',x.dataset.tool===SC.tool));
   if(b.id==='scClear'&&SC.ctx){SC.ctx.globalCompositeOperation='source-over';SC.ctx.clearRect(0,0,c.width,c.height)}
-  if(b.id==='scClose')scHide()});
- window.addEventListener('resize',()=>{if(!$('#scratch').hidden)scSize()})})();
+  if(b.id==='scClose')scHide();if(b.id==='scDock'){SC.g=null;localStorage.removeItem('mates-scg');scLayout()}});
+ {let st=null;const el=$('#scratch');const down=(e,m)=>{st={m,px:e.clientX,py:e.clientY,g:{...SC.cur}};try{e.target.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('drag');e.preventDefault()};
+  $('#scGrip').addEventListener('pointerdown',e=>down(e,'mv'));el.querySelectorAll('.rz').forEach(r=>r.addEventListener('pointerdown',e=>down(e,r.dataset.rz)));
+  const mv=e=>{if(!st)return;const dx=e.clientX-st.px,dy=e.clientY-st.py,g={...st.g};if(st.m==='mv'){g.x+=dx;g.y+=dy}else if(st.m==='r'){g.w+=dx;g.h+=dy}else{g.x+=dx;g.w-=dx;g.h+=dy;if(g.w<220){g.x-=220-g.w;g.w=220}}SC.g=g;scLayout()};
+  const up=()=>{if(!st)return;st=null;el.classList.remove('drag');try{localStorage.setItem('mates-scg',JSON.stringify(SC.cur))}catch(_){}};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+ window.addEventListener('resize',()=>{if(!$('#scratch').hidden)scLayout()})})();
 /* finestra emergent */
 function modal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;const i=$('#mbox input');if(i)setTimeout(()=>i.focus(),50)}
 function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
 /* 12. qui eres? (cada vegada que s'obri, si no s'ha demanat recordar-ho) */
-const COL={Marc:'#cc0000',Emma:'#0f7f86'};
+const COL={Marc:'#2e7d32',Emma:'#0f7f86'};
 function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">+ Un altre<small>afig un nom</small></button></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="whoKeep"> Recorda-ho en este aparell</label>`)}
 /* 13. PIN de pares: protegeix l'informe, esborrar el progrés i recuperar còpies */
 let pinOK=false;
@@ -289,6 +307,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
  if(t.dataset.xu){start('exam',t.dataset.xu);return}
  if(t.dataset.eu){start('err',t.dataset.eu);return}
+ if(t.dataset.rs){showResum(t.dataset.rs);return}
  if(t.dataset.tu){showUnit(t.dataset.tu);return}
  if(t.dataset.ex){example(t.dataset.ex);return}
  if(t.dataset.sk){start('skill',t.dataset.sk);return}
@@ -301,6 +320,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
    S.extra.push({n,b});UN[n]=UN[b];S.p[n]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};S.who=n;save();closeModal();renderHome();show('home');break}
   case'delWho':{const n=S.who;S.extra=S.extra.filter(x=>x.n!==n);delete S.p[n];delete UN[n];S.who=BASES[0];save();renderHome();show('home');break}
   case'scratchBtn':case'abScratch':$('#scratch').hidden?scOpen():scHide();break;
+  case'rsPrint':window.print();break;case'rsBack':goBack();break;
   case'abBack':goBack();break;case'abHelp':helpStep();break;case'abMain':if(Q&&Q.done)$('#next').click();else submit();break;
   case'goNext':{const a=t.dataset.act;if(a==='resume')resumeSession();else start(a);break}
   case'goDaily':start('daily');break;case'goErr':start('err');break;case'goProb':start('prob');break;
