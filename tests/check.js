@@ -9,7 +9,7 @@ function correct(a){switch(a.t){case'num':return M.fmt(a.v);case'frac':return{n:
  case'line':return a.v;case'point':return{x:a.x,y:a.y}}}
 const ids=new Set();
 for(const g of M.G){if(ids.has(g.id))fail('id repetit',g.id);ids.add(g.id);
- for(const L of['M','P','E','F'])for(let s=1;s<=N;s++){let p;try{p=g.g(M.rng(s*7919+L.charCodeAt(0)),L)}catch(e){fail(g.id,L,s,e.message);break}
+ for(const L of['M','P','E','F'])for(let s=1;s<=N;s++){let p;try{const R=M.rng(s*7919+L.charCodeAt(0));R.d=1+s%3;p=g.g(R,L)}catch(e){fail(g.id,L,s,e.message);break}
   const str=JSON.stringify(p);if(/undefined|NaN|Infinity|\[object/.test(str)){fail(g.id,L,s,'text estrany',str.slice(0,200));break}
   if(!p.st||!p.st.length){fail(g.id,L,s,'sense passos');break}
   if(p.a.t==='mc'&&(p.a.i<0||new Set(p.a.o).size!==p.a.o.length||p.a.o.length<2)){fail(g.id,L,s,'opcions',p.a.o);break}

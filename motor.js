@@ -10,7 +10,7 @@ M.rng=function(seed){let a=seed>>>0;
  const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const R={r,i:(x,y)=>x+Math.floor(r()*(y-x+1)),p:a=>a[Math.floor(r()*a.length)],
   sh:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
-  ch:p=>r()<p,ni:(x,y)=>{let v;do v=R.i(x,y);while(v===0);return v}};
+  d:2,ch:p=>r()<p,ni:(x,y)=>{let v;do v=R.i(x,y);while(v===0);return v}};
  return R};
 
 /* ---------- nombres ---------- */

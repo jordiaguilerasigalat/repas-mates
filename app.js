@@ -31,14 +31,16 @@ function record(k,ok,seed,helped,pb){const p=P(),d=today();const s=p.sk[k]||(p.s
  s.last=ok?1:0;
  if(!ok){p.err=p.err.filter(e=>!(e.k===k&&e.s===seed));p.err.push({k,s:seed,pb:pb?{q:pb.q,fig:pb.fig,proto:pb.proto,a:pb.a,st:pb.st,u:pb.u}:null});if(p.err.length>40)p.err.shift()}
  if(!p.days.includes(d)){p.days.push(d);if(p.days.length>400)p.days.shift()}save()}
-const gen=(k,seed)=>{const g=gOf(k);return g.g(M.rng(seed),LOf(k))};
+const dOf=k=>{const s=P().sk[k];const b=s?s.b:0;return b<=1?1:b<=3?2:3};
+const gen=(k,seed,d)=>{const g=gOf(k);const R=M.rng(seed);R.d=d||dOf(k);return g.g(R,LOf(k))};
 
 /* ---------- capçalera i inici ---------- */
 function renderHead(){document.body.dataset.who=S.who;
  $('#who').innerHTML=Object.keys(UN).map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${w}">${w}<small>${UN[w].curs}</small></button>`).join('');
  $('#sub').textContent=`${UN[S.who].curs} · ${UN[S.who].llibre}`;
  $('#plus').checked=!!S.plus[S.who];$('#plusTxt').textContent=`Mostra també el nivell avançat (${UN[S.who].plus.nom.split('· ')[1]})`}
-function renderHome(){renderHead();const p=P();$('#fxLink').href='fitxes.html?a='+S.who;
+function renderHome(){renderHead();const p=P();const sv=p.saved;
+ $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn" id="resGo">Continua on ho vas deixar</button><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;
  $('#stStreak').textContent=streak();$('#stDone').textContent=p.n;$('#stAcc').textContent=p.n?Math.round(p.ok/p.n*100)+'%':'–';
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';$('#goErr').disabled=!p.err.length;
@@ -53,7 +55,26 @@ function renderHome(){renderHead();const p=P();$('#fxLink').href='fitxes.html?a=
  $('#log').innerHTML=p.log.slice(-6).reverse().map(l=>`<li><span>${l.d} · ${esc(l.t)}</span><b>${l.ok}/${l.n}</b></li>`).join('')||'<li>Encara no hi ha cap sessió.</li>';
  resetUI(false)}
 function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborrar tot el progrés de ${S.who}?</span><button class="btn sm" id="resetYes">Sí, esborra</button><button class="btn alt sm" id="resetNo">No</button>`:`<button class="btn alt sm" id="resetBtn">Esborra el progrés de ${S.who}</button>`}
-function show(v){for(const s of['home','quiz','end','unit','report'])$('#'+s).hidden=s!==v;window.scrollTo(0,0)}
+let VIEW='home',VARG=null,NAV=[],BACKING=false;
+function show(v,arg){if(!BACKING&&(v!==VIEW||arg!==VARG)){if(VIEW!=='end'&&!(VIEW==='quiz'&&v==='end')){NAV.push({v:VIEW,a:VARG});try{history.pushState({n:NAV.length},'')}catch(e){}}}
+ if(v==='home')NAV=[];VIEW=v;VARG=arg??null;
+ for(const s of['home','quiz','end','unit','report'])$('#'+s).hidden=s!==v;$('#backF').hidden=v==='home';window.scrollTo(0,0)}
+/* tornar arrere: botó flotant i botó del navegador */
+function goBack(){if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){askLeave();return}
+ let t=NAV.pop();while(t&&(t.v==='quiz'||t.v==='end'))t=NAV.pop();if(!t)t={v:'home'};
+ BACKING=true;try{if(t.v==='unit'&&findU(t.a))showUnit(t.a);else if(t.v==='report')renderReport();else{renderHome();show('home')}}finally{BACKING=false}}
+window.addEventListener('popstate',()=>{if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){try{history.pushState({},'')}catch(e){}askLeave();return}goBack()});
+function askLeave(){$('#leave').hidden=false;$('#leave').scrollIntoView({block:'nearest'})}
+/* guardar la sessió a mitges */
+function saveSession(){if(!Q)return;const i=Q.done?Q.i+1:Q.i;if(i>=Q.list.length)return;
+ P().saved={kind:Q.kind,arg:Q.arg,label:Q.label,list:Q.list,i,ok:Q.ok,miss:Q.miss,med0:[...Q.med0],when:Date.now()};save()}
+function resumeSession(){const sv=P().saved;if(!sv)return;delete P().saved;save();
+ Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],label:sv.label,med0:new Set(sv.med0||[])};show('quiz');renderQ()}
+function leaveQuiz(keep){if(keep)saveSession();if(Q)Q.asked=true;$('#leave').hidden=true;goBack()}
+/* còpia del progrés en un fitxer */
+function exportData(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');const d=new Date();
+ a.href=URL.createObjectURL(b);a.download=`repas-mates-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function importData(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.p)throw 0;for(const w in UN)if(o.p[w])S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},o.p[w]);save();renderHome();$('#ioMsg').textContent='Progrés recuperat.'}catch(e){$('#ioMsg').textContent='Eixe fitxer no és una còpia vàlida.'}};r.readAsText(f)}
 const findU=id=>units().find(u=>u.id===id);
 
 /* ---------- sessions ---------- */
@@ -72,9 +93,9 @@ function start(kind,arg){let list=[],label='';const d=today();
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
  Q={kind,arg,list,i:0,ok:0,miss:[],label,med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
-function renderQ(){const it=Q.list[Q.i];const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s);Q.pb=pb;Q.done=false;Q.helped=0;
+function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
  $('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%';
- $('#qIns').textContent=Q.kind==='skill'?'':gOf(it.k).n;
+ $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'');
  $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';
  const h=$('#qA');Q.w=(W[pb.a.t]||W.num)(h,pb.a,pb,submit);
  if(!Q.w.auto)h.insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:12px"><button class="btn" id="chk">Comprova</button></div>`);
@@ -130,7 +151,7 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;
  $('#uFx').innerHTML=`<h3 style="margin:18px 0 6px;font-size:20px">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div>`;
  $('#uSkills').innerHTML=skills(u).map(k=>{const g=gOf(k),s=st(k);return`<div class="skill" data-k="${k}"><h3>${esc(g.n)}${s&&s.b>=3?' <span class="badge m">dominat</span>':''}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="ex" hidden></div><div class="row" style="margin-top:10px"><button class="btn alt sm" data-ex="${k}">Exemple resolt</button><button class="btn sm" data-sk="${k}">Practica això</button></div></div>`}).join('');
- show('unit')}
+ show('unit',id)}
 function example(k){const box=document.querySelector(`.skill[data-k="${k}"] .ex`);const pb=gen(k,rseed());const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;
  box.hidden=false;box.innerHTML=`<div class="q">${pb.q}</div>${fig?`<div class="figw">${fig}</div>`:''}<p><b>Solució:</b> ${M.show(pb.a)}</p><ol>${(pb.st||[]).map(s=>`<li>${s}</li>`).join('')}</ol>`;
  document.querySelector(`[data-ex="${k}"]`).textContent='Un altre exemple'}
@@ -149,6 +170,7 @@ function renderReport(){const cur=S.who;let h='';
  S.who=cur;$('#repOut').innerHTML=h;show('report')}
 
 /* ---------- esdeveniments ---------- */
+$('#impF').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w]');if(!t)return;
  if(t.dataset.w){S.who=t.dataset.w;save();renderHome();show('home');return}
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
@@ -159,7 +181,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w]'
   case'goDaily':start('daily');break;case'goErr':start('err');break;case'goProb':start('prob');break;
   case'next':Q.i++;if(Q.i<Q.list.length)renderQ();else finish();break;
   case'helpBtn':helpStep();break;
-  case'quit':case'home2':case'uBack':case'repBack':renderHome();show('home');break;
+  case'quit':case'backF':case'uBack':case'repBack':goBack();break;
+  case'home2':renderHome();show('home');break;
+  case'qSave':leaveQuiz(true);break;
+  case'lvSave':leaveQuiz(true);break;case'lvNo':leaveQuiz(false);break;case'lvStay':$('#leave').hidden=true;break;
+  case'resGo':resumeSession();break;case'resDel':delete P().saved;save();renderHome();break;
+  case'expBtn':exportData();break;case'impBtn':$('#impF').click();break;
   case'again':start(Q.kind,Q.arg);break;
   case'goRep':renderReport();break;
   case'repPrint':case'uPrint':window.print();break;

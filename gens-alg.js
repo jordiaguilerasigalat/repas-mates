@@ -25,7 +25,7 @@ add({id:'a_monomis',b:'Àlgebra',n:'Monomis i polinomis',
 
 add({id:'a_eq',b:'Àlgebra',n:'Equacions de primer grau',
  th:['Una equació és una igualtat amb una incògnita. Resoldre-la és trobar el valor que la fa certa.','Passos: 1) lleva parèntesis, 2) lleva denominadors (multiplica pel mcm), 3) x a un costat i nombres a l\'altre (el que suma passa restant, el que multiplica passa dividint), 4) aïlla x.','Comprova sempre substituint la solució.'],
- g(R,L){const x=R.ni(-9,9),k=L==='M'?0:R.i(0,3);
+ g(R,L){const x=R.ni(-9,9),k=L==='M'||R.d===1?0:R.d===2?R.i(0,2):R.i(1,3);
   if(k===0){const a=R.ni(2,9),b=R.ni(-15,15),c=a*x+b;return{q:`Resol: <b>${fmt(a)}x${cst(b)} = ${fmt(c)}</b>`,a:{t:'num',v:x},st:[`Passem ${fmt(b)} a l'altre costat: ${fmt(a)}x = ${fmt(c)} ${b<0?'+ '+fmt(-b):'− '+fmt(b)} = ${fmt(c-b)}`,`x = ${fmt(c-b)} : ${fmt(a)} = <b>${fmt(x)}</b>`]}}
   if(k===1){let a,c;do{a=R.ni(-6,8);c=R.ni(-6,8)}while(a===c);const b=R.ni(-12,12),d=a*x+b-c*x;return{q:`Resol: <b>${term(a,true)}${cst(b)} = ${term(c,true)}${cst(d)}</b>`,a:{t:'num',v:x},st:[`x a l'esquerra, nombres a la dreta: ${term(a,true)} ${c<0?'+':'−'} ${fmt(Math.abs(c))}x = ${fmt(d)} ${b<0?'+':'−'} ${fmt(Math.abs(b))}`,`${term(a-c,true)} = ${fmt(d-b)}`,`x = ${fmt(d-b)} : ${sg(a-c)} = <b>${fmt(x)}</b>`]}}
   if(k===2){const a=R.i(2,5),b=R.ni(-6,6),c=R.ni(-8,8),r=a*(x+b)+c;return{q:`Resol: <b>${a}(x${cst(b)})${cst(c)} = ${fmt(r)}</b>`,a:{t:'num',v:x},st:[`Llevem el parèntesi: ${a}x${cst(a*b)}${cst(c)} = ${fmt(r)}`,`${a}x = ${fmt(r)} ${a*b+c<0?'+ '+fmt(-(a*b+c)):'− '+fmt(a*b+c)} = ${fmt(r-a*b-c)}`,`x = <b>${fmt(x)}</b>`]}}
@@ -41,7 +41,7 @@ add({id:'a_sol',b:'Àlgebra',n:'És solució?',
 const NOMS=['Pau','Laia','Joan','Aina','Vicent','Neus','Àlex','Carla','Hugo','Martina','Biel','Noa'];
 add({id:'e_mitjana',b:'Estadística',n:'Mitjana, moda, mediana i rang',
  th:['<b>Mitjana</b>: suma totes les dades i divideix entre quantes n\'hi ha.','<b>Moda</b>: la dada que més es repeteix.','<b>Mediana</b>: la del mig, després d\'ordenar-les (si n\'hi ha dues al mig, la mitjana de les dues).','<b>Rang</b>: la més gran menys la més menuda.'],
- g(R,L){const k=R.i(0,L==='M'?1:3),n=R.i(5,8);let d;
+ g(R,L){const k=R.i(0,L==='M'?1:3),n=R.d===1?R.i(3,5):R.d===3?R.i(8,11):R.i(5,8);let d;
   if(k===0){d=Array.from({length:n},()=>R.i(2,10));const s=d.reduce((a,b)=>a+b,0);const rem=s%n;if(rem)d[0]+=n-rem;const S=d.reduce((a,b)=>a+b,0);
    return{q:`Notes d'un examen: <b>${d.join(', ')}</b>. Quina és la <b>mitjana</b>?`,a:{t:'num',v:S/n},st:[`Suma: ${d.join(' + ')} = ${S}`,`${S} : ${n} = <b>${fmt(S/n)}</b>`]}}
   if(k===1){const m=R.i(1,9);d=R.sh([m,m,m,...Array.from({length:n-3},()=>R.i(0,9))]);const cnt={};d.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx);if(modes.length>1)return this.g(R,L);

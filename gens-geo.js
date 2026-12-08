@@ -130,7 +130,7 @@ add({id:'a_perim',b:'Àrees',n:'Perímetres',
 
 add({id:'a_area',b:'Àrees',n:'Àrees de figures planes',
  th:['<b>Rectangle i romboide</b>: base × altura. <b>Quadrat</b>: costat × costat.','<b>Triangle</b>: (base × altura) : 2.','<b>Rombe</b>: (diagonal major × diagonal menor) : 2.','<b>Trapezi</b>: (base major + base menor) × altura : 2.','<b>Polígon regular</b>: perímetre × apotema : 2.','<b>Cercle</b>: π × radi², amb π ≈ 3,14.','L\'altura sempre és perpendicular a la base.'],
- g(R,L){const opts=L==='M'?['rect','quad','romb','tri','cerc']:['rect','tri','romb','rombe','trap','reg','cerc'];const k=R.p(opts);
+ g(R,L){const opts=R.d===1?['rect','quad','tri']:L==='M'?(R.d===3?['romb','tri','cerc']:['rect','quad','romb','tri','cerc']):(R.d===3?['trap','reg','cerc','rombe']:['rect','tri','romb','rombe','trap','reg','cerc']);const k=R.p(opts);
   if(k==='rect'||k==='quad'){const b=R.i(3,20),h=k==='quad'?b:R.i(2,15);return{q:`Calcula l'àrea del ${k==='quad'?'quadrat':'rectangle'}.`,fig:rectFig(b,h,b+' cm',k==='quad'?'':h+' cm'),a:{t:'num',v:b*h,u:'cm²'},u:'cm²',st:[`Àrea = base × altura`,`${b} × ${h} = <b>${b*h} cm²</b>`]}}
   if(k==='romb'){const b=R.i(4,16),h=R.i(3,10),s=R.i(1,4);const ex=(P,sc,pad)=>`<line x1="${P[3][0]}" y1="${P[3][1]}" x2="${P[3][0]}" y2="${P[0][1]}" stroke="var(--c)" stroke-width="2" stroke-dasharray="5 4"/>`+T(P[3][0]+16,(P[3][1]+P[0][1])/2,h+' cm',{f:'var(--c)'});
    return{q:'Calcula l\'àrea del romboide.',fig:M.poly([[s,0],[s+b,0],[b,h],[0,h]],['','','',''],{extra:(P)=>ex([P[0],P[1],P[2],[P[0][0],P[3][1]]])+T((P[2][0]+P[3][0])/2,P[3][1]+18,b+' cm')}),a:{t:'num',v:b*h,u:'cm²'},u:'cm²',st:[`Romboide: base × altura (l'altura és la línia de punts, no el costat inclinat).`,`${b} × ${h} = <b>${b*h} cm²</b>`]}}

@@ -27,7 +27,7 @@ add({id:'n_llegir',b:'Nombres',n:'Llegir i escriure nombres grans',
 
 add({id:'n_arrod',b:'Nombres',n:'Aproximacions',
  th:['Per a aproximar a una xifra, mira la <b>xifra de la dreta</b>.','Si és 0, 1, 2, 3 o 4 → es queda igual i la resta es fan zeros.','Si és 5, 6, 7, 8 o 9 → la xifra puja 1.','Exemple: 347.812 a milers → mira el 8 → 348.000.'],
- g(R,L){const k=R.p(L==='M'?[1,2,3,4,5]:[2,3,4,5,6]),nm=['','desenes','centenes','milers','desenes de miler','centenes de miler','milions'][k];
+ g(R,L){const k=R.d===1?R.p([1,2,3]):R.d===3?R.p([4,5,6]):R.p(L==='M'?[1,2,3,4,5]:[2,3,4,5,6]),nm=['','desenes','centenes','milers','desenes de miler','centenes de miler','milions'][k];
   const n=R.i(10**(k+1),10**(k+3)-1),r=Math.round(n/10**k)*10**k,s=String(n),nx=+s[s.length-k];
   return{q:`Aproxima <b>${fmt(n)}</b> a les <b>${nm}</b>.`,a:{t:'num',v:r},st:[`La xifra de les ${nm} és ${s[s.length-1-k]}. Mirem la de la seua dreta: <b>${nx}</b>.`,nx>=5?`Com que ${nx} ≥ 5, la xifra puja una unitat.`:`Com que ${nx} < 5, la xifra es queda igual.`,`Resultat: <b>${fmt(r)}</b>.`]}}});
 
@@ -45,7 +45,7 @@ add({id:'n_ordenar',b:'Nombres',n:'Comparar i ordenar nombres',
 /* ----- operacions ----- */
 add({id:'o_mult',b:'Operacions',n:'Multiplicacions de diverses xifres',
  th:['Multiplica pel nombre de les unitats, després pel de les desenes (deixant un buit o un 0), després per les centenes…','Al final suma els productes parcials.','Comprova-ho estimant: 498 × 21 ≈ 500 × 20 = 10.000.'],
- g(R,L){const a=R.i(102,L==='M'?999:9999),b=R.i(12,L==='M'?R.p([99,999]):999),bs=String(b).split('').reverse();
+ g(R,L){const D=R.d,a=D===1?R.i(12,R.p([99,999])):D===3?R.i(1002,9999):R.i(102,L==='M'?999:9999),b=D===1?R.i(2,R.p([9,49])):D===3?R.i(102,999):R.i(12,L==='M'?99:999),bs=String(b).split('').reverse();
   const pp=bs.map((d,i)=>a*(+d)*10**i);
   return{q:`${fmt(a)} × ${fmt(b)} =`,a:{t:'num',v:a*b},st:[...pp.map((p,i)=>`${fmt(a)} × ${bs[i]}${i?' '+['','desenes','centenes','milers'][i]:''} = <b>${fmt(p)}</b>`),`Sumem: ${pp.map(x=>fmt(x)).join(' + ')} = <b>${fmt(a*b)}</b>`]}}});
 
@@ -88,7 +88,7 @@ add({id:'o_estima',b:'Operacions',n:'Estimacions',
 
 add({id:'o_div',b:'Operacions',n:'Divisions',
  th:['Dividend = divisor × quocient + residu. El residu sempre és menor que el divisor.','Amb divisor de dues xifres: agafa al dividend les xifres que calguen, estima quantes vegades hi cap (prova amb les primeres xifres) i comprova.','Prova: divisor × quocient + residu ha de donar el dividend.'],
- g(R,L){const d=L==='M'&&R.ch(.7)?R.i(12,99):R.i(101,350),q=R.i(L==='M'?12:21,L==='M'?400:999),r=R.i(0,d-1),D=d*q+r;
+ g(R,L){const DF=R.d,d=DF===1?R.i(2,9):DF===3?R.i(101,350):(L==='M'&&R.ch(.8)?R.i(12,99):R.i(101,350)),q=DF===1?R.i(12,250):R.i(L==='M'?12:21,L==='M'?400:999),r=R.i(0,d-1),D=d*q+r;
   return{q:`Fes la divisió: <b>${fmt(D)} : ${d}</b>`,a:{t:'multi',f:[{l:'Quocient',v:q},{l:'Residu',v:r}]},st:[`Busquem quantes vegades cap ${d} en ${fmt(D)}.`,`${d} × ${fmt(q)} = ${fmt(d*q)}, i ${fmt(D)} − ${fmt(d*q)} = ${r} (menor que ${d}).`,`Quocient <b>${fmt(q)}</b>, residu <b>${r}</b>.`,`Prova: ${d} × ${fmt(q)} + ${r} = ${fmt(D)} ✓`]}}});
 
 /* ----- càlcul mental ----- */
@@ -157,7 +157,7 @@ add({id:'z_comparar',b:'Nombres enters',n:'Comparar i ordenar enters',
 
 add({id:'z_suma',b:'Nombres enters',n:'Sumes i restes d\'enters',
  th:['Mateix signe: se sumen els valors absoluts i es posa el signe comú: (−3) + (−5) = −8.','Signe diferent: es resten i es posa el signe del de major valor absolut: (−8) + 3 = −5.','Restar és sumar l\'oposat: 4 − (−6) = 4 + 6 = 10.','Eliminar parèntesis: +(+a)=+a, +(−a)=−a, −(+a)=−a, −(−a)=+a.'],
- g(R){const n=R.i(2,4),vs=Array.from({length:n},()=>R.ni(-15,15)),ops=vs.map((_,i)=>i?R.p(['+','−']):'');
+ g(R){const n=R.d===1?2:R.d===3?R.i(4,5):R.i(3,4),vs=Array.from({length:n},()=>R.ni(R.d===3?-40:-15,R.d===3?40:15)),ops=vs.map((_,i)=>i?R.p(['+','−']):'');
   let tot=0;const lin=vs.map((v,i)=>{const s=ops[i]==='−'?-v:v;tot+=s;return s});
   return{q:`Calcula: <b>${vs.map((v,i)=>(i?` ${ops[i]} `:'')+(i||v<0?sg(v):fmt(v))).join('')}</b>`,a:{t:'num',v:tot},
    st:[`Eliminem parèntesis: ${lin.map((v,i)=>i?(v<0?' − '+fmt(-v):' + '+fmt(v)):fmt(v)).join('')}`,`Positius: ${fmt(lin.filter(v=>v>0).reduce((a,b)=>a+b,0))}; negatius: ${fmt(lin.filter(v=>v<0).reduce((a,b)=>a+b,0))}`,`Resultat: <b>${fmt(tot)}</b>`]}}});

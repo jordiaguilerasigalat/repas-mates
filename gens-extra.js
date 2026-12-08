@@ -107,11 +107,11 @@ M.parExpr=function(R,o){for(let k=0;k<4000;k++){const t=build(R,o.depth,o);if(!t
 const nat=R=>R.i(2,15),ent=R=>{const v=R.ni(-12,12);return Math.abs(v)===1?v*2:v};
 add({id:'o_parentesis',b:'Operacions',n:'Operacions amb parèntesis',
  th:['Primer es fan les operacions de <b>dins dels parèntesis</b>.','Després, multiplicacions i divisions (d\'esquerra a dreta) i, al final, sumes i restes.','(4 + 6) × 3 = 10 × 3 = 30, però 4 + 6 × 3 = 4 + 18 = 22.','Un número davant d\'un parèntesi multiplica: 5 × (8 − 3) = 5 × 5 = 25.'],
- g(R,L){const o=L==='M'?{depth:R.p([2,3]),ops:['+','−','×','×',':'],leaf:nat,max:999,maxMul:400,minP:1,maxP:1,minN:3,maxN:5}:{depth:3,ops:['+','−','×',':'],leaf:R=>R.i(2,20),max:2000,maxMul:900,minP:1,maxP:2,minN:4,maxN:6,br:true};
+ g(R,L){const o=L==='M'?{depth:R.d===1?2:R.d===3?3:R.p([2,3]),ops:['+','−','×','×',':'],leaf:nat,max:999,maxMul:400,minP:1,maxP:1,minN:R.d===3?4:3,maxN:R.d===1?3:5}:{depth:3,ops:['+','−','×',':'],leaf:R=>R.i(2,20),max:2000,maxMul:900,minP:R.d===3?2:1,maxP:R.d===1?1:2,minN:R.d===1?3:4,maxN:R.d===1?4:6,br:true};
   const e=M.parExpr(R,o);return{q:`Calcula: <b>${e.q}</b>`,a:{t:'num',v:e.v},st:e.st}}});
 add({id:'z_claudators',b:'Nombres enters',n:'Parèntesis i claudàtors amb enters',
  th:['Es resol de dins a fora: primer els <b>parèntesis ( )</b>, després els <b>claudàtors [ ]</b>, després les <b>claus { }</b>.','Dins de cada un: multiplicacions i divisions abans que sumes i restes.','Compte amb els signes: −(−4) = +4, i la regla dels signes en multiplicar.'],
- g(R){const o={depth:3,ops:['+','−','×','×',':'],leaf:ent,max:500,maxMul:400,minP:1,maxP:3,minN:4,maxN:6,br:true,neg:true,dot:true};const e=M.parExpr(R,o);
+ g(R){const o={depth:3,ops:['+','−','×','×',':'],leaf:ent,max:500,maxMul:400,minP:R.d===3?2:1,maxP:R.d===1?1:3,minN:R.d===1?3:4,maxN:R.d===1?4:6,br:true,neg:true,dot:true};const e=M.parExpr(R,o);
   return{q:`Calcula: <b>${e.q}</b>`,a:{t:'num',v:e.v},st:e.st}}});
 add({id:'z_llevar',b:'Nombres enters',n:'Llevar parèntesis amb signes',
  th:['Un <b>+</b> davant d\'un parèntesi el deixa igual: +(3 − 5) = 3 − 5.','Un <b>−</b> davant d\'un parèntesi canvia el signe de tot el que hi ha dins: −(3 − 5) = −3 + 5.'],

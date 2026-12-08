@@ -53,9 +53,9 @@ add({id:'f_simpl',b:'Fraccions',n:'Fracció irreductible',
 
 add({id:'f_suma',b:'Fraccions',n:'Suma i resta de fraccions',
  th:['<b>Mateix denominador</b>: se sumen (o resten) els numeradors i es deixa el denominador: 2/7 + 3/7 = 5/7.','<b>Denominador diferent</b>: primer redueix a denominador comú amb el mcm, després suma: 1/4 + 1/6 = 3/12 + 2/12 = 5/12.','Al final, simplifica si es pot.'],
- g(R,L){const same=L==='M'||R.ch(.25),sub=R.ch(.4);let a,b,c,d;
+ g(R,L){const same=L==='M'||R.d===1||(R.d===2&&R.ch(.25)),sub=R.ch(.4);let a,b,c,d;
   if(same){b=d=R.i(3,12);a=R.i(1,b);c=R.i(1,b);if(sub&&c>a)[a,c]=[c,a];if(sub&&a===c)a++;}
-  else{do{b=R.i(2,10);d=R.i(2,10);a=R.i(1,b+1);c=R.i(1,d)}while(b===d||(sub&&a*d<=c*b))}
+  else{do{b=R.i(2,R.d===3?15:10);d=R.i(2,R.d===3?15:10);a=R.i(1,b+1);c=R.i(1,d)}while(b===d||(sub&&a*d<=c*b))}
   const m=same?b:lcm(b,d),A=a*m/b,C=c*m/d,N=sub?A-C:A+C,op=sub?'−':'+',[sn,sd]=S(N,m);
   const st=same?[`Mateix denominador: ${a} ${op} ${c} = ${N} → ${F(N,m)}`]:[`mcm(${b}, ${d}) = ${m}`,`${F(a,b)} = ${F(A,m)} i ${F(c,d)} = ${F(C,m)}`,`${F(A,m)} ${op} ${F(C,m)} = ${F(N,m)}`];
   if(sn!==N)st.push(`Simplificant: <b>${F(sn,sd)}</b>`);
@@ -112,7 +112,7 @@ add({id:'d_suma',b:'Decimals',n:'Sumes i restes de decimals',
 
 add({id:'d_mult',b:'Decimals',n:'Multiplicació de decimals',
  th:['Multiplica com si no hi haguera comes.','El resultat té tants decimals com tenen els dos factors junts.','2,4 × 1,35 → 24 × 135 = 3.240 → 1+2 = 3 decimals → 3,240 = 3,24.'],
- g(R,L){const nat=L==='M'&&R.ch(.5),a=R.i(11,999)/R.p([10,100]),b=nat?R.i(2,25):R.i(11,99)/10;const da=(fmt(a).split(',')[1]||'').length,db=(fmt(b).split(',')[1]||'').length;
+ g(R,L){const nat=R.d===1||(L==='M'&&R.d===2&&R.ch(.5)),a=R.i(11,999)/R.p([10,100]),b=nat?R.i(2,25):R.d===3?R.i(101,999)/100:R.i(11,99)/10;const da=(fmt(a).split(',')[1]||'').length,db=(fmt(b).split(',')[1]||'').length;
   const r=M.rnd(a*b),A=Math.round(a*10**da),B=Math.round(b*10**db);
   return{q:`Calcula: <b>${fmt(a)} × ${fmt(b)}</b>`,a:{t:'num',v:r},st:[`Sense comes: ${fmt(A)} × ${fmt(B)} = ${fmt(A*B)}`,`Decimals: ${da} + ${db} = ${da+db} → <b>${fmt(r)}</b>`]}}});
 
@@ -130,8 +130,8 @@ add({id:'d_estima',b:'Decimals',n:'Estimacions amb decimals',
 /* ----- percentatges i proporcionalitat ----- */
 add({id:'p_percent',b:'Percentatges',n:'Percentatges',
  th:['Un percentatge és una fracció de denominador 100: 25 % = 25/100.','Per a calcular el % d\'una quantitat: multiplica per el % i divideix entre 100. 30 % de 80 = 80 × 30 : 100 = 24.','Fàcils: 50 % = la meitat; 25 % = la quarta part; 10 % = dividir entre 10; 75 % = tres quartes parts.'],
- g(R,L){const p=R.p(L==='M'?[10,20,25,50,75,5]:[5,12,15,16,30,35,40,60,65,80,95]),N=R.i(2,L==='M'?40:90)*(100/M.gcd(p,100));const v=N*p/100;
-  if(L!=='M'&&R.ch(.35)){return{q:`El ${p} % d'un nombre és <b>${fmt(v)}</b>. Quin és el nombre?`,a:{t:'num',v:N},st:[`L'1 % és ${fmt(v)} : ${p} = ${fmt(v/p)}.`,`El 100 % és ${fmt(v/p)} × 100 = <b>${fmt(N)}</b>.`]}}
+ g(R,L){const p=R.p(R.d===1?[10,25,50]:L==='M'&&R.d===2?[10,20,25,50,75,5]:[5,12,15,16,30,35,40,60,65,80,95]),N=R.i(2,L==='M'?40:90)*(100/M.gcd(p,100));const v=N*p/100;
+  if((L!=='M'&&R.d>1&&R.ch(.35))||(R.d===3&&R.ch(.5))){return{q:`El ${p} % d'un nombre és <b>${fmt(v)}</b>. Quin és el nombre?`,a:{t:'num',v:N},st:[`L'1 % és ${fmt(v)} : ${p} = ${fmt(v/p)}.`,`El 100 % és ${fmt(v/p)} × 100 = <b>${fmt(N)}</b>.`]}}
   return{q:`Calcula el <b>${p} %</b> de <b>${fmt(N)}</b>`,a:{t:'num',v},st:[`${fmt(N)} × ${p} : 100`,`= ${fmt(N*p)} : 100 = <b>${fmt(v)}</b>`]}}});
 
 add({id:'p_augment',b:'Percentatges',n:'Augments i disminucions percentuals',

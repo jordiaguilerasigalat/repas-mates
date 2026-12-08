@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612082045">
+<meta name="app-version" content="202612081845">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
@@ -156,7 +156,13 @@ input.n.kpcur{border-color:var(--c)!important;box-shadow:0 0 0 2px var(--c)}
 footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 .upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25);font-weight:700;max-width:calc(100% - 24px)}
 [hidden]{display:none!important}
-@media print{header,footer,.qtop .row,#thBtns,.upd,#repBtns{display:none!important}.sheet{border:0;background:none;padding:0}body{background:#fff;color:#000}}
+.backF{position:fixed;right:14px;bottom:14px;z-index:45;background:var(--c);color:#fff;border:0;border-radius:99px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
+.backF:hover{filter:brightness(1.1)}
+body{padding-bottom:76px}
+.leave{border:2px solid var(--c);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--soft)}
+.leave .row{margin-top:8px}
+.resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;border:2px solid var(--c)}
+@media print{.backF,header,footer,.qtop .row,#thBtns,.upd,#repBtns{display:none!important}.sheet{border:0;background:none;padding:0}body{background:#fff;color:#000}}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.today{grid-template-columns:minmax(0,1fr)}.today svg{display:none}.sheet{padding:18px 12px 18px 36px;background-image:linear-gradient(90deg,transparent 24px,var(--margin) 24px,var(--margin) 26px,transparent 26px),linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -175,6 +181,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 
 <main class="wrap">
  <section id="home">
+  <div id="resume"></div>
   <div class="hero">
    <div class="card today">
     <div>
@@ -214,6 +221,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
    <ul class="log" id="log"></ul>
    <div class="row" style="margin-top:12px"><button class="btn alt" id="goRep">Informe per a pares</button></div>
    <div class="row" style="margin-top:12px" id="resetRow"></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt sm" id="expBtn">Desa una còpia del progrés (fitxer)</button><button class="btn alt sm" id="impBtn">Recupera una còpia</button><input type="file" id="impF" accept=".json,application/json" hidden><span class="note" id="ioMsg"></span></div>
   </div>
  </section>
 
@@ -236,7 +244,8 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 
  <section id="quiz" hidden>
   <div class="sheet">
-   <div class="qtop"><span class="qlabel" id="qLabel"></span><button class="btn alt sm" id="quit">Eixir</button></div>
+   <div class="qtop"><span class="qlabel" id="qLabel"></span><span class="row"><button class="btn alt sm" id="qSave" title="Guarda on vas i continua després">💾 Guarda i continua després</button><button class="btn alt sm" id="quit">Eixir</button></span></div>
+   <div class="leave" id="leave" hidden><b>Vols guardar la sessió per a continuar després des d'ací?</b><div class="row"><button class="btn sm" id="lvSave">Sí, guarda-la</button><button class="btn alt sm" id="lvNo">No, ix sense guardar</button><button class="btn alt sm" id="lvStay">Continue fent exercicis</button></div></div>
    <div class="prog"><i id="qProg"></i></div>
    <p class="ins" id="qIns"></p>
    <div class="q" id="qQ"></div>
@@ -261,6 +270,7 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 <div class="upd" id="upd" hidden role="status"><span>Hi ha una versió nova de la web.</span><button class="btn sm" id="updGo">Actualitza</button></div>
 <footer class="wrap">Els exercicis es generen cada vegada amb números nous. El progrés es guarda en este navegador (cada ordinador o tauleta porta el seu). Funciona sense connexió després de la primera visita.</footer>
 
+<button class="backF" id="backF" hidden aria-label="Torna a la pàgina anterior">← Torna</button>
 <script src="motor.js"></script>
 <script src="gens-num.js"></script>
 <script src="gens-marc.js"></script>
