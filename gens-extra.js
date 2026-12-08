@@ -75,3 +75,60 @@ add({id:'e_variables',b:'Estadística',n:'Població, mostra i variables',
    return{q:`De quin tipus és la variable <i>«${c[0]}»</i>?`,a:{t:'mc',o,i:o.indexOf(c[1])},st:[`<b>${c[1]}</b>.`]}}
   const N=R.i(3,9)*100,m=R.i(2,8)*10;return{q:`Per a saber l'esport preferit dels <b>${N}</b> alumnes d'un institut, en preguntem a <b>${m}</b>. Quina és la mostra?`,a:mc(R,`els ${m} alumnes preguntats`,[`els ${N} alumnes de l'institut`,'l\'esport preferit',`els ${N-m} que no han contestat`]),st:[`Població: els ${N} alumnes. Mostra: <b>els ${m} alumnes preguntats</b>.`]}}});
 })();
+
+/* ----- operacions amb parèntesis i claudàtors, resoltes pas a pas ----- */
+(function(){const{add,fmt}=M;
+const PR={'+':1,'−':1,'×':2,':':2};
+const need=(c,p,side)=>c.o&&(PR[c.o]<PR[p.o]||(side==='r'&&PR[c.o]===PR[p.o]&&(p.o==='−'||p.o===':')));
+// profunditat de parèntesis de cada grup (per a triar ( ) [ ] { })
+function depthP(n,p,side){if(!n.o)return 0;const d=Math.max(depthP(n.l,n,'l'),depthP(n.r,n,'r'));return p&&need(n,p,side)?d+1:d}
+function show(n,o,p,side,first){if(first===undefined)first=true;if(!n.o){return n.v<0&&!first?'('+fmt(n.v)+')':fmt(n.v)}
+ const par=p&&need(n,p,side);const s=`${show(n.l,o,n,'l',par?true:first)} ${n.o==='×'&&o.dot?'·':n.o} ${show(n.r,o,n,'r',false)}`;
+ if(par){const d=depthP(n,p,side);const br=o.br?[['(',')'],['[',']'],['{','}']][Math.min(2,d-1)]:['(',')'];return br[0]+s+br[1]}return s}
+const val=n=>n.o?ap(n.o,val(n.l),val(n.r)):n.v;
+const ap=(o,a,b)=>o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:a/b;
+function ok(n,o){if(!n.o)return true;if(!ok(n.l,o)||!ok(n.r,o))return false;const a=val(n.l),b=val(n.r);
+ if(n.o===':'&&(b===0||a%b!==0))return false;const v=ap(n.o,a,b);if(!o.neg&&v<0)return false;if(Math.abs(v)>o.max)return false;if(n.o==='×'&&Math.abs(a*b)>o.maxMul)return false;return true}
+function hasP(n,p,side){if(!n.o)return false;return(p&&need(n,p,side))||hasP(n.l,n,'l')||hasP(n.r,n,'r')}
+// grups: arrel i cada subarbre entre parèntesis
+function deepestGroup(n,p,side,d,best){if(!n.o)return best;const g=!p||need(n,p,side);const dd=g?d+1:d;if(g&&(!best||dd>best.d))best={n,d:dd};
+ best=deepestGroup(n.l,n,'l',dd,best);return deepestGroup(n.r,n,'r',dd,best)}
+function cands(n,p,side,root,acc){if(!n.o)return acc;if(n!==root&&p&&need(n,p,side)&&(n.l.o||n.r.o))return acc;if(!n.l.o&&!n.r.o)acc.push(n);
+ cands(n.l,n,'l',root,acc);cands(n.r,n,'r',root,acc);return acc}
+function stepOnce(t){const g=deepestGroup(t,null,null,0,null);const cs=cands(g.n,null,null,g.n,[]);
+ const c=cs.find(x=>PR[x.o]===2)||cs[0];const v=ap(c.o,c.l.v,c.r.v);const txt=`${c.o==='×'?'multiplicació':c.o===':'?'divisió':c.o==='+'?'suma':'resta'}: ${fmt(c.l.v)} ${c.o} ${M.sg(c.r.v)} = ${fmt(v)}`;
+ delete c.o;delete c.l;delete c.r;c.v=v;return txt}
+function build(R,d,o){if(d===0||(d<o.depth&&R.ch(.25)))return{v:o.leaf(R)};const op=R.p(o.ops);return{o:op,l:build(R,d-1,o),r:build(R,d-1,o)}}
+M.parExpr=function(R,o){for(let k=0;k<4000;k++){const t=build(R,o.depth,o);if(!t.o||!ok(t,o)||!hasP(t,null,null))continue;
+  const d=depthP(t,null,null);if(d<o.minP||d>o.maxP)continue;const n=(JSON.stringify(t).match(/"v"/g)||[]).length;if(n<o.minN||n>o.maxN)continue;
+  const q=show(t,o);const st=['Primer el que hi ha dins dels parèntesis'+(o.br?' (dels més interiors als exteriors)':'')+'; dins de cada un, multiplicacions i divisions abans que sumes i restes.'];
+  const c=JSON.parse(JSON.stringify(t));while(c.o){const s=stepOnce(c);st.push(`${s} → <b>${show(c,o)}</b>`)}
+  return{q,v:val(t),st}}return null};
+const nat=R=>R.i(2,15),ent=R=>{const v=R.ni(-12,12);return Math.abs(v)===1?v*2:v};
+add({id:'o_parentesis',b:'Operacions',n:'Operacions amb parèntesis',
+ th:['Primer es fan les operacions de <b>dins dels parèntesis</b>.','Després, multiplicacions i divisions (d\'esquerra a dreta) i, al final, sumes i restes.','(4 + 6) × 3 = 10 × 3 = 30, però 4 + 6 × 3 = 4 + 18 = 22.','Un número davant d\'un parèntesi multiplica: 5 × (8 − 3) = 5 × 5 = 25.'],
+ g(R,L){const o=L==='M'?{depth:R.p([2,3]),ops:['+','−','×','×',':'],leaf:nat,max:999,maxMul:400,minP:1,maxP:1,minN:3,maxN:5}:{depth:3,ops:['+','−','×',':'],leaf:R=>R.i(2,20),max:2000,maxMul:900,minP:1,maxP:2,minN:4,maxN:6,br:true};
+  const e=M.parExpr(R,o);return{q:`Calcula: <b>${e.q}</b>`,a:{t:'num',v:e.v},st:e.st}}});
+add({id:'z_claudators',b:'Nombres enters',n:'Parèntesis i claudàtors amb enters',
+ th:['Es resol de dins a fora: primer els <b>parèntesis ( )</b>, després els <b>claudàtors [ ]</b>, després les <b>claus { }</b>.','Dins de cada un: multiplicacions i divisions abans que sumes i restes.','Compte amb els signes: −(−4) = +4, i la regla dels signes en multiplicar.'],
+ g(R){const o={depth:3,ops:['+','−','×','×',':'],leaf:ent,max:500,maxMul:400,minP:1,maxP:3,minN:4,maxN:6,br:true,neg:true,dot:true};const e=M.parExpr(R,o);
+  return{q:`Calcula: <b>${e.q}</b>`,a:{t:'num',v:e.v},st:e.st}}});
+add({id:'z_llevar',b:'Nombres enters',n:'Llevar parèntesis amb signes',
+ th:['Un <b>+</b> davant d\'un parèntesi el deixa igual: +(3 − 5) = 3 − 5.','Un <b>−</b> davant d\'un parèntesi canvia el signe de tot el que hi ha dins: −(3 − 5) = −3 + 5.'],
+ g(R){const a=R.ni(-15,15),b=R.ni(-9,9),c=R.ni(-9,9),d=R.ni(-9,9),s1=R.p(['+','−']),s2=R.p(['+','−']);
+  const inn=(x,y)=>`${fmt(x)} ${y<0?'−':'+'} ${fmt(Math.abs(y))}`;const v=a+(s1==='+'?1:-1)*(b+c)+(s2==='+'?1:-1)*d;
+  const open=(s,x,y)=>s==='+'?`${x<0?'−':'+'} ${fmt(Math.abs(x))} ${y<0?'−':'+'} ${fmt(Math.abs(y))}`:`${x<0?'+':'−'} ${fmt(Math.abs(x))} ${y<0?'+':'−'} ${fmt(Math.abs(y))}`;
+  return{q:`Calcula llevant parèntesis: <b>${fmt(a)} ${s1} (${inn(b,c)}) ${s2} (${fmt(d)})</b>`,a:{t:'num',v},st:[`Llevem parèntesis (el − canvia els signes de dins): ${fmt(a)} ${open(s1,b,c)} ${s2==='+'?(d<0?'−':'+'):(d<0?'+':'−')} ${fmt(Math.abs(d))}`,`Sumem positius i negatius: <b>${fmt(v)}</b>`]}}});
+add({id:'d_parentesis',b:'Decimals',n:'Operacions combinades amb decimals',
+ th:['Mateix ordre: parèntesis, multiplicacions i divisions, sumes i restes.','Alinea les comes per a sumar i restar; per a multiplicar, compta els decimals.'],
+ g(R){const a=R.i(11,99)/10,b=R.i(11,99)/10,c=R.i(2,9),t=R.i(0,2);let q,v,st;
+  if(t===0){v=M.rnd((a+b)*c);q=`(${fmt(a)} + ${fmt(b)}) × ${c}`;st=[`Parèntesi: ${fmt(a)} + ${fmt(b)} = ${fmt(M.rnd(a+b))}`,`${fmt(M.rnd(a+b))} × ${c} = <b>${fmt(v)}</b>`]}
+  else if(t===1){const x=Math.max(a,b),y=Math.min(a,b);v=M.rnd(c*(x-y));q=`${c} × (${fmt(x)} − ${fmt(y)})`;st=[`Parèntesi: ${fmt(x)} − ${fmt(y)} = ${fmt(M.rnd(x-y))}`,`${c} × ${fmt(M.rnd(x-y))} = <b>${fmt(v)}</b>`]}
+  else{v=M.rnd(a+b*c);q=`${fmt(a)} + ${fmt(b)} × ${c}`;st=[`Primer la multiplicació: ${fmt(b)} × ${c} = ${fmt(M.rnd(b*c))}`,`${fmt(a)} + ${fmt(M.rnd(b*c))} = <b>${fmt(v)}</b>`]}
+  return{q:`Calcula: <b>${q}</b>`,a:{t:'num',v},st}}});
+add({id:'f_parentesis',b:'Fraccions',n:'Fraccions amb parèntesis',
+ th:['Primer el parèntesi, després multiplicacions i divisions, al final sumes i restes.','Simplifica en cada pas.'],
+ g(R){const F=M.F,S=M.simp;const a=R.i(1,5),b=R.i(2,6),c=R.i(1,5),d=R.i(2,6),e=R.i(1,5),f=R.i(2,6);const m=M.lcm(b,d),N=a*m/b+c*m/d;const[sn,sd]=S(N,m);const div=R.ch(.4);
+  const rn=div?sn*f:sn*e,rd=div?sd*e:sd*f;const[xn,xd]=S(rn,rd);
+  return{q:`Calcula: (${F(a,b)} + ${F(c,d)}) ${div?':':'·'} ${F(e,f)}`,a:{t:'frac',n:rn,d:rd},st:[`Parèntesi: ${F(a*m/b,m)} + ${F(c*m/d,m)} = ${F(N,m)}${sn!==N?' = '+F(sn,sd):''}`,div?`Dividim (multipliquem en creu): ${F(sn,sd)} : ${F(e,f)} = ${F(rn,rd)}`:`Multipliquem: ${F(sn,sd)} · ${F(e,f)} = ${F(rn,rd)}`,...(xn!==rn?[`Simplificant: <b>${F(xn,xd)}</b>`]:[])]}}});
+})();

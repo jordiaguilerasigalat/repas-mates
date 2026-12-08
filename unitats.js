@@ -3,19 +3,19 @@
 window.UNITATS={
  Marc:{curs:'5é de primària',L:'M',llibre:'Santillana Voramar 5é',u:[
   ['1','Els nombres naturals',['n_valor','n_llegir','n_descompon','n_antpost','n_ordenar','n_buit','n_serie','n_entre','n_arrod','n_romans','n_romans2','c_desenes','pr_compra']],
-  ['2','La multiplicació i les potències',['o_distrib','o_factcomu','o_mult','o_multzeros','o_pot','o_comb','o_estima','c_mental','pr_passos']],
+  ['2','La multiplicació i les potències',['o_distrib','o_factcomu','o_mult','o_multzeros','o_pot','o_comb','o_parentesis','o_estima','c_mental','pr_passos']],
   ['3','La divisió. Múltiples i divisors',['o_div','n_multiples','n_divisors','c_mental','pr_repartir','pr_passos']],
   ['4','Les figures geomètriques',['g_triangles','g_quadri','g_circ','g_rectes','g_simetria','g_translacio']],
   ['5','Les fraccions. Comparació',['f_llegir','f_lectura','f_unitat','f_comparar','f_ordenar','f_dun','pr_fraccio']],
   ['6','Les fraccions. Suma i resta',['f_divisio','f_equiv','f_mixt','f_suma','f_recta','pr_fraccio']],
   ['7','Els nombres decimals',['d_valor','d_comparar','d_arrod','d_frac','p_percent','p_augment']],
-  ['8','Operacions amb nombres decimals',['d_suma','d_mult','d_div','d_estima','c_mental','pr_compra']],
+  ['8','Operacions amb nombres decimals',['d_suma','d_mult','d_div','d_parentesis','d_estima','c_mental','pr_compra']],
   ['9','Les unitats de mesura',['m_unitat','m_conv','m_comparar','m_complexa','m_sup','pr_mesura']],
   ['10','Àrees de figures planes',['a_perim','a_area','a_circ','a_compost','a_quad','pr_area']],
   ['11','El sistema sexagesimal',['s_temps','s_angles','g_angletipus','g_angmesura','g_angfer','g_anglecalc']],
   ['12','Probabilitat i estadística',['e_possible','e_prob','e_freq','e_mitjana','e_grafic','g_coord']]],
  plus:{L:'P',nom:'Avançat · 6é',u:[
-  ['A1','Enters i potències',['z_comparar','z_suma','z_mult','pr_enters','o_pot']],
+  ['A1','Enters i potències',['z_comparar','z_suma','z_llevar','z_mult','pr_enters','o_pot','o_parentesis']],
   ['A2','Divisibilitat',['n_primers','n_factor','n_mcd','n_mcm','pr_mcmmcd']],
   ['A3','Fraccions',['f_simpl','f_comparar','f_suma','f_mult','pr_fraccio']],
   ['A4','Decimals i percentatges',['d_mult','d_div','p_percent','p_augment','pr_percent']],
@@ -24,8 +24,8 @@ window.UNITATS={
   ['A7','Estadística i probabilitat',['e_mitjana','e_freq','e_prob','e_grafic']]]}},
  Emma:{curs:'1r d\'ESO',L:'E',llibre:'Santillana Voramar 1r ESO',u:[
   ['1','Divisibilitat',['o_pot','n_multiples','n_divisors','n_primers','n_factor','n_mcd','n_mcm','n_xifra','pr_mcmmcd']],
-  ['2','Nombres enters',['z_comparar','z_suma','z_mult','z_pot','z_comb','pr_enters']],
-  ['3','Fraccions',['f_unitat','f_equiv','f_simpl','f_comparar','f_suma','f_mult','f_comb','f_recta','f_dun','pr_fraccio']],
+  ['2','Nombres enters',['z_comparar','z_suma','z_llevar','z_mult','z_pot','z_comb','z_claudators','pr_enters']],
+  ['3','Fraccions',['f_unitat','f_equiv','f_simpl','f_comparar','f_suma','f_mult','f_comb','f_parentesis','f_recta','f_dun','pr_fraccio']],
   ['4','Nombres decimals',['d_comparar','d_arrod','c_mental','d_suma','d_mult','d_div','d_frac','d_classif']],
   ['5','Àlgebra',['a_traduir','a_valor','a_monomis','a_sol','a_eq','pr_equacio']],
   ['6','Proporcionalitat i percentatges',['p_prop','p_directa','p_repart','p_percent','p_augment','pr_percent','pr_prop']],
@@ -36,7 +36,7 @@ window.UNITATS={
   ['11','Funcions',['g_coord','fn_quadrant','fn_taula','fn_grafica','p_directa']],
   ['12','Estadística i probabilitat',['e_variables','e_freq','e_grafic','e_mitjana','e_possible','e_prob']]],
  plus:{L:'F',nom:'Avançat · 2n ESO',u:[
-  ['A1','Enters, fraccions i potències',['z_comb','z_pot','f_comb','f_mult','o_pot']],
+  ['A1','Enters, fraccions i potències',['z_claudators','z_comb','z_pot','f_comb','f_parentesis','o_pot']],
   ['A2','Proporcionalitat i percentatges',['p_repart','p_augment','pr_percent','pr_prop']],
   ['A3','Equacions',['a_valor','a_monomis','a_sol','a_eq','pr_equacio']],
   ['A4','Teorema de Pitàgores',['g_pitag','g_esrect','a_area','a_perim']],
