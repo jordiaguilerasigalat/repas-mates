@@ -89,7 +89,7 @@ function start(kind,arg){let list=[],label='';const d=today();
   for(const k of shuf(all)){if(ks.length>=10)break;ks.push(k)}
   list=shuf(ks.slice(0,10)).map(k=>({k,s:rseed()}));label="Sessió d'avui"}
  else if(kind==='err'){const uk=arg?new Set(skills(findU(arg))):null;list=shuf(P().err.filter(e=>G[e.k.split('|')[0]]&&(!uk||uk.has(e.k)))).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label=arg?`Errades de la unitat ${arg}`:'Les meues errades'}
- else if(kind==='prob'){const pk=allSkills().filter(k=>k.startsWith('pr_'));list=Array.from({length:6},(_,i)=>({k:shuf(pk)[0],s:rseed()}));label='Repte de problemes'}
+ else if(kind==='prob'){const L0=UN[S.who].L,pk=[...new Set(allSkills().filter(k=>k.startsWith('pr_')||k.startsWith('rv_')).concat(M.G.filter(g=>g.id.startsWith('rv_')).map(g=>g.id+'|'+L0)))].filter(k=>G[k.split('|')[0]]);let pool=shuf(pk);list=Array.from({length:6},()=>{if(!pool.length)pool=shuf(pk);return{k:pool.shift(),s:rseed()}});P().rp=P().rp&&P().rp.d===today()?{d:today(),n:P().rp.n+1}:{d:today(),n:1};save();label=`Repte de problemes${P().rp.n>1?' nº '+P().rp.n+' d\'avui':''}`}
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
  else if(kind==='exam'){const u=findU(arg);const ks=shuf(skills(u));const ds=[1,1,1,2,2,2,2,3,3,3];list=ds.map((d,i)=>({k:ks[i%ks.length],s:rseed(),d}));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
@@ -146,7 +146,7 @@ function finish(){const p=P(),d=new Date();p.log.push({d:`${d.getDate()}/${d.get
  const extra=[];if(w0<GOAL&&weekN(p)>=GOAL)extra.push('Objectiu de la setmana aconseguit! 🎉');
  const nm=units().filter(u=>mastery(u)>=.8&&!Q.med0.has(u.id));if(nm.length)extra.push('Nova medalla 🏅: '+nm.map(u=>u.n).join(', '));
  $('#eMsg').textContent=(Q.kind==='exam'?(r>=.9?'Excel·lent! ':r>=.7?'Notable! ':r>=.5?'Aprovat. ':'Encara no està aprovat. ')+(r<1?'Mira a baix què has fallat i repassa-ho. ':''):'')+(Q.kind==='exam'?'':(r===1?'Perfecte! Ho domines.':r>=.8?'Molt bé! Quasi tot correcte.':r>=.5?'Bé! Repassa les que has fallat.':'Cal repassar-ho una mica més. Les errades tornaran a eixir.'))+(extra.length?' '+extra.join(' '):'');
- $('#again').textContent=Q.kind==='exam'?'Un altre examen':'Una altra ronda';$('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
+ $('#again').textContent=Q.kind==='exam'?'Un altre examen':Q.kind==='prob'?'Un altre repte (problemes nous)':'Una altra ronda';$('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
  show('end')}
 
 /* ---------- teoria i exemples de la unitat ---------- */
