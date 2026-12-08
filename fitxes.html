@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fitxes de mates</title>
+<title>Fitxes de mates · Sèrie A</title>
 <meta name="claude:search" content="Fitxes de matemàtiques per imprimir, 20 per unitat del curs, generades amb exercicis variats i problemes, amb solucionari pas a pas al final. Es tria l'alumne i la unitat i s'imprimeixen en fulls DIN A4.">
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@ svg.fig.sm{max-height:110px}
 .blank{display:inline-block;border-bottom:1.5px solid var(--ink);min-width:110px;height:1.2em;margin:4px 6px 0 0;vertical-align:bottom}
 .bf{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:middle;margin-top:4px}.bf i{display:block;width:44px;height:22px;border:1.5px solid var(--ink);border-radius:4px}.bf hr{width:52px;border:0;border-top:2px solid var(--ink);margin:0}
 .opts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;font-weight:700}
-.opts span::before{content:"☐ ";color:var(--mute)}
+.opts>span::before{content:"☐ ";color:var(--mute)}
 .work{height:30px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:12px 12px;border-radius:4px;margin-top:6px;opacity:.7}
 .work.big{height:58px}
 .sol h2{color:var(--ok)}
@@ -70,6 +70,7 @@ svg.fig.sm{max-height:110px}
  <select id="which" aria-label="Fitxa"></select>
  <label><input type="checkbox" id="sol" checked> Solucionari</label>
  <button class="btn" id="print">Imprimeix</button>
+ <a id="toB" href="fitxes-b.html">Sèrie B (exercicis nous)</a>
  <a href="index.html">Torna a la web</a>
 </div>
 <nav class="nums" id="nums" aria-label="Fitxes de la unitat"></nav>
@@ -126,7 +127,7 @@ function solPage(w,u,ns){return`<section class="page sol"><div class="hd"><div><
 function render(){document.body.dataset.who=who;const us=unitsOf(who);const uid=$('#unit').value||us[0].id;const u=us.find(x=>x.id===uid)||us[0];
  const wh=$('#which').value||'all';const ns=wh==='all'?Array.from({length:NFX},(_,i)=>i+1):[+wh];
  $('#nums').innerHTML=Array.from({length:NFX},(_,i)=>`<button data-n="${i+1}" class="${wh==String(i+1)?'on':''}">${i+1}</button>`).join('')+`<button class="all ${wh==='all'?'on':''}" data-n="all">Totes</button>`;
- $('#out').innerHTML=ns.map(n=>page(who,u,n)).join('')+($('#sol').checked?solPage(who,u,ns):'')}
+ {const l=document.getElementById('toB');if(l)l.href=`fitxes-b.html?a=${encodeURIComponent(who)}&u=${uid}${wh!=='all'?'&f='+wh:''}`}$('#out').innerHTML=ns.map(n=>page(who,u,n)).join('')+($('#sol').checked?solPage(who,u,ns):'')}
 function fillSel(){$('#who').innerHTML=Object.keys(UN).map(w=>`<option ${w===who?'selected':''}>${w}</option>`).join('');
  $('#unit').innerHTML=unitsOf(who).map(u=>`<option value="${u.id}">${u.tri?u.n:(u.plus?'Avançat '+u.id.slice(1):'Unitat '+u.id)+': '+u.n}</option>`).join('');
  $('#which').innerHTML=`<option value="all">Totes (${NFX} fitxes)</option>`+Array.from({length:NFX},(_,i)=>`<option value="${i+1}">Fitxa ${i+1}</option>`).join('')}
