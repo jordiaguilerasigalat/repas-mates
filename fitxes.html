@@ -26,6 +26,7 @@ button,select{font:inherit}
 .nums button.on{background:var(--c);border-color:var(--c);color:#fff}
 .nums button.all{padding:0 12px;font-weight:700}
 @media print{.nums{display:none}}
+@media screen and (max-width:600px){.page{padding:6mm 4mm;overflow-x:auto}.nm span{width:110px!important}}
 .backF{position:fixed;right:14px;bottom:14px;z-index:45;background:#1f5fbf;color:#fff;border:0;border-radius:99px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
 .page{background:var(--paper);width:min(210mm,100% - 24px);margin:0 auto 20px;padding:14mm 14mm 12mm;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:4px}
 .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:3px solid var(--c);padding-bottom:6px;margin-bottom:10px}
@@ -74,15 +75,15 @@ svg.fig.sm{max-height:110px}
 <nav class="nums" id="nums" aria-label="Fitxes de la unitat"></nav>
 <div class="pages" id="out"></div>
 
-<script src="motor.js"></script>
-<script src="gens-num.js"></script>
-<script src="gens-marc.js"></script>
-<script src="gens-fra.js"></script>
-<script src="gens-geo.js"></script>
-<script src="gens-alg.js"></script>
-<script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script><script src="gens-geo2.js"></script><script src="gens-2eso.js"></script>
-<script src="unitats.js"></script>
-<script src="widgets.js"></script>
+<script src="fitxes/v1/motor.js"></script>
+<script src="fitxes/v1/gens-num.js"></script>
+<script src="fitxes/v1/gens-marc.js"></script>
+<script src="fitxes/v1/gens-fra.js"></script>
+<script src="fitxes/v1/gens-geo.js"></script>
+<script src="fitxes/v1/gens-alg.js"></script>
+<script src="fitxes/v1/gens-extra.js"></script><script src="fitxes/v1/gens-formats.js"></script><script src="fitxes/v1/gens-real.js"></script><script src="fitxes/v1/gens-geo2.js"></script><script src="fitxes/v1/gens-2eso.js"></script>
+<script src="fitxes/v1/unitats.js"></script>
+<script src="fitxes/v1/widgets.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
@@ -92,6 +93,7 @@ const unitsOf=w=>{const b=UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L}));
  const tri=[[1,4],[5,8],[9,12]].map(([a,z],i)=>{const ps=b.filter(u=>+u.id>=a&&+u.id<=z);return{id:'T'+(i+1),n:`Repàs del ${['1r','2n','3r'][i]} trimestre (unitats ${a}-${z})`,gs:ps.flatMap(u=>u.gs),parts:ps.map(u=>u.gs),L:UN[w].L,tri:1}});
  return b.concat(tri,UN[w].plus.u.map(([id,n,gs])=>({id,n,gs,L:UN[w].plus.L,plus:1})))};
 const lab=u=>u.tri?'Repàs trimestral':u.plus?'Avançat':'Unitat '+u.id;
+// FITXES CONGELADES (v1): no canvies fitxa() ni els fitxers de fitxes/v1/ (vegeu fitxes/v1/LLIG-ME.md).
 // llavor fixa: la mateixa fitxa sempre ix igual (per a poder tornar-la a imprimir)
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function fitxa(w,u,n){const R=M.rng(hash(w+u.id+'#'+n));const gs=u.gs.filter(g=>G[g]);const prob=gs.filter(g=>g.startsWith('pr_')),rest=gs.filter(g=>!g.startsWith('pr_'));

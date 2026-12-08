@@ -59,7 +59,7 @@ function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborra
 let VIEW='home',VARG=null,NAV=[],BACKING=false;
 function show(v,arg){if(!BACKING&&(v!==VIEW||arg!==VARG)){if(VIEW!=='end'&&!(VIEW==='quiz'&&v==='end')){NAV.push({v:VIEW,a:VARG});try{history.pushState({n:NAV.length},'')}catch(e){}}}
  if(v==='home')NAV=[];VIEW=v;VARG=arg??null;
- for(const s of['home','quiz','end','unit','report'])$('#'+s).hidden=s!==v;$('#backF').hidden=v==='home';window.scrollTo(0,0)}
+ for(const s of['home','quiz','end','unit','report'])$('#'+s).hidden=s!==v;document.body.classList.toggle('v-quiz',v==='quiz');$('#backF').hidden=v==='home';window.scrollTo(0,0)}
 /* tornar arrere: botó flotant i botó del navegador */
 function goBack(){if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){askLeave();return}
  let t=NAV.pop();while(t&&(t.v==='quiz'||t.v==='end'))t=NAV.pop();if(!t)t={v:'home'};

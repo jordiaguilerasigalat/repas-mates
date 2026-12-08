@@ -18,4 +18,6 @@ for(const g of M.G){if(ids.has(g.id))fail('id repetit',g.id);ids.add(g.id);
   if(p.a.t==='mc'&&(p.a.i<0||new Set(p.a.o).size!==p.a.o.length||p.a.o.length<2)){fail(g.id,L,s,'opcions',p.a.o);break}
   const c=correct(p.a);if(c==null||!M.check(p.a,c)){fail(g.id,L,s,'la resposta correcta no passa',JSON.stringify(p.a));break}}}
 for(const w in UNITATS)for(const u of[...UNITATS[w].u,...UNITATS[w].plus.u])for(const g of u[2])if(!ids.has(g))fail('unitats.js:',w,u[0],'no existeix',g);
+// les fitxes congelades (fitxes/v1) no poden canviar
+{const crypto=require('crypto');for(const l of fs.readFileSync(path.join(d,'fitxes','v1.sha256'),'utf8').trim().split('\n')){const[h,f]=l.split(/\s+/);const got=crypto.createHash('sha256').update(fs.readFileSync(path.join(d,'fitxes','v1',f))).digest('hex');if(got!==h){console.log('ERROR fitxes/v1/'+f+' ha canviat: les fitxes impreses ja no eixirien iguals');bad++}}}
 console.log(`${M.G.length} generadors, ${N} casos per nivell: ${bad?bad+' errors':'tot correcte'}`);process.exit(bad?1:0);

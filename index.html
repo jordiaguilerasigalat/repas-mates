@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612082230">
+<meta name="app-version" content="202612082300">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
@@ -141,6 +141,8 @@ input.n.kpcur{border-color:var(--c)!important;box-shadow:0 0 0 2px var(--c)}
 .log li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}
 .th{margin:0;padding-left:1.2em;display:grid;gap:10px;font-size:17.5px;line-height:1.5}
 .th li::marker{color:var(--c)}
+.v-quiz header{display:none}@media(min-width:900px){.v-quiz header{display:block}}
+#repOut table{display:block;overflow-x:auto;max-width:100%}
 .ustats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .unav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}.unav a{background:var(--soft);color:var(--c);font-weight:800;padding:8px 12px;border-radius:99px;text-decoration:none;font-size:15px}
 .usec{margin:26px 0 8px;font-size:22px;color:var(--c);scroll-margin-top:12px}
