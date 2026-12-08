@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612082300">
+<meta name="app-version" content="202612090000">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
@@ -141,8 +141,27 @@ input.n.kpcur{border-color:var(--c)!important;box-shadow:0 0 0 2px var(--c)}
 .log li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}
 .th{margin:0;padding-left:1.2em;display:grid;gap:10px;font-size:17.5px;line-height:1.5}
 .th li::marker{color:var(--c)}
-.v-quiz header{display:none}@media(min-width:900px){.v-quiz header{display:block}}
+.v-quiz header{display:none}@media(min-width:900px) and (pointer:fine){.v-quiz header{display:block}}
 #repOut table{display:block;overflow-x:auto;max-width:100%}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(10,14,30,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}.mbox{background:var(--paper);color:var(--ink);border-radius:20px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mbox h2{margin:0 0 10px}.who2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.who2 button{min-height:110px;border-radius:18px;border:0;color:#fff;font:900 26px Nunito,system-ui,sans-serif;cursor:pointer}.who2 small{display:block;font-size:15px;font-weight:700;opacity:.9}
+.pin{font-size:30px;letter-spacing:12px;text-align:center;width:180px;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.kbh{font-size:13px;color:var(--mute);margin-top:10px}@media(pointer:coarse){.kbh{display:none}}
+.opts label{display:flex;gap:6px;align-items:center;font-weight:700;padding:6px 10px;background:var(--soft);border-radius:10px;cursor:pointer}
+html.big main,html.big .abar{zoom:1.18}
+html.hc{--ink:#000;--mute:#2b2f45;--line:#8f98b3;--soft:#e8ecf6;--rule:#cfd8ea}html.hc .btn.alt,html.hc .ab{border-color:#5d6684}
+@media(prefers-color-scheme:dark){html.hc{--ink:#fff;--mute:#dfe3f5;--line:#7d86a8;--soft:#2a2f58}}
+.burst{position:fixed;pointer-events:none;z-index:90;font-size:28px;animation:burst 1s ease-out forwards}@keyframes burst{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+.abar{display:none}
+@media(min-width:900px) and (orientation:landscape){.qgrid.hasfig{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}.qgrid.hasfig .qL{position:sticky;top:12px}}
+@media(max-width:1000px),(pointer:coarse){.v-quiz .abar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:46;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+ .v-quiz .backF,.v-quiz #chk,.v-quiz .qnav{display:none!important}.v-quiz main{padding-bottom:110px}}
+.ab{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:800 17px Nunito,system-ui,sans-serif;cursor:pointer}
+.ab.main{flex:2;background:var(--c);border-color:var(--c);color:#fff}.ab[disabled]{opacity:.45}
+.gonext{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:0;border-radius:20px;background:var(--c);color:#fff;padding:18px 22px;margin:0 0 16px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.gonext .gn1{font-size:26px;font-weight:900}.gonext .gn2{font-size:16px;opacity:.9}.gonext:hover{filter:brightness(1.08)}
 .ustats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .unav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}.unav a{background:var(--soft);color:var(--c);font-weight:800;padding:8px 12px;border-radius:99px;text-decoration:none;font-size:15px}
 .usec{margin:26px 0 8px;font-size:22px;color:var(--c);scroll-margin-top:12px}
@@ -193,13 +212,14 @@ body{padding-bottom:76px}
 
 <main class="wrap">
  <section id="home">
+  <button class="gonext" id="goNext"></button>
   <div id="resume"></div>
   <div class="hero">
    <div class="card today">
     <div>
-     <h2>Sessió d'avui</h2>
-     <p id="todayTxt">10 exercicis variats de les teues unitats, uns 10 minuts.</p>
-     <div class="row"><button class="btn" id="goDaily">Comença</button><button class="btn alt" id="goProb">Repte de problemes</button><button class="btn alt" id="goErr">Les meues errades</button></div>
+     <h2>O tria tu</h2>
+     <p id="todayTxt">Sessió d'avui (10 exercicis variats), repte de problemes o repassar les errades.</p>
+     <div class="row"><button class="btn alt" id="goDaily">Sessió d'avui</button><button class="btn alt" id="goProb">Repte de problemes</button><button class="btn alt" id="goErr">Les meues errades</button></div>
     </div>
     <svg viewBox="0 0 140 130" aria-hidden="true"><rect x="10" y="14" width="96" height="108" rx="8" fill="var(--c)"/><rect x="18" y="22" width="80" height="92" rx="4" fill="#fff"/>
      <g stroke="#cfdcf3" stroke-width="1"><path d="M18 38h80M18 54h80M18 70h80M18 86h80M18 102h80M34 22v92M50 22v92M66 22v92M82 22v92"/></g>
@@ -233,6 +253,7 @@ body{padding-bottom:76px}
    <h3 style="margin:0">Últimes sessions</h3>
    <ul class="log" id="log"></ul>
    <div class="row" style="margin-top:12px"><button class="btn alt" id="goRep">Informe per a pares</button></div>
+   <div class="row opts" style="margin-top:12px"><label><input type="checkbox" id="optBig"> Lletra més gran</label><label><input type="checkbox" id="optHc"> Alt contrast</label><label><input type="checkbox" id="optSnd"> Sons i animació en encertar</label></div>
    <div class="row" style="margin-top:12px" id="resetRow"></div>
    <div class="row" style="margin-top:8px"><button class="btn alt sm" id="expBtn">Desa una còpia del progrés (fitxer)</button><button class="btn alt sm" id="impBtn">Recupera una còpia</button><input type="file" id="impF" accept=".json,application/json" hidden><span class="note" id="ioMsg"></span></div>
   </div>
@@ -261,13 +282,17 @@ body{padding-bottom:76px}
    <div class="qtop"><span class="qlabel" id="qLabel"></span><span class="row"><button class="btn alt sm" id="qSave" title="Guarda on vas i continua després">💾 Guarda<span class="lg"> i continua després</span></button><button class="btn alt sm" id="quit">Eixir</button></span></div>
    <div class="leave" id="leave" hidden><b>Vols guardar la sessió per a continuar després des d'ací?</b><div class="row"><button class="btn sm" id="lvSave">Sí, guarda-la</button><button class="btn alt sm" id="lvNo">No, ix sense guardar</button><button class="btn alt sm" id="lvStay">Continue fent exercicis</button></div></div>
    <div class="prog"><i id="qProg"></i></div>
+   <div class="qgrid" id="qGrid"><div class="qL">
    <p class="ins" id="qIns"></p>
    <div class="q" id="qQ"></div>
    <div id="qFig"></div>
+   </div><div class="qR">
    <div id="qA"></div>
    <div class="help" id="help"></div>
    <div class="fb" id="fb" role="status" aria-live="polite"></div>
    <div class="qnav"><button class="btn alt" id="helpBtn">Ajuda pas a pas</button><button class="btn" id="next" hidden>Següent</button></div>
+   <p class="kbh">Teclat: Intro = comprova / següent · 1-4 = tria opció · A = ajuda · Esc = torna</p>
+   </div></div>
   </div>
  </section>
 
@@ -284,6 +309,8 @@ body{padding-bottom:76px}
 <div class="upd" id="upd" hidden role="status"><span>Hi ha una versió nova de la web.</span><button class="btn sm" id="updGo">Actualitza</button></div>
 <footer class="wrap">Els exercicis es generen cada vegada amb números nous. El progrés es guarda en este navegador (cada ordinador o tauleta porta el seu). Funciona sense connexió després de la primera visita.</footer>
 
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div class="abar" id="abar"><button class="ab" id="abBack">← Torna</button><button class="ab" id="abHelp">Ajuda</button><button class="ab main" id="abMain">Comprova</button></div>
 <button class="backF" id="backF" hidden aria-label="Torna a la pàgina anterior">← Torna</button>
 <script src="motor.js"></script>
 <script src="gens-num.js"></script>

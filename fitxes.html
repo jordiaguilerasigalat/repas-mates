@@ -88,6 +88,7 @@ svg.fig.sm{max-height:110px}
 {
 const $=s=>document.querySelector(s);const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
 const NFX=20,NEX=8;
+try{const st=JSON.parse(localStorage.getItem('repas-mates-v1'));for(const x of (st&&st.extra)||[])if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b]}catch(e){}
 let who='Marc',U0='',F0='';try{const q=new URLSearchParams(location.search);if(UN[q.get('a')])who=q.get('a');U0=q.get('u')||'';F0=q.get('f')||''}catch(e){}
 const unitsOf=w=>{const b=UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L}));
  const tri=[[1,4],[5,8],[9,12]].map(([a,z],i)=>{const ps=b.filter(u=>+u.id>=a&&+u.id<=z);return{id:'T'+(i+1),n:`Repàs del ${['1r','2n','3r'][i]} trimestre (unitats ${a}-${z})`,gs:ps.flatMap(u=>u.gs),parts:ps.map(u=>u.gs),L:UN[w].L,tri:1}});

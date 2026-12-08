@@ -7,6 +7,8 @@ const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
 const KEY='repas-mates-v1';
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.p)S={who:'Marc',plus:{},unit:{},p:{}};
+/* perfils extra (a banda de Marc i Emma): usen les unitats del curs triat */
+S.extra=S.extra||[];const BASES=Object.keys(UN);for(const x of S.extra)if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b];if(!UN[S.who])S.who=BASES[0];
 for(const w of Object.keys(UN))S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},S.p[w]||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P=()=>S.p[S.who];
@@ -36,12 +38,17 @@ const dOf=k=>{const s=P().sk[k];const b=s?s.b:0;return b<=1?1:b<=3?2:3};
 const gen=(k,seed,d)=>{const g=gOf(k);const R=M.rng(seed);R.d=d||dOf(k);return g.g(R,LOf(k))};
 
 /* ---------- capçalera i inici ---------- */
-function renderHead(){document.body.dataset.who=S.who;
- $('#who').innerHTML=Object.keys(UN).map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${w}">${w}<small>${UN[w].curs}</small></button>`).join('');
+function renderHead(){document.body.dataset.who=S.who;const ex=S.extra.some(x=>x.n===S.who);document.body.style.setProperty('--c',ex?'#7a3fb8':'');document.body.style.setProperty('--band',ex?'#6a34a3':'');if(!ex){document.body.style.removeProperty('--c');document.body.style.removeProperty('--band')}
+ $('#who').innerHTML=Object.keys(UN).map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${esc(w)}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')+`<button class="chip" id="addWho" title="Afig una altra persona">+ Un altre</button>`;
  $("#sub").textContent=UN[S.who].curs;
  $('#plus').checked=!!S.plus[S.who];$('#plusTxt').textContent=`Mostra també el nivell avançat (${UN[S.who].plus.nom.split('· ')[1]})`}
-function renderHome(){renderHead();const p=P();const sv=p.saved;
- $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn" id="resGo">Continua on ho vas deixar</button><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');
+function nextAction(){const p=P();if(p.saved)return['resume','Continua on ho vas deixar',`${p.saved.label} · exercici ${p.saved.i+1} de ${p.saved.list.length}`];
+ if(p.dd!==today())return['daily','Fes la sessió d\'avui','10 exercicis variats, uns 10 minuts'];
+ if(p.err.length)return['err',`Repassa les errades (${p.err.length})`,'Ja has fet la sessió d\'avui. Ara toca arreglar el que ha costat.'];
+ return['prob','Fes un repte de problemes','Ja ho has fet tot per avui! Si vols més: fàcil → mitjà → difícil.']}
+function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAction();
+ $('#goNext').innerHTML=`<span class="gn1">▶ ${esc(na[1])}</span><span class="gn2">${esc(na[2])}</span>`;$('#goNext').dataset.act=na[0];
+ $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');
  $('#stStreak').textContent=streak();$('#stDone').textContent=p.n;$('#stAcc').textContent=p.n?Math.round(p.ok/p.n*100)+'%':'–';
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';$('#goErr').disabled=!p.err.length;
@@ -55,7 +62,7 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;
  const pl=us.filter(u=>u.plus);$('#plusBox').innerHTML=pl.length?`<h2 class="sec">${UN[S.who].plus.nom}</h2><p class="secp">Per a anar més enllà del curs.</p><div class="units">${pl.map(card).join('')}</div>`:'';
  $('#log').innerHTML=p.log.slice(-6).reverse().map(l=>`<li><span>${l.d} · ${esc(l.t)}</span><b>${l.ok}/${l.n}</b></li>`).join('')||'<li>Encara no hi ha cap sessió.</li>';
  resetUI(false)}
-function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborrar tot el progrés de ${S.who}?</span><button class="btn sm" id="resetYes">Sí, esborra</button><button class="btn alt sm" id="resetNo">No</button>`:`<button class="btn alt sm" id="resetBtn">Esborra el progrés de ${S.who}</button>`}
+function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborrar tot el progrés de ${esc(S.who)}?</span><button class="btn sm" id="resetYes">Sí, esborra</button><button class="btn alt sm" id="resetNo">No</button>${S.extra.some(x=>x.n===S.who)?`<button class="btn alt sm" id="delWho">Esborra el perfil de ${esc(S.who)}</button>`:''}`:`<button class="btn alt sm" id="resetBtn">Esborra el progrés de ${esc(S.who)}</button>`}
 let VIEW='home',VARG=null,NAV=[],BACKING=false;
 function show(v,arg){if(!BACKING&&(v!==VIEW||arg!==VARG)){if(VIEW!=='end'&&!(VIEW==='quiz'&&v==='end')){NAV.push({v:VIEW,a:VARG});try{history.pushState({n:NAV.length},'')}catch(e){}}}
  if(v==='home')NAV=[];VIEW=v;VARG=arg??null;
@@ -104,7 +111,7 @@ function start(kind,arg){let list=[],label='';const d=today();
 function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
  if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
  $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'');
- $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';
+ $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';$('#qGrid').classList.toggle('hasfig',!!fig||/<table|<svg/.test(pb.q));
  const h=$('#qA');Q.w=(W[pb.a.t]||W.num)(h,pb.a,pb,submit);
  if(!Q.w.auto)h.insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:12px"><button class="btn" id="chk">Comprova</button></div>`);
  const c=$('#chk');if(c)c.onclick=submit;
@@ -140,13 +147,13 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);it.r=ok;
  record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
- const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');
+ const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');setTimeout(()=>beep(ok),0);
  fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
   ${pb.st&&pb.st.length?`<details ${ok?'':'open'}><summary><b>Com es resol</b></summary><ol>${pb.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;
  const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';
  if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}
  n.focus()}
-function finish(){const p=P(),d=new Date();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
+function finish(){const p=P(),d=new Date();if(Q.kind==='daily')p.dd=today();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
  const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();const r=Q.ok/Q.list.length;
  $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
  const lastIt=Q.list[Q.list.length-1],won=Q.kind==='prob'&&lastIt.r&&lastIt.d===3;if(Q.kind==='prob')$('#eScore').textContent=won?'🏆 Repte superat!':`Has arribat al nivell ${NIV[Math.max(...Q.list.map(x=>x.d))]}`;
@@ -226,10 +233,41 @@ function renderReport(){const cur=S.who;let h='';
   h+=`<h3>Últimes sessions</h3>${p.log.length?`<table>${p.log.slice(-8).reverse().map(l=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td></tr>`).join('')}</table>`:'<p class="note">Cap sessió encara.</p>'}`}
  S.who=cur;$('#repOut').innerHTML=h;show('report')}
 
+/* 15. opcions: lletra gran, alt contrast, sons */
+function applyOpt(){const o=S.opt||{};document.documentElement.classList.toggle('big',!!o.big);document.documentElement.classList.toggle('hc',!!o.hc);$('#optBig').checked=!!o.big;$('#optHc').checked=!!o.hc;$('#optSnd').checked=!!o.snd}
+['optBig','optHc','optSnd'].forEach(id=>$('#'+id).addEventListener('change',e=>{S.opt=S.opt||{};S.opt[{optBig:'big',optHc:'hc',optSnd:'snd'}[id]]=e.target.checked;save();applyOpt()}));
+let AC=null;function beep(ok){if(!(S.opt&&S.opt.snd))return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[523,659,784]:[220,180]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type=ok?'triangle':'sine';g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.2);o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.22)})}catch(e){}
+ if(ok&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=$('#fb').getBoundingClientRect();for(let i=0;i<10;i++){const e=document.createElement('span');e.className='burst';e.textContent=['⭐','✨','🎉','💙'][i%4];e.style.left=(r.left+40)+'px';e.style.top=(r.top+10)+'px';e.style.setProperty('--dx',(Math.random()*240-120)+'px');e.style.setProperty('--dy',(-Math.random()*140-20)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),1100)}}}
+/* finestra emergent */
+function modal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;const i=$('#mbox input');if(i)setTimeout(()=>i.focus(),50)}
+function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
+/* 12. qui eres? (cada vegada que s'obri, si no s'ha demanat recordar-ho) */
+const COL={Marc:'#1f5fbf',Emma:'#0f7f86'};
+function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">+ Un altre<small>afig un nom</small></button></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="whoKeep"> Recorda-ho en este aparell</label>`)}
+/* 13. PIN de pares: protegeix l'informe, esborrar el progrés i recuperar còpies */
+let pinOK=false;
+function withPin(fn){if(pinOK)return fn();
+ if(!S.pin){modal(`<h2>PIN de pares</h2><p>Crea un PIN de 4 xifres. Es demanarà per a obrir l'informe i per a esborrar el progrés.</p><input class="pin" id="pin1" inputmode="numeric" maxlength="4" autocomplete="off"><p>Pista per si l'oblides (opcional):</p><input id="pinHint" style="width:100%;padding:8px;border-radius:10px;border:2px solid var(--line)"><div class="row" style="margin-top:14px"><button class="btn" id="pinSet">Guarda el PIN</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg"></p>`);PINFN=fn;return}
+ modal(`<h2>PIN de pares</h2><input class="pin" id="pin2" inputmode="numeric" maxlength="4" autocomplete="off"><div class="row" style="margin-top:14px"><button class="btn" id="pinGo">Entra</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg">${S.pinHint?'Pista: '+esc(S.pinHint):''}</p>`);PINFN=fn}
+let PINFN=null;
+/* barra d'accions fixa (mòbil i tauleta) */
+function syncBar(){if(!Q||VIEW!=='quiz')return;const m=$('#abMain'),hb=$('#abHelp');hb.hidden=$('#helpBtn').hidden||Q.done;hb.textContent=$('#helpBtn').textContent.replace('Ajuda pas a pas','Ajuda');
+ if(Q.done){m.disabled=false;m.textContent=$('#next').textContent}else if(Q.w&&Q.w.auto){m.disabled=true;m.textContent='Tria una opció'}else{m.disabled=false;m.textContent='Comprova'}}
+new MutationObserver(()=>syncBar()).observe(document.getElementById('quiz'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+/* 11. dreceres de teclat (ordinador) */
+document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Enter'){const b=$('#pinGo')||$('#pinSet');if(b){e.preventDefault();b.click()}}if(e.key==='Escape')closeModal();return}
+ if(VIEW!=='quiz'||!Q||e.ctrlKey||e.metaKey||e.altKey)return;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+ if(Q.done&&(e.key==='Enter'||e.key===' ')&&!typing){e.preventDefault();$('#next').click();return}
+ if(Q.done&&e.key==='Enter'&&typing){e.preventDefault();$('#next').click();return}
+ if(typing)return;
+ if(!Q.done&&/^[1-6]$/.test(e.key)){const o=document.querySelectorAll('#qA .opt');const b=o[+e.key-1];if(b){e.preventDefault();b.click()}return}
+ if(!Q.done&&(e.key==='a'||e.key==='A')){e.preventDefault();helpStep();return}
+ if(e.key==='Escape'){e.preventDefault();goBack()}});
 /* ---------- esdeveniments ---------- */
 $('#impF').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''});
-document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],[data-tu],[data-go]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],[data-tu],[data-go],[data-pick]');if(!t)return;
  if(t.dataset.go){e.preventDefault();const el=document.getElementById(t.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});return}
+ if(t.dataset.pick){S.who=t.dataset.pick;S.keepWho=$('#whoKeep').checked;save();closeModal();renderHome();show('home');return}
  if(t.dataset.w){S.who=t.dataset.w;save();renderHome();show('home');return}
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
  if(t.dataset.xu){start('exam',t.dataset.xu);return}
@@ -238,6 +276,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
  if(t.dataset.ex){example(t.dataset.ex);return}
  if(t.dataset.sk){start('skill',t.dataset.sk);return}
  switch(t.id){
+  case'pinSet':{const v=$('#pin1').value.trim();if(!/^\d{4}$/.test(v)){$('#pinMsg').textContent='Han de ser 4 xifres.';break}S.pin=v;S.pinHint=$('#pinHint').value.trim();save();pinOK=true;closeModal();if(PINFN)PINFN();break}
+  case'pinGo':{if($('#pin2').value.trim()===S.pin){pinOK=true;closeModal();if(PINFN)PINFN()}else{$('#pinMsg').textContent='PIN incorrecte.'+(S.pinHint?' Pista: '+S.pinHint:'');$('#pin2').value=''}break}
+  case'pinCancel':closeModal();break;
+  case'addWho':modal(`<h2>Afig una persona</h2><p>Nom:</p><input id="nwName" maxlength="20" style="width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);font:inherit"><p>Curs:</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${BASES.map(b=>`<option value="${b}">${UN[b].curs} (com ${b})</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="nwOk">Afig</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="nwMsg"></p>`);break;
+  case'nwOk':{const n=$('#nwName').value.trim().replace(/[<>"&]/g,''),b=$('#nwBase').value;if(!n){$('#nwMsg').textContent='Escriu un nom.';break}if(UN[n]){$('#nwMsg').textContent='Ja hi ha algú amb este nom.';break}
+   S.extra.push({n,b});UN[n]=UN[b];S.p[n]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};S.who=n;save();closeModal();renderHome();show('home');break}
+  case'delWho':{const n=S.who;S.extra=S.extra.filter(x=>x.n!==n);delete S.p[n];delete UN[n];S.who=BASES[0];save();renderHome();show('home');break}
+  case'abBack':goBack();break;case'abHelp':helpStep();break;case'abMain':if(Q&&Q.done)$('#next').click();else submit();break;
+  case'goNext':{const a=t.dataset.act;if(a==='resume')resumeSession();else start(a);break}
   case'goDaily':start('daily');break;case'goErr':start('err');break;case'goProb':start('prob');break;
   case'next':if(Q.kind==='prob'&&Q.i===Q.list.length-1&&!ladderNext()){finish();break}Q.i++;if(Q.i<Q.list.length)renderQ();else finish();break;
   case'helpBtn':helpStep();break;
@@ -248,9 +295,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'resGo':resumeSession();break;case'resDel':delete P().saved;save();renderHome();break;
   case'expBtn':exportData();break;case'impBtn':$('#impF').click();break;
   case'again':start(Q.kind,Q.arg);break;
-  case'goRep':renderReport();break;
+  case'goRep':withPin(renderReport);break;
   case'repPrint':case'uPrint':window.print();break;
-  case'resetBtn':resetUI(true);break;case'resetNo':resetUI(false);break;
+  case'resetBtn':withPin(()=>resetUI(true));break;case'resetNo':resetUI(false);break;
   case'resetYes':S.p[S.who]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};save();renderHome();break;
   case'updGo':location.reload();break}});
 document.addEventListener('change',e=>{if(e.target.id==='plus'){S.plus[S.who]=e.target.checked;save();renderHome()}
@@ -258,7 +305,7 @@ document.addEventListener('change',e=>{if(e.target.id==='plus'){S.plus[S.who]=e.
 document.addEventListener('keydown',e=>{if(!$('#quiz').hidden&&Q&&Q.done&&e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#next').click()}
  if(!$('#quiz').hidden&&Q&&!Q.done&&Q.w&&Q.w.auto&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}});
 
-renderHome();show('home');
+applyOpt();renderHome();show('home');if(!S.keepWho)askWho();
 const APPV=document.querySelector('meta[name=app-version]').content;
 async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV)$('#upd').hidden=false}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(checkV,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV()})}

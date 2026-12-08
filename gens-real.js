@@ -8,10 +8,10 @@ const hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
 
 add({id:'rv_taula',b:'Problemes',n:'Problemes amb taules (la carta, la botiga…)',
  th:['Busca a la taula només les dades que necessites.','Multiplica preu × quantitat per a cada cosa i després suma.','Per a saber el canvi, resta el total dels diners que dones.'],
- g(R,L){const items=R.sh([['Entrepà',R.i(25,45)/10],['Suc de taronja',R.i(12,22)/10],['Aigua',R.i(6,12)/10],['Pizza (porció)',R.i(18,30)/10],['Gelat',R.i(15,28)/10],['Iogurt',R.i(8,15)/10]]).slice(0,4);
+ g(R,L){const items=R.sh([['Entrepà',R.i(25,45)/10,'entrepà','entrepans'],['Suc de taronja',R.i(12,22)/10,'suc de taronja','sucs de taronja'],['Aigua (ampolla)',R.i(6,12)/10,'ampolla d\'aigua','ampolles d\'aigua'],['Pizza (porció)',R.i(18,30)/10,'porció de pizza','porcions de pizza'],['Gelat',R.i(15,28)/10,'gelat','gelats'],['Iogurt',R.i(8,15)/10,'iogurt','iogurts']]).slice(0,4);
   const n=R.p(NOMS),pick=R.sh([0,1,2,3]).slice(0,R.d===1?2:3),qs=pick.map(()=>R.i(1,R.d===3?6:3));
   const tot=M.rnd(pick.reduce((a,j,x)=>a+items[j][1]*qs[x],0));const bill=[5,10,20,50].find(b=>b>tot);
-  const ask=R.d===1?0:R.i(0,1);const lst=pick.map((j,x)=>`${qs[x]} ${items[j][0].toLowerCase()}`).join(', ');
+  const ask=R.d===1?0:R.i(0,1);const lst=pick.map((j,x)=>`${qs[x]===1?(/^(ampolla|porció)/.test(items[j][2])?'una':'un'):qs[x]} ${qs[x]===1?items[j][2]:items[j][3]}`).join(', ').replace(/, ([^,]*)$/,' i $1');
   return{q:`Esta és la carta del bar de l'escola:${tab(['Producte','Preu'],items.map(([a,b])=>[a,eur(b)]))}${n} demana <b>${lst}</b>.${ask?` Paga amb un bitllet de <b>${bill} €</b>. Quant li tornen?`:' Quant ha de pagar?'}`,
    a:{t:'num',v:ask?M.rnd(bill-tot):tot,u:'€'},u:'€',st:[...pick.map((j,x)=>`${items[j][0]}: ${qs[x]} × ${eur(items[j][1])} = ${eur(M.rnd(items[j][1]*qs[x]))}`),`Total: <b>${eur(tot)}</b>`,...(ask?[`Canvi: ${bill} − ${fmt(tot,2)} = <b>${eur(M.rnd(bill-tot))}</b>`]:[])]}}});
 
