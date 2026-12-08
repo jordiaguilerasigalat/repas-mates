@@ -2,9 +2,9 @@
 // Nivells: M = 5é, P = 6é, E = 1r ESO, F = 2n ESO.  Per a afegir una habilitat a una unitat, afig el seu id a la llista.
 window.UNITATS={
  Marc:{curs:'5é de primària',L:'M',llibre:'Santillana Voramar 5é',u:[
-  ['1','Els nombres naturals',['n_valor','n_llegir','n_ordenar','n_arrod','n_romans','c_mental','pr_compra']],
-  ['2','La multiplicació i les potències',['o_mult','o_distrib','o_pot','o_comb','o_estima','c_mental','pr_compra']],
-  ['3','La divisió. Múltiples i divisors',['o_div','n_multiples','n_divisors','c_mental','pr_repartir']],
+  ['1','Els nombres naturals',['n_valor','n_llegir','n_descompon','n_antpost','n_ordenar','n_buit','n_serie','n_entre','n_arrod','n_romans','n_romans2','c_desenes','pr_compra']],
+  ['2','La multiplicació i les potències',['o_distrib','o_factcomu','o_mult','o_multzeros','o_pot','o_comb','o_estima','c_mental','pr_passos']],
+  ['3','La divisió. Múltiples i divisors',['o_div','n_multiples','n_divisors','c_mental','pr_repartir','pr_passos']],
   ['4','Les figures geomètriques',['g_triangles','g_quadri','g_circ','g_rectes','g_simetria','g_translacio']],
   ['5','Les fraccions. Comparació',['f_llegir','f_unitat','f_comparar','f_dun','pr_fraccio']],
   ['6','Les fraccions. Suma i resta',['f_divisio','f_equiv','f_mixt','f_suma','f_recta','pr_fraccio']],
