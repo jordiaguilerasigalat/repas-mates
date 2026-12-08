@@ -82,7 +82,7 @@ add({id:'o_comb',b:'Operacions',n:'Operacions combinades',
  th:['Ordre: <b>1r</b> parèntesis, <b>2n</b> potències, <b>3r</b> multiplicacions i divisions (d\'esquerra a dreta), <b>4t</b> sumes i restes.','Exemple: 5 + 3 × 4 = 5 + 12 = 17 (no 32!).'],g:comb});
 
 add({id:'o_estima',b:'Operacions',n:'Estimacions',
- th:['Per a estimar, arredoneix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10.000.','L\'estimació serveix per a comprovar si un resultat té sentit.'],
+ th:['Per a estimar, arrodoneix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10.000.','L\'estimació serveix per a comprovar si un resultat té sentit.'],
  g(R){const a=R.i(11,99)*10+R.p([-2,-1,1,2]),b=R.i(11,49)+R.p([-1,1]),ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,e=ra*rb;
   return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[fmt(e*10),fmt(e/10),fmt(ra+rb)]),st:[`Arredonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
 
@@ -96,7 +96,7 @@ add({id:'c_mental',b:'Càlcul mental',n:'Càlcul mental',
  th:['<b>Complementaris</b>: quant falta per a la desena, la centena o el miler (37 → 100: falta 63).','<b>Compensació</b>: +99 és +100 −1; −101 és −100 −1.','<b>Doble i meitat</b>: doble de 47 = 80+14 = 94.','<b>×5</b> = ×10 i la meitat. <b>×4</b> = el doble del doble. <b>:5</b> = :10 i el doble. <b>:4</b> = meitat de la meitat.','×10, ×100, ×1.000: afig zeros o mou la coma a la dreta.'],
  g(R){const k=R.i(0,9);let q,v,st;
   if(k===0){const t=R.p([100,1000]),a=R.i(11,t-11);q=`Quant falta a ${fmt(a)} per a arribar a ${fmt(t)}?`;v=t-a;st=[`Primer fins a la desena següent, després fins a ${fmt(t)}.`,`${fmt(t)} − ${fmt(a)} = <b>${fmt(v)}</b>`]}
-  else if(k===1){const a=R.i(120,899),s=R.p([99,199,299,101,201,301,98,97]),c=Math.round(s/100)*100,neg=R.ch(.5);v=neg?a-s:a+s;q=`${a} ${neg?'−':'+'} ${s}`;st=[`${s} = ${c} ${s<c?'− '+(c-s):'+ '+(s-c)}`,`${a} ${neg?'−':'+'} ${c} = ${neg?a-c:a+c}, i ${neg?(s<c?'+ ':'− '):(s<c?'− ':'+ ')}${Math.abs(c-s)} → <b>${v}</b>`]}
+  else if(k===1){const a=R.i(120,899),s=R.p([99,199,299,101,201,301,98,97]),c=Math.round(s/100)*100,neg=R.ch(.5)&&a>s+20;v=neg?a-s:a+s;q=`${a} ${neg?'−':'+'} ${s}`;st=[`${s} = ${c} ${s<c?'− '+(c-s):'+ '+(s-c)}`,`${a} ${neg?'−':'+'} ${c} = ${neg?a-c:a+c}, i ${neg?(s<c?'+ ':'− '):(s<c?'− ':'+ ')}${Math.abs(c-s)} → <b>${v}</b>`]}
   else if(k===2){const a=R.i(16,99)*R.p([1,10]);q=`El doble de ${a}`;v=2*a;st=[`Doble de les desenes i de les unitats per separat i suma: <b>${v}</b>`]}
   else if(k===3){const a=R.i(16,99)*2*R.p([1,10]);q=`La meitat de ${a}`;v=a/2;st=[`Meitat de cada part i suma: <b>${v}</b>`]}
   else if(k===4){const a=R.i(12,99)*R.p([1,2]);q=`${a} × 5`;v=a*5;st=[`×5 = ×10 i la meitat: ${a*10} : 2 = <b>${v}</b>`]}
@@ -151,7 +151,7 @@ add({id:'n_xifra',b:'Divisibilitat',n:'Xifra perquè siga divisible',
 
 /* ----- enters ----- */
 add({id:'z_comparar',b:'Nombres enters',n:'Comparar i ordenar enters',
- th:['Els enters són els naturals amb signe: positius (+5), negatius (−5) i el 0.','En la recta numèrica, el de més a la dreta és el major.','Tot positiu és major que tot negatiu. Entre negatius, és major el que té el valor absolut menor: −2 > −7.','Valor absoluto |−7| = 7: la distància al 0.'],
+ th:['Els enters són els naturals amb signe: positius (+5), negatius (−5) i el 0.','En la recta numèrica, el de més a la dreta és el major.','Tot positiu és major que tot negatiu. Entre negatius, és major el que té el valor absolut menor: −2 > −7.','Valor absolut |−7| = 7: la distància al 0.'],
  g(R){const vs=R.sh([...new Set(Array.from({length:6},()=>R.ni(-20,20)))]).slice(0,4);while(vs.length<4)vs.push(vs[0]+vs.length*3+1);const big=R.ch(.5),t=big?Math.max(...vs):Math.min(...vs);
   return{q:`Quin és el nombre ${big?'<b>major</b>':'<b>menor</b>'}?`,a:mc(R,fmt(t),vs.filter(v=>v!==t).map(x=>fmt(x))),st:[`Ordenats de menor a major: ${vs.slice().sort((a,b)=>a-b).map(x=>fmt(x)).join(' &lt; ')}.`,`El ${big?'major':'menor'} és <b>${fmt(t)}</b>.`]}}});
 

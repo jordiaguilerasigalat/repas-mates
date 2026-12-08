@@ -3,7 +3,9 @@
 //  {q: enunciat (html), fig: figura svg (opcional), a: resposta, st: [passos de la resolució], u: unitat (opcional)}
 // Tipus de resposta (a.t): num, frac, mc, multi, txt, angle (construir), rect (dibuixar en quadrícula), line (recta numèrica), point (pla).
 (function(){
-const M=window.M={G:[],add(g){M.G.push(g)}};
+// signe menys tipogràfic (−) als textos, encara que el generador escriga un guionet
+const MINUS=t=>typeof t==='string'?t.replace(/(^|[\s(\[=×:+·>,;])-(?=\d)/g,'$1−'):t;
+const M=window.M={G:[],add(g){const f=g.g;g.g=function(R,L){const p=f.call(this,R,L);if(p){p.q=MINUS(p.q);if(p.st)p.st=p.st.map(MINUS);if(p.a&&p.a.t==='mc')p.a.o=p.a.o.map(MINUS);if(p.a&&p.a.t==='multi')p.a.f.forEach(x=>x.l=MINUS(x.l))}return p};M.G.push(g)}};
 
 /* ---------- aleatori amb llavor (per a poder repetir l'exercici fallat) ---------- */
 M.rng=function(seed){let a=seed>>>0;

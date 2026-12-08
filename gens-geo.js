@@ -30,7 +30,7 @@ add({id:'s_temps',b:'Temps i angles',n:'Mesura del temps',
   if(k===1){const m=R.i(2,30),s=R.i(1,59);return{q:`Quants segons són <b>${m} min ${s} s</b>?`,a:{t:'num',v:m*60+s,u:'s'},u:'s',st:[`${m} × 60 = ${m*60} s`,`${m*60} + ${s} = <b>${m*60+s} s</b>`]}}
   if(k===2){const t=R.i(70,400),h=Math.floor(t/60),m=t%60;return{q:`Expressa <b>${t} minuts</b> en hores i minuts.`,a:{t:'multi',f:[{l:'Hores',v:h},{l:'Minuts',v:m}]},st:[`${t} : 60 = ${h} i sobren ${m}.`,`<b>${h} h ${m} min</b>`]}}
   const h1=R.i(7,16),m1=R.i(0,11)*5,d=R.i(25,200),e=h1*60+m1+d,pad=x=>String(x).padStart(2,'0');
-  return{q:`Una pel·lícula comença a les <b>${h1}:${pad(m1)}</b> i acaba a les <b>${Math.floor(e/60)}:${pad(e%60)}</b>. Quants minuts dura?`,a:{t:'num',v:d,u:'min'},u:'min',st:[`De ${h1}:${pad(m1)} a ${h1+1}:00 hi ha ${60-m1} min.`,`De ${h1+1}:00 a ${Math.floor(e/60)}:${pad(e%60)} hi ha ${e-(h1+1)*60} min.`,`Total: ${60-m1} + ${e-(h1+1)*60} = <b>${d} min</b>`]}}});
+  return{q:`Una pel·lícula comença a les <b>${h1}:${pad(m1)}</b> i acaba a les <b>${Math.floor(e/60)}:${pad(e%60)}</b>. Quants minuts dura?`,a:{t:'num',v:d,u:'min'},u:'min',st:e<=(h1+1)*60?[`De ${h1}:${pad(m1)} a ${Math.floor(e/60)}:${pad(e%60)} hi ha <b>${d} min</b>.`]:[`De ${h1}:${pad(m1)} a ${h1+1}:00 hi ha ${60-m1} min.`,`De ${h1+1}:00 a ${Math.floor(e/60)}:${pad(e%60)} hi ha ${e-(h1+1)*60} min.`,`Total: ${60-m1} + ${e-(h1+1)*60} = <b>${d} min</b>`]}}});
 
 add({id:'s_angles',b:'Temps i angles',n:'Unitats d\'angles',
  th:['Els angles es mesuren en <b>graus (°)</b>, <b>minuts (\')</b> i <b>segons (")</b>: 1° = 60\' i 1\' = 60".','Igual que les hores: es pot sumar i restar portant de 60 en 60.','Angle recte = 90°, pla = 180°, complet = 360°.'],
@@ -67,9 +67,9 @@ add({id:'g_angmesura',b:'Temps i angles',n:'Mesurar angles',
 
 /* ----- figures planes ----- */
 add({id:'g_triangles',b:'Geometria',n:'Classificació de triangles',
- th:['Pels <b>costats</b>: <b>equilàter</b> (3 iguals), <b>isòsceles</b> (2 iguals), <b>escalè</b> (cap igual).','Pels <b>angles</b>: <b>acutangle</b> (3 aguts), <b>rectangle</b> (un recte), <b>obtusangle</b> (un obtús).'],
+ th:['Pels <b>costats</b>: <b>equilàter</b> (3 iguals), <b>isòsceles</b> (2 iguals), <b>escalé</b> (cap igual).','Pels <b>angles</b>: <b>acutangle</b> (3 aguts), <b>rectangle</b> (un recte), <b>obtusangle</b> (un obtús).'],
  g(R){if(R.ch(.5)){const t=R.i(0,2);let a,b,c;if(t===0)a=b=c=R.i(3,9);else if(t===1){a=b=R.i(4,9);c=R.i(3,a+2);if(c===a)c++}else{a=R.i(4,9);b=a+R.i(1,3);c=b+R.i(1,2)}
-   const o=['equilàter','isòsceles','escalè'];return{q:`Un triangle té costats de <b>${a} cm, ${b} cm i ${c} cm</b>. Com és segons els costats?`,a:{t:'mc',o,i:t},st:[`Costats iguals: ${t===0?'els tres':t===1?'dos':'cap'}.`,`És <b>${o[t]}</b>.`]}}
+   const o=['equilàter','isòsceles','escalé'];return{q:`Un triangle té costats de <b>${a} cm, ${b} cm i ${c} cm</b>. Com és segons els costats?`,a:{t:'mc',o,i:t},st:[`Costats iguals: ${t===0?'els tres':t===1?'dos':'cap'}.`,`És <b>${o[t]}</b>.`]}}
   const t=R.i(0,2),A=t===1?90:t===2?R.i(100,140):R.i(50,80),B=R.i(20,Math.min(85,170-A));const o=['acutangle','rectangle','obtusangle'];
   const C=180-A-B;const tt=Math.max(A,B,C)>90?2:Math.max(A,B,C)===90?1:0;
   return{q:`Un triangle té angles de <b>${A}°, ${B}° i ${C}°</b>. Com és segons els angles?`,a:{t:'mc',o,i:tt},st:[`L'angle més gran fa ${Math.max(A,B,C)}°.`,`${tt===0?'Tots són aguts':tt===1?'Té un angle recte':'Té un angle obtús'} → <b>${o[tt]}</b>.`]}}});
