@@ -49,7 +49,7 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;
  $('#unitRow').innerHTML=`<label for="unitSel">Ara a classe estem en la</label><select id="unitSel">${UN[S.who].u.map(([id,n])=>`<option value="${id}" ${id===cu?'selected':''}>unitat ${id}: ${esc(n)}</option>`).join('')}</select>`;
  const card=u=>{const m=mastery(u),ks=skills(u),seen=ks.filter(k=>st(k)).length;return`<div class="un ${u.id===cu&&!u.plus?'cur':''}"><h3><span class="nb">${u.id}</span>${esc(u.n)}${u.id===cu&&!u.plus?'<span class="badge cur">a classe</span>':''}${m>=.8?'<span class="badge m">🏅</span>':''}</h3>
   <div class="bar"><i style="width:${Math.round(m*100)}%"></i></div><p class="meta">${ks.length} tipus d'exercici · ${seen?`${Math.round(m*100)}% dominat`:'sense començar'}</p>
-  <div class="row"><button class="btn" data-pu="${u.id}">Practica</button><button class="btn alt" data-tu="${u.id}">Teoria i exemples</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=${u.id}">Fitxes</a></div></div>`};
+  <div class="row"><button class="btn" data-pu="${u.id}">Practica</button><button class="btn alt" data-tu="${u.id}">Teoria i exemples</button><button class="btn alt" data-xu="${u.id}">Examen</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=${u.id}">Fitxes</a></div></div>`};
  $('#units').innerHTML=us.filter(u=>!u.plus).map(card).join('');
  const pl=us.filter(u=>u.plus);$('#plusBox').innerHTML=pl.length?`<h2 class="sec">${UN[S.who].plus.nom}</h2><p class="secp">Per a anar més enllà del curs.</p><div class="units">${pl.map(card).join('')}</div>`:'';
  $('#log').innerHTML=p.log.slice(-6).reverse().map(l=>`<li><span>${l.d} · ${esc(l.t)}</span><b>${l.ok}/${l.n}</b></li>`).join('')||'<li>Encara no hi ha cap sessió.</li>';
@@ -90,6 +90,7 @@ function start(kind,arg){let list=[],label='';const d=today();
  else if(kind==='err'){list=shuf(P().err.filter(e=>G[e.k.split('|')[0]])).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label='Les meues errades'}
  else if(kind==='prob'){const pk=allSkills().filter(k=>k.startsWith('pr_'));list=Array.from({length:6},(_,i)=>({k:shuf(pk)[0],s:rseed()}));label='Repte de problemes'}
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
+ else if(kind==='exam'){const u=findU(arg);const ks=shuf(skills(u));const ds=[1,1,1,2,2,2,2,3,3,3];list=ds.map((d,i)=>({k:ks[i%ks.length],s:rseed(),d}));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
  Q={kind,arg,list,i:0,ok:0,miss:[],label,med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
@@ -103,7 +104,7 @@ function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!it.pb&&!it.d
  keypad(h);
  h.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}}));
  const fi=h.querySelector('input,svg.w');if(fi&&window.matchMedia('(pointer:fine)').matches)setTimeout(()=>fi.focus(),60);
- $('#help').className='help';$('#help').innerHTML='';$('#helpBtn').hidden=false;$('#helpBtn').textContent='Ajuda pas a pas';
+ $('#help').className='help';$('#help').innerHTML='';$('#helpBtn').hidden=Q.kind==='exam';$('#helpBtn').textContent='Ajuda pas a pas';
  const fb=$('#fb');fb.className='fb';fb.innerHTML='';$('#next').hidden=true}
 /* teclat numèric en pantalla (mòbils i tauletes, o si es demana) */
 const coarse=()=>window.matchMedia('(pointer:coarse)').matches;
@@ -138,16 +139,18 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
 function finish(){const p=P(),d=new Date();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length});if(p.log.length>80)p.log.shift();
  const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();const r=Q.ok/Q.list.length;
  $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
+ if(Q.kind==='exam'){const nota=Math.round(Q.ok/Q.list.length*100)/10;(p.ex=p.ex||[]).push({d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
+  $('#eScore').innerHTML=`Nota: ${M.fmt(nota)}<small style="font-size:.45em"> / 10</small>`}
  const extra=[];if(w0<GOAL&&weekN(p)>=GOAL)extra.push('Objectiu de la setmana aconseguit! 🎉');
  const nm=units().filter(u=>mastery(u)>=.8&&!Q.med0.has(u.id));if(nm.length)extra.push('Nova medalla 🏅: '+nm.map(u=>u.n).join(', '));
- $('#eMsg').textContent=(r===1?'Perfecte! Ho domines.':r>=.8?'Molt bé! Quasi tot correcte.':r>=.5?'Bé! Repassa les que has fallat.':'Cal repassar-ho una mica més. Les errades tornaran a eixir.')+(extra.length?' '+extra.join(' '):'');
- $('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
+ $('#eMsg').textContent=(Q.kind==='exam'?(r>=.9?'Excel·lent! ':r>=.7?'Notable! ':r>=.5?'Aprovat. ':'Encara no està aprovat. ')+(r<1?'Mira a baix què has fallat i repassa-ho. ':''):'')+(Q.kind==='exam'?'':(r===1?'Perfecte! Ho domines.':r>=.8?'Molt bé! Quasi tot correcte.':r>=.5?'Bé! Repassa les que has fallat.':'Cal repassar-ho una mica més. Les errades tornaran a eixir.'))+(extra.length?' '+extra.join(' '):'');
+ $('#again').textContent=Q.kind==='exam'?'Un altre examen':'Una altra ronda';$('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
  show('end')}
 
 /* ---------- teoria i exemples de la unitat ---------- */
 function showUnit(id){const u=findU(id);if(!u)return;Q=null;
  $('#uLabel').textContent=`${u.plus?UN[S.who].plus.nom:'Unitat '+u.id} · Teoria i exemples`;$('#uTitle').textContent=u.n;
- $('#uGo').innerHTML=`<button class="btn" data-pu="${u.id}">Practica tota la unitat</button>`;
+ const lx=(P().ex||[]).filter(e=>e.u===u.id).pop();$('#uGo').innerHTML=`<button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Fes l'examen (10 preguntes, nota sobre 10)</button>${lx?`<span class="note">Últim examen: <b>${M.fmt(lx.nota)}</b> (${lx.d})</span>`:''}`;
  $('#uFx').innerHTML=`<h3 style="margin:18px 0 6px;font-size:20px">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div>`;
  $('#uSkills').innerHTML=skills(u).map(k=>{const g=gOf(k),s=st(k);return`<div class="skill" data-k="${k}"><h3>${esc(g.n)}${s&&s.b>=3?' <span class="badge m">dominat</span>':''}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="ex" hidden></div><div class="row" style="margin-top:10px"><button class="btn alt sm" data-ex="${k}">Exemple resolt</button><button class="btn sm" data-sk="${k}">Practica això</button></div></div>`}).join('');
@@ -166,6 +169,7 @@ function renderReport(){const cur=S.who;let h='';
   h+='</table>';
   const weak=allSkills().filter(k=>st(k)&&st(k).n>=3&&st(k).ok/st(k).n<.6).sort((a,b)=>st(a).ok/st(a).n-st(b).ok/st(b).n).slice(0,8);
   h+=`<h3>On costa més</h3>${weak.length?`<table><tr><th>Tipus d'exercici</th><th>Encerts</th></tr>${weak.map(k=>`<tr><td>${esc(gOf(k).n)}</td><td class="n">${st(k).ok}/${st(k).n}</td></tr>`).join('')}</table>`:'<p class="note">Encara no hi ha prou dades o ho porta tot bé.</p>'}`;
+  const ex=(p.ex||[]).slice(-10).reverse();h+=`<h3>Exàmens d'unitat</h3>${ex.length?`<table><tr><th>Data</th><th>Unitat</th><th>Nota</th></tr>${ex.map(e=>`<tr><td>${e.d}</td><td>${esc(e.t)}</td><td class="n"><b style="color:${e.nota>=5?'var(--ok)':'var(--bad)'}">${M.fmt(e.nota)}</b></td></tr>`).join('')}</table>`:'<p class="note">Encara no ha fet cap examen.</p>'}`;
   h+=`<h3>Últimes sessions</h3>${p.log.length?`<table>${p.log.slice(-8).reverse().map(l=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td></tr>`).join('')}</table>`:'<p class="note">Cap sessió encara.</p>'}`}
  S.who=cur;$('#repOut').innerHTML=h;show('report')}
 
@@ -174,6 +178,7 @@ $('#impF').addEventListener('change',e=>{if(e.target.files[0])importData(e.targe
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w]');if(!t)return;
  if(t.dataset.w){S.who=t.dataset.w;save();renderHome();show('home');return}
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
+ if(t.dataset.xu){start('exam',t.dataset.xu);return}
  if(t.dataset.tu){showUnit(t.dataset.tu);return}
  if(t.dataset.ex){example(t.dataset.ex);return}
  if(t.dataset.sk){start('skill',t.dataset.sk);return}
