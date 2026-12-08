@@ -38,7 +38,9 @@ window.UNITATS={
  plus:{L:'F',nom:'Avançat · 2n ESO',u:[
   ['A1','Enters, fraccions i potències',['z_claudators','z_comb','z_pot','f_comb','f_parentesis','o_pot']],
   ['A2','Proporcionalitat i percentatges',['p_repart','p_augment','pr_percent','pr_prop']],
-  ['A3','Equacions',['a_valor','a_monomis','a_sol','a_eq','pr_equacio']],
-  ['A4','Teorema de Pitàgores',['g_pitag','g_esrect','a_area','a_perim']],
-  ['A5','Funcions',['fn_taula','fn_grafica','g_coord','p_directa']],
-  ['A6','Estadística',['e_mitjana','e_freq','e_grafic','e_prob']]]}}};
+  ['A3','Àlgebra: polinomis i equacions',['q_notables','a_eq','q_eq2inc','q_eq2','pr_equacio']],
+  ['A4','Sistemes d\'equacions',['q_sistema','pr_sistema']],
+  ['A5','Pitàgores, semblança i Tales',['g_pitag','g_esrect','g_tales','g_escala']],
+  ['A6','Cossos geomètrics i volums',['v_volum']],
+  ['A7','Funcions lineals',['fn_lineal','fn_taula','fn_grafica','p_directa']],
+  ['A8','Estadística',['e_mitjana','e_freq','e_grafic','e_prob']]]}}};
