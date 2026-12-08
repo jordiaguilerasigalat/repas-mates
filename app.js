@@ -25,11 +25,12 @@ const lvl=k=>{const s=st(k);return s?Math.min(s.b,4)/4:0};
 const mastery=u=>{const ks=skills(u);return ks.reduce((a,k)=>a+lvl(k),0)/ks.length};
 const curUnit=()=>S.unit[S.who]||'1';
 const streak=()=>{const ds=new Set(P().days);let d=today();if(!ds.has(d))d--;let n=0;while(ds.has(d)){n++;d--}return n};
-function record(k,ok,seed,helped,pb){const p=P(),d=today();const s=p.sk[k]||(p.sk[k]={b:0,d:d,n:0,ok:0,last:null});
+function record(k,ok,seed,helped,pb,given){const p=P(),d=today();const s=p.sk[k]||(p.sk[k]={b:0,d:d,n:0,ok:0,last:null});
  s.n++;p.n++;if(ok){s.ok++;p.ok++}
  if(ok&&!helped){s.b=Math.min(s.b+1,GAP.length-1);s.d=d+GAP[s.b]}else if(ok){s.d=d+1}else{s.b=Math.max(0,s.b-2);s.d=d+1}
  s.last=ok?1:0;
- if(!ok){p.err=p.err.filter(e=>!(e.k===k&&e.s===seed));p.err.push({k,s:seed,pb:pb?{q:pb.q,fig:pb.fig,proto:pb.proto,a:pb.a,st:pb.st,u:pb.u}:null});if(p.err.length>40)p.err.shift()}
+ if(!ok){p.err=p.err.filter(e=>!(e.k===k&&e.s===seed));p.err.push({k,s:seed,g:given,pb:pb?{q:pb.q,fig:pb.fig,proto:pb.proto,a:pb.a,st:pb.st,u:pb.u}:null});if(p.err.length>40)p.err.shift();
+  const dd=new Date();(p.hx=p.hx||[]).push({k,dt:`${dd.getDate()}/${dd.getMonth()+1}`,g:given,pb:pb?{q:pb.q,fig:pb.fig,a:pb.a,st:pb.st}:null});if(p.hx.length>150)p.hx.shift()}
  if(!p.days.includes(d)){p.days.push(d);if(p.days.length>400)p.days.shift()}save()}
 const dOf=k=>{const s=P().sk[k];const b=s?s.b:0;return b<=1?1:b<=3?2:3};
 const gen=(k,seed,d)=>{const g=gOf(k);const R=M.rng(seed);R.d=d||dOf(k);return g.g(R,LOf(k))};
@@ -47,9 +48,9 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;
  const us=units(),cu=curUnit();
  $('#unitSub').textContent=`Els exercicis segueixen les unitats del curs. Tria la unitat que fan ara a classe i la sessió d'avui en traurà més.`;
  $('#unitRow').innerHTML=`<label for="unitSel">Ara a classe estem en la</label><select id="unitSel">${UN[S.who].u.map(([id,n])=>`<option value="${id}" ${id===cu?'selected':''}>unitat ${id}: ${esc(n)}</option>`).join('')}</select>`;
- const card=u=>{const m=mastery(u),ks=skills(u),seen=ks.filter(k=>st(k)).length;return`<div class="un ${u.id===cu&&!u.plus?'cur':''}"><h3><span class="nb">${u.id}</span>${esc(u.n)}${u.id===cu&&!u.plus?'<span class="badge cur">a classe</span>':''}${m>=.8?'<span class="badge m">🏅</span>':''}</h3>
+ const card=u=>{const m=mastery(u),ks=skills(u),seen=ks.filter(k=>st(k)).length;return`<div class="un ${u.id===cu&&!u.plus?'cur':''}"><h3 data-tu="${u.id}" style="cursor:pointer" title="Obri el tema"><span class="nb">${u.id}</span>${esc(u.n)}${u.id===cu&&!u.plus?'<span class="badge cur">a classe</span>':''}${m>=.8?'<span class="badge m">🏅</span>':''}</h3>
   <div class="bar"><i style="width:${Math.round(m*100)}%"></i></div><p class="meta">${ks.length} tipus d'exercici · ${seen?`${Math.round(m*100)}% dominat`:'sense començar'}</p>
-  <div class="row"><button class="btn" data-pu="${u.id}">Practica</button><button class="btn alt" data-tu="${u.id}">Teoria i exemples</button><button class="btn alt" data-xu="${u.id}">Examen</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=${u.id}">Fitxes</a></div></div>`};
+  <div class="row"><button class="btn" data-pu="${u.id}">Practica</button><button class="btn alt" data-tu="${u.id}">Obri el tema</button><button class="btn alt" data-xu="${u.id}">Examen</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=${u.id}">Fitxes</a></div></div>`};
  $('#units').innerHTML=us.filter(u=>!u.plus).map(card).join('');
  const pl=us.filter(u=>u.plus);$('#plusBox').innerHTML=pl.length?`<h2 class="sec">${UN[S.who].plus.nom}</h2><p class="secp">Per a anar més enllà del curs.</p><div class="units">${pl.map(card).join('')}</div>`:'';
  $('#log').innerHTML=p.log.slice(-6).reverse().map(l=>`<li><span>${l.d} · ${esc(l.t)}</span><b>${l.ok}/${l.n}</b></li>`).join('')||'<li>Encara no hi ha cap sessió.</li>';
@@ -87,7 +88,7 @@ function start(kind,arg){let list=[],label='';const d=today();
   let ks=due.concat(curNew.slice(0,Math.max(3,7-due.length)));for(const k of fresh){if(ks.length>=10)break;ks.push(k)}
   for(const k of shuf(all)){if(ks.length>=10)break;ks.push(k)}
   list=shuf(ks.slice(0,10)).map(k=>({k,s:rseed()}));label="Sessió d'avui"}
- else if(kind==='err'){list=shuf(P().err.filter(e=>G[e.k.split('|')[0]])).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label='Les meues errades'}
+ else if(kind==='err'){const uk=arg?new Set(skills(findU(arg))):null;list=shuf(P().err.filter(e=>G[e.k.split('|')[0]]&&(!uk||uk.has(e.k)))).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label=arg?`Errades de la unitat ${arg}`:'Les meues errades'}
  else if(kind==='prob'){const pk=allSkills().filter(k=>k.startsWith('pr_'));list=Array.from({length:6},(_,i)=>({k:shuf(pk)[0],s:rseed()}));label='Repte de problemes'}
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
  else if(kind==='exam'){const u=findU(arg);const ks=shuf(skills(u));const ds=[1,1,1,2,2,2,2,3,3,3];list=ds.map((d,i)=>({k:ks[i%ks.length],s:rseed(),d}));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
@@ -125,18 +126,19 @@ function helpStep(){if(Q.done)return;const st=Q.pb.st||[];const n=Math.min(st.le
  Q.helped=Math.max(1,n);const shown=st.slice(0,Math.max(1,st.length>1?n:1));
  $('#help').className='help show';$('#help').innerHTML=`<b>Pistes</b><ol>${shown.map(s=>`<li>${s}</li>`).join('')}</ol>`;
  if(shown.length>=st.length-1)$('#helpBtn').hidden=true;else $('#helpBtn').textContent='Una altra pista'}
+function givenTxt(a,v){try{if(a.t==='mc')return a.o[v];if(a.t==='frac')return v.n+'/'+v.d;if(a.t==='multi')return v.join(' · ');if(typeof v==='object')return null;return String(v)}catch(e){return null}}
 const PRAISE=['Molt bé!','Perfecte!','Genial!','Correcte!','Així es fa!'];
 function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i.focus();return}
  const bad=v=>v!=null&&String(v).trim()&&isNaN(M.parse(v));const gv=Q.w.get();
  if((Q.pb.a.t==='num'&&bad(gv))||(Q.pb.a.t==='multi'&&gv.some(bad))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800.000 o 3,5).</b>';return}
  Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);
- record(it.k,ok,it.s,Q.helped>0,pb);if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
+ record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');
  fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
   ${pb.st&&pb.st.length?`<details ${ok?'':'open'}><summary><b>Com es resol</b></summary><ol>${pb.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;
  const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';n.focus()}
-function finish(){const p=P(),d=new Date();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length});if(p.log.length>80)p.log.shift();
+function finish(){const p=P(),d=new Date();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
  const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();const r=Q.ok/Q.list.length;
  $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
  if(Q.kind==='exam'){const nota=Math.round(Q.ok/Q.list.length*100)/10;(p.ex=p.ex||[]).push({d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
@@ -148,11 +150,53 @@ function finish(){const p=P(),d=new Date();p.log.push({d:`${d.getDate()}/${d.get
  show('end')}
 
 /* ---------- teoria i exemples de la unitat ---------- */
-function showUnit(id){const u=findU(id);if(!u)return;Q=null;
- $('#uLabel').textContent=`${u.plus?UN[S.who].plus.nom:'Unitat '+u.id} · Teoria i exemples`;$('#uTitle').textContent=u.n;
- const lx=(P().ex||[]).filter(e=>e.u===u.id).pop();$('#uGo').innerHTML=`<button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Fes l'examen (10 preguntes, nota sobre 10)</button>${lx?`<span class="note">Últim examen: <b>${M.fmt(lx.nota)}</b> (${lx.d})</span>`:''}`;
- $('#uFx').innerHTML=`<h3 style="margin:18px 0 6px;font-size:20px">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div>`;
- $('#uSkills').innerHTML=skills(u).map(k=>{const g=gOf(k),s=st(k);return`<div class="skill" data-k="${k}"><h3>${esc(g.n)}${s&&s.b>=3?' <span class="badge m">dominat</span>':''}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
+/* ---------- pàgina del tema: tot el que té a veure amb la unitat ---------- */
+const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de 800.000 val 800.000, no 8).','Arrodonir mirant una xifra que no toca: mira sempre la de just a la dreta.'],
+ 'Operacions':['Oblidar el buit (o el 0) en la segona fila de la multiplicació.','En la divisió, deixar un residu més gran que el divisor.'],
+ 'Càlcul mental':['Fer el càlcul llarg en compte de buscar el truc (× 5 = × 10 : 2).'],
+ 'Divisibilitat':['Pensar que l\'1 és primer, o que tots els primers són senars (el 2 és primer).','Confondre mcd (el més gran que divideix) amb mcm (el més menut múltiple comú).'],
+ 'Nombres enters':['Pensar que −8 és més gran que −3.','Oblidar la regla dels signes: (−)·(−) = +.','Confondre −3² (= −9) amb (−3)² (= 9).'],
+ 'Problemes':['No llegir la pregunta fins al final i contestar una altra cosa.','Oblidar les unitats (€, cm, kg) o fer només un pas quan en calen dos.'],
+ 'Fraccions':['Sumar també els denominadors: 1/4 + 1/4 no és 2/8.','En amplificar, multiplicar només el numerador.','Pensar que 1/8 és més gran que 1/5 perquè 8 > 5.'],
+ 'Decimals':['Pensar que 3,45 > 3,5 perquè 45 > 5.','Posar mal la coma en multiplicar: compta els decimals dels dos factors.'],
+ 'Percentatges':['Confondre augmentar un 20 % amb sumar 20.'],'Proporcionalitat':['Aplicar la regla de tres quan les magnituds no són proporcionals.'],
+ 'Mesura':['Moure la coma cap al costat contrari en canviar d\'unitat.','En superfície, cada pas d\'unitat és × 100, no × 10.'],
+ 'Temps i angles':['Fer comptes de temps com si foren decimals (1 h 50 min + 20 min no és 1 h 70 min).','Llegir l\'escala del transportador que no toca.'],
+ 'Geometria':['Confondre radi i diàmetre.','Pensar que un quadrat no és un rectangle.'],'Àrees':['Confondre perímetre (vora) i àrea (superfície).','Oblidar dividir entre 2 en l\'àrea del triangle.'],
+ 'Funcions':['Canviar l\'ordre de les coordenades: primer x (horitzontal) i després y.'],
+ 'Àlgebra':['Sumar termes que no són semblants (3x + 2 ≠ 5x).','No canviar el signe en passar un terme a l\'altre membre.'],
+ 'Estadística':['Oblidar dividir entre el nombre de dades per a fer la mitjana.','Confondre moda (la que més es repeteix) i mitjana.'],
+ 'Probabilitat':['Posar els casos possibles dalt i els favorables baix.'],'Potències':['Fer a × n en compte de a · a · … (2³ no és 6).','Pensar que a⁰ = 0 (és 1).'],
+ 'Vertader o fals':['Contestar sense comprovar-ho amb un exemple.'],"Troba l'error":['Mirar només el resultat final i no cada línia.']};
+function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skills(u),kset=new Set(ks);
+ const n=ks.reduce((a,k)=>a+(st(k)?st(k).n:0),0),ok=ks.reduce((a,k)=>a+(st(k)?st(k).ok:0),0),m=mastery(u);
+ const exs=(p.ex||[]).filter(e=>e.u===u.id),lx=exs[exs.length-1],errs=p.err.filter(e=>kset.has(e.k)),hx=(p.hx||[]).filter(e=>kset.has(e.k));
+ $('#uLabel').textContent=u.plus?UN[S.who].plus.nom:'Unitat '+u.id;$('#uTitle').textContent=u.n;
+ const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']];
+ $('#uGo').innerHTML=`<div class="ustats"><div class="stat"><b>${Math.round(m*100)}%</b><span>dominat</span></div><div class="stat"><b>${n}</b><span>exercicis</span></div><div class="stat"><b>${n?Math.round(ok/n*100)+'%':'–'}</b><span>encerts</span></div><div class="stat"><b>${lx?M.fmt(lx.nota):'–'}</b><span>últim examen</span></div></div>
+  <div class="bar" style="margin:10px 0 14px"><i style="width:${Math.round(m*100)}%"></i></div>
+  <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repeteix les ${errs.length} errades</button>`:''}</div>
+  <nav class="unav">${nav.map(([a,t])=>`<a href="#${a}" data-go="${a}">${t}</a>`).join('')}</nav>`;
+ // resultats
+ const logs=p.log.filter(l=>l.u===u.id).slice(-8).reverse();
+ const sk=ks.filter(k=>st(k)).map(k=>({k,s:st(k)}));
+ let h=`<h3 class="usec" id="uRes">Resultats</h3>`;
+ h+=exs.length?`<table class="ut"><tr><th>Examen</th><th>Nota</th></tr>${exs.slice(-6).reverse().map(e=>`<tr><td>${e.d}</td><td class="n"><b style="color:${e.nota>=5?'var(--ok)':'var(--bad)'}">${M.fmt(e.nota)}</b></td></tr>`).join('')}</table>`:'<p class="note">Encara no has fet l\'examen d\'esta unitat.</p>';
+ if(logs.length)h+=`<table class="ut"><tr><th>Sessió</th><th></th><th>Encerts</th></tr>${logs.map(l=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td></tr>`).join('')}</table>`;
+ // correccions
+ h+=`<h3 class="usec" id="uCor">Correccions</h3>`;
+ const showE=e=>{const pb=e.pb;if(!pb)return'';return`<details class="cor"><summary><small>${esc(gOf(e.k).n)}${e.dt?' · '+e.dt:''}</small><br>${pb.q}</summary>${pb.fig?`<div class="figw">${pb.fig}</div>`:''}${e.g!=null?`<p>Vas contestar: <b style="color:var(--bad)">${esc(String(e.g))}</b></p>`:''}<p>Resposta correcta: <b style="color:var(--ok)">${M.show(pb.a)}</b></p>${pb.st&&pb.st.length?`<ol>${pb.st.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</details>`};
+ const recent=hx.slice(-12).reverse();
+ h+=recent.length?`<p class="note">Les últimes errades d'esta unitat, amb la resposta i com es resol. Toca una per a obrir-la.</p>${recent.map(showE).join('')}`:'<p class="note">Cap errada en esta unitat. Molt bé!</p>';
+ // errades freqüents
+ const weak=sk.filter(x=>x.s.n>x.s.ok).sort((a,b)=>(b.s.n-b.s.ok)/b.s.n-(a.s.n-a.s.ok)/a.s.n).slice(0,5);
+ h+=`<h3 class="usec" id="uFreq">Errades freqüents</h3>`;
+ h+=weak.length?`<p class="note">On has fallat més:</p><ul class="weak">${weak.map(x=>`<li><span>${esc(gOf(x.k).n)}</span><b>${x.s.n-x.s.ok} de ${x.s.n}</b><button class="btn sm" data-sk="${x.k}">Practica-ho</button></li>`).join('')}</ul>`:'<p class="note">Encara no hi ha errades a esta unitat.</p>';
+ const bs=[...new Set(ks.map(k=>gOf(k).b))].filter(b=>TIPS[b]);
+ if(bs.length)h+=`<p class="note" style="margin-top:12px">Compte amb aquestes errades típiques:</p><ul class="th">${bs.flatMap(b=>TIPS[b]).slice(0,8).map(t=>`<li>${t}</li>`).join('')}</ul>`;
+ $('#uInfo').innerHTML=h;
+ $('#uFx').innerHTML=`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div>`;
+ $('#uSkills').innerHTML=`<h3 class="usec" id="uTeo">Teoria i tipus d'exercici</h3><p class="note">Tria el tipus d'exercici que vols practicar. Cada un té la teoria i un exemple resolt.</p>`+ks.map(k=>{const g=gOf(k),s=st(k);const lv=s?(s.b>=3?'<span class="badge m">dominat</span>':`<span class="badge">${s.ok}/${s.n}</span>`):'<span class="badge">nou</span>';return`<div class="skill" data-k="${k}"><h3>${esc(g.n)} ${lv}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="ex" hidden></div><div class="row" style="margin-top:10px"><button class="btn alt sm" data-ex="${k}">Exemple resolt</button><button class="btn sm" data-sk="${k}">Practica això</button></div></div>`}).join('');
  show('unit',id)}
 function example(k){const box=document.querySelector(`.skill[data-k="${k}"] .ex`);const pb=gen(k,rseed());const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;
@@ -175,10 +219,12 @@ function renderReport(){const cur=S.who;let h='';
 
 /* ---------- esdeveniments ---------- */
 $('#impF').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''});
-document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],[data-tu],[data-go]');if(!t)return;
+ if(t.dataset.go){e.preventDefault();const el=document.getElementById(t.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});return}
  if(t.dataset.w){S.who=t.dataset.w;save();renderHome();show('home');return}
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
  if(t.dataset.xu){start('exam',t.dataset.xu);return}
+ if(t.dataset.eu){start('err',t.dataset.eu);return}
  if(t.dataset.tu){showUnit(t.dataset.tu);return}
  if(t.dataset.ex){example(t.dataset.ex);return}
  if(t.dataset.sk){start('skill',t.dataset.sk);return}
