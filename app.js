@@ -37,7 +37,7 @@ const gen=(k,seed,d)=>{const g=gOf(k);const R=M.rng(seed);R.d=d||dOf(k);return g
 /* ---------- capçalera i inici ---------- */
 function renderHead(){document.body.dataset.who=S.who;
  $('#who').innerHTML=Object.keys(UN).map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${w}">${w}<small>${UN[w].curs}</small></button>`).join('');
- $('#sub').textContent=`${UN[S.who].curs} · ${UN[S.who].llibre}`;
+ $("#sub").textContent=UN[S.who].curs;
  $('#plus').checked=!!S.plus[S.who];$('#plusTxt').textContent=`Mostra també el nivell avançat (${UN[S.who].plus.nom.split('· ')[1]})`}
 function renderHome(){renderHead();const p=P();const sv=p.saved;
  $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn" id="resGo">Continua on ho vas deixar</button><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;
@@ -45,7 +45,7 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';$('#goErr').disabled=!p.err.length;
  const us=units(),cu=curUnit();
- $('#unitSub').textContent=`Els exercicis segueixen les unitats del llibre. Tria la unitat que fan ara a classe i la sessió d'avui en traurà més.`;
+ $('#unitSub').textContent=`Els exercicis segueixen les unitats del curs. Tria la unitat que fan ara a classe i la sessió d'avui en traurà més.`;
  $('#unitRow').innerHTML=`<label for="unitSel">Ara a classe estem en la</label><select id="unitSel">${UN[S.who].u.map(([id,n])=>`<option value="${id}" ${id===cu?'selected':''}>unitat ${id}: ${esc(n)}</option>`).join('')}</select>`;
  const card=u=>{const m=mastery(u),ks=skills(u),seen=ks.filter(k=>st(k)).length;return`<div class="un ${u.id===cu&&!u.plus?'cur':''}"><h3><span class="nb">${u.id}</span>${esc(u.n)}${u.id===cu&&!u.plus?'<span class="badge cur">a classe</span>':''}${m>=.8?'<span class="badge m">🏅</span>':''}</h3>
   <div class="bar"><i style="width:${Math.round(m*100)}%"></i></div><p class="meta">${ks.length} tipus d'exercici · ${seen?`${Math.round(m*100)}% dominat`:'sense començar'}</p>

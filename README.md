@@ -1,6 +1,6 @@
 # Repàs de mates
 
-Web de repàs de matemàtiques per a Marc (5é de primària) i Emma (1r d'ESO), seguint les unitats dels llibres Santillana Voramar.
+Web de repàs de matemàtiques per a Marc (5é de primària) i Emma (1r d'ESO), seguint les unitats del curs (currículum valencià).
 
 - Exercicis generats amb números nous cada vegada (`gens-*.js`), amb la resolució pas a pas.
 - Unitats de cada alumne en `unitats.js`.

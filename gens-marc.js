@@ -1,4 +1,4 @@
-// Generadors afegits seguint el llibre de 5é (unitats 1-4): ordres d'unitats, romans, distributiva, multiplicació amb zeros, problemes de diversos passos.
+// Generadors afegits per a les unitats 1-4 de 5é: ordres d'unitats, romans, distributiva, multiplicació amb zeros, problemes de diversos passos.
 (function(){const{add,fmt,mc}=M;
 const POS=['unitats','desenes','centenes','unitats de miler','desenes de miler','centenes de miler','unitats de milió','desenes de milió','centenes de milió'];
 const AB=['U','D','C','UM','DM','CM','U. de milió','D. de milió','C. de milió'];
