@@ -132,3 +132,26 @@ M.angleFig=function(deg,o){o=o||{};const cx=o.cx||150,cy=o.cy||150,r=120,rot=o.r
  s+=`<circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/>`;
  return M.svg(300,deg>180?300:170,s)};
 })();
+
+/* ---------- operacions en vertical (per a les explicacions) ---------- */
+(function(){const css='font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:700;border-collapse:collapse;margin:6px 0;line-height:1.25';
+ const cell=(c,st)=>`<td style="padding:0 3px;text-align:center;min-width:.9em;${st||''}">${c===' '?'':c}</td>`;
+ const row=(str,n,st,pre)=>{str=String(str);const pad=' '.repeat(Math.max(0,n-str.length))+str;return`<tr>${pre?cell(pre,st):cell('',st)}${[...pad].map(c=>cell(c,st)).join('')}</tr>`};
+ /* multiplicació: a × b amb els productes parcials desplaçats */
+ M.vmul=(a,b)=>{const A=String(a),B=String(b),bs=B.split('').reverse(),pp=bs.map((d,i)=>String(a*+d)+' '.repeat(i));const res=String(a*b);
+  const n=Math.max(A.length,B.length,res.length,...pp.map(p=>p.length));const ln='border-top:2px solid currentColor';
+  let h=`<table class="vop" style="${css}">`+row(A,n)+row(B,n,'','×');
+  if(bs.length>1){pp.forEach((p,i)=>{h+=row(p,n,i===0?ln:'',i===pp.length-1?'+':'')});h+=row(res,n,ln)}else h+=row(res,n,ln);
+  return h+'</table>'};
+ /* divisió a la manera de casa: dividend | divisor, quocient davall, residus parcials */
+ M.vdiv=(D,d)=>{const s=String(D);let i=0,cur=0;while(i<s.length&&(cur=cur*10+ +s[i])<d&&i<s.length-1)i++;
+  let q='';const rows=[];let end=i+1;
+  while(true){const qd=Math.floor(cur/d),r=cur-qd*d;q+=qd;
+   if(end<s.length){const t=String(r)+s[end];rows.push({t,end:end+1});cur=+t;end++}else{rows.push({t:String(r),end});break}}
+  q=String(+q);const n=s.length,w=Math.max(String(d).length,q.length);
+  const L=(t,e)=>{const c=Array(n).fill(' ');const st=e-t.length;[...t].forEach((ch,k)=>{if(st+k>=0)c[st+k]=ch});return c.map(x=>cell(x)).join('')};
+  const R=(t,st)=>`<td style="padding:0 6px;text-align:left;${st}" colspan="1">${t}</td>`;
+  let h=`<table class="vop" style="${css}"><tr>${L(s,n)}${R(d,'border-left:2px solid currentColor;border-bottom:2px solid currentColor')}</tr>`;
+  rows.forEach((r,k)=>{h+=`<tr>${L(r.t,r.end)}${k===0?R(q,'color:var(--c,#1f5fbf)'):'<td></td>'}</tr>`});
+  return h+'</table>'};
+})();

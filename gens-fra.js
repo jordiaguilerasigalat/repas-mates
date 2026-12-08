@@ -114,7 +114,7 @@ add({id:'d_mult',b:'Decimals',n:'Multiplicació de decimals',
  th:['Multiplica com si no hi haguera comes.','El resultat té tants decimals com tenen els dos factors junts.','2,4 × 1,35 → 24 × 135 = 3.240 → 1+2 = 3 decimals → 3,240 = 3,24.'],
  g(R,L){const nat=R.d===1||(L==='M'&&R.d===2&&R.ch(.5)),a=R.i(11,999)/R.p([10,100]),b=nat?R.i(2,25):R.d===3?R.i(101,999)/100:R.i(11,99)/10;const da=(fmt(a).split(',')[1]||'').length,db=(fmt(b).split(',')[1]||'').length;
   const r=M.rnd(a*b),A=Math.round(a*10**da),B=Math.round(b*10**db);
-  return{q:`Calcula: <b>${fmt(a)} × ${fmt(b)}</b>`,a:{t:'num',v:r},st:[`Sense comes: ${fmt(A)} × ${fmt(B)} = ${fmt(A*B)}`,`Decimals: ${da} + ${db} = ${da+db} → <b>${fmt(r)}</b>`]}}});
+  return{q:`Calcula: <b>${fmt(a)} × ${fmt(b)}</b>`,a:{t:'num',v:r},st:[`Sense comes: ${fmt(A)} × ${fmt(B)} = ${fmt(A*B)}`+(String(A*B).length<=7?M.vmul(Math.max(A,B),Math.min(A,B)):''),`Decimals: ${da} + ${db} = ${da+db} → <b>${fmt(r)}</b>`]}}});
 
 add({id:'d_div',b:'Decimals',n:'Divisió de decimals',
  th:['<b>Decimal entre natural</b>: divideix normal i posa la coma al quocient quan baixes la primera xifra decimal.','<b>Entre un decimal</b>: multiplica dividend i divisor per 10, 100… fins que el divisor no tinga comes: 4,5 : 0,15 = 450 : 15 = 30.','Per a traure decimals al quocient, afig un 0 al residu i continua.'],

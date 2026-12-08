@@ -47,7 +47,7 @@ add({id:'o_mult',b:'Operacions',n:'Multiplicacions de diverses xifres',
  th:['Multiplica pel nombre de les unitats, després pel de les desenes (deixant un buit o un 0), després per les centenes…','Al final suma els productes parcials.','Comprova-ho estimant: 498 × 21 ≈ 500 × 20 = 10.000.'],
  g(R,L){const D=R.d,a=D===1?R.i(12,R.p([99,999])):D===3?R.i(1002,9999):R.i(102,L==='M'?999:9999),b=D===1?R.i(2,R.p([9,49])):D===3?R.i(102,999):R.i(12,L==='M'?99:999),bs=String(b).split('').reverse();
   const pp=bs.map((d,i)=>a*(+d)*10**i);
-  return{q:`${fmt(a)} × ${fmt(b)} =`,a:{t:'num',v:a*b},st:[...pp.map((p,i)=>`${fmt(a)} × ${bs[i]}${i?' '+['','desenes','centenes','milers'][i]:''} = <b>${fmt(p)}</b>`),`Sumem: ${pp.map(x=>fmt(x)).join(' + ')} = <b>${fmt(a*b)}</b>`]}}});
+  return{q:`${fmt(a)} × ${fmt(b)} =`,a:{t:'num',v:a*b},st:[`Col·loquem els nombres en vertical, unitats davall d'unitats:`+M.vmul(a,b),...pp.map((p,i)=>`${fmt(a)} × ${bs[i]}${i?' '+['','desenes','centenes','milers'][i]:''} = <b>${fmt(p)}</b>`),...(pp.length>1?[`Sumem: ${pp.map(x=>fmt(x)).join(' + ')} = <b>${fmt(a*b)}</b>`]:[])]}}});
 
 add({id:'o_distrib',b:'Operacions',n:'Propietat distributiva',
  th:['Multiplicar per una suma és el mateix que multiplicar per cada sumand i sumar: <b>a × (b + c) = a × b + a × c</b>.','També amb restes: 6 × (10 − 2) = 6 × 10 − 6 × 2 = 48.','Serveix per a calcular de cap: 7 × 23 = 7 × 20 + 7 × 3 = 161.'],
@@ -89,7 +89,7 @@ add({id:'o_estima',b:'Operacions',n:'Estimacions',
 add({id:'o_div',b:'Operacions',n:'Divisions',
  th:['Dividend = divisor × quocient + residu. El residu sempre és menor que el divisor.','Amb divisor de dues xifres: agafa al dividend les xifres que calguen, estima quantes vegades hi cap (prova amb les primeres xifres) i comprova.','Prova: divisor × quocient + residu ha de donar el dividend.'],
  g(R,L){const DF=R.d,d=DF===1?R.i(2,9):DF===3?R.i(101,350):(L==='M'&&R.ch(.8)?R.i(12,99):R.i(101,350)),q=DF===1?R.i(12,250):R.i(L==='M'?12:21,L==='M'?400:999),r=R.i(0,d-1),D=d*q+r;
-  return{q:`Fes la divisió: <b>${fmt(D)} : ${d}</b>`,a:{t:'multi',f:[{l:'Quocient',v:q},{l:'Residu',v:r}]},st:[`Busquem quantes vegades cap ${d} en ${fmt(D)}.`,`${d} × ${fmt(q)} = ${fmt(d*q)}, i ${fmt(D)} − ${fmt(d*q)} = ${r} (menor que ${d}).`,`Quocient <b>${fmt(q)}</b>, residu <b>${r}</b>.`,`Prova: ${d} × ${fmt(q)} + ${r} = ${fmt(D)} ✓`]}}});
+  return{q:`Fes la divisió: <b>${fmt(D)} : ${d}</b>`,a:{t:'multi',f:[{l:'Quocient',v:q},{l:'Residu',v:r}]},st:[`Busquem quantes vegades cap ${d} en ${fmt(D)}.`,`En vertical (dividend a l'esquerra, divisor a la dreta i el quocient davall):`+M.vdiv(D,d),`${d} × ${fmt(q)} = ${fmt(d*q)}, i ${fmt(D)} − ${fmt(d*q)} = ${r} (menor que ${d}).`,`Quocient <b>${fmt(q)}</b>, residu <b>${r}</b>.`,`Prova: ${d} × ${fmt(q)} + ${r} = ${fmt(D)} ✓`]}}});
 
 /* ----- càlcul mental ----- */
 add({id:'c_mental',b:'Càlcul mental',n:'Càlcul mental',
