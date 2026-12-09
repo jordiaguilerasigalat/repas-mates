@@ -169,6 +169,7 @@ M.gridSVG=(a,cells,col)=>{const C=a.C||30,o=8,W=a.nx*C+2*o,H=a.ny*C+2*o;let s=''
  for(let y=0;y<=a.ny;y++)s+=`<line x1="${o}" y1="${o+y*C}" x2="${o+a.nx*C}" y2="${o+y*C}" stroke="#c9d3e3" stroke-width="1.2"/>`;
  if(a.ax&&a.ax.v!=null)s+=`<line x1="${o+a.ax.v*C}" y1="${o-6}" x2="${o+a.ax.v*C}" y2="${o+a.ny*C+6}" stroke="#d23b2a" stroke-width="3" stroke-dasharray="8 5"/>`;
  if(a.ax&&a.ax.h!=null)s+=`<line x1="${o-6}" y1="${o+a.ax.h*C}" x2="${o+a.nx*C+6}" y2="${o+a.ax.h*C}" stroke="#d23b2a" stroke-width="3" stroke-dasharray="8 5"/>`;
+ if(a.pt)s+=`<circle cx="${o+a.pt[0]*C}" cy="${o+a.pt[1]*C}" r="6" fill="#d23b2a" stroke="#fff" stroke-width="2"/>`;
  return`<svg class="fig gsol" viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(W,420)}px">${s}</svg>`};
 (function(){const ck=M.check,sh=M.show;
  M.check=function(a,inp){if(a.t==='order')return Array.isArray(inp)&&inp.length===a.want.length&&inp.every((x,i)=>x===a.want[i]);if(a.t!=='paint')return ck(a,inp);if(!inp)return false;
