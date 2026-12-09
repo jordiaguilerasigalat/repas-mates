@@ -14,7 +14,8 @@ window.UNITATS={
   ['10','Àrees de figures planes',['a_perim','a_area','a_circ','a_compost','a_quad','pr_area','g_comptaarea','g_pintaarea','x_areamc','pr_geofig']],
   ['11','El sistema sexagesimal',['s_temps','s_angles','g_angletipus','g_angmesura','g_angfer','g_anglecalc','vf_geo','rv_horari','r_llegir','r_posar','r_durada','r_calendari','pr_angles']],
   ['12','Probabilitat i estadística',['e_possible','e_prob','e_freq','e_mitjana','e_grafic','g_coord','rv_grafic','e_moda','e_taulafreq','b_barres','pr_dades','pb_espai','pb_arbre','pb_taula','pb_simula','e_picto','e_poligon','e_histo','e_quingrafic','e_enquesta','e_engany']],
-  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']]],
+  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
+  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]],
  plus:{L:'P',nom:'Avançat · 6è',u:[
   ['A1','Enters i potències',['z_pot01','vf_enters','z_comparar','z_suma','z_llevar','z_mult','pr_enters','o_pot','o_parentesis','x_entersmc','nl_enters','x_potmc','x_combmc','z_temp']],
   ['A2','Divisibilitat',['n_primers','n_factor','n_mcd','n_mcm','pr_mcmmcd','x_mcdmcm','s_primers','s_multiples']],
@@ -36,7 +37,8 @@ window.UNITATS={
   ['10','Perímetres i àrees',['a_perim','a_area','a_circ','a_compost','pr_area','g_comptaarea','g_pintaarea','a_trapezi','x_areamc','pr_geofig','pr_roda']],
   ['11','Funcions',['g_coord','fn_quadrant','fn_taula','fn_grafica','p_directa','g_traslada','fn_expressio','fn_punt','pr_tarifa','t_terme']],
   ['12','Estadística i probabilitat',['e_variables','e_freq','e_grafic','e_mitjana','e_possible','e_prob','rv_grafic','e_moda','e_taulafreq','b_barres','pr_dades','pb_espai','pb_arbre','pb_taula','pb_simula','pb_recompte','e_histo','e_poligon','e_acum','e_quingrafic','e_engany','e_enquesta']],
-  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']]],
+  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
+  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]],
  plus:{L:'F',nom:'Avançat · 2n ESO',u:[
   ['A1','Enters, fraccions i potències',['z_claudators','z_comb','z_pot','f_comb','f_parentesis','o_pot','x_potmc','x_fsummc','x_entersmc','n_cientifica','z_potneg','d_generatriu','n_irracional']],
   ['A2','Proporcionalitat i percentatges',['p_repart','p_augment','pr_percent','pr_prop','x_percmc','pg_percent','pg_viatge','pr_dades','pg_fraccio','p_interes']],

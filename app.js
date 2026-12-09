@@ -1,3 +1,5 @@
+// Unitats sense fitxes impreses (només a la web): pensament computacional i proves de competència
+const NOFX=new Set(['PC','CP']);
 // Aplicació: perfils, unitats, sessions amb repetició espaiada, errades, teoria, informe.
 {
 const $=s=>document.querySelector(s);
@@ -54,10 +56,10 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAct
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';$('#goErr').disabled=!p.err.length;
  const us=units(),cu=curUnit();
  $('#unitSub').textContent=`Els exercicis seguixen les unitats del curs. Tria la unitat que fan ara a classe i la sessió d'hui en traurà més.`;
- $('#unitRow').innerHTML=`<label for="unitSel">Ara a classe estem en la</label><select id="unitSel">${UN[S.who].u.map(([id,n])=>`<option value="${id}" ${id===cu?'selected':''}>unitat ${id}: ${esc(n)}</option>`).join('')}</select>`;
+ $('#unitRow').innerHTML=`<label for="unitSel">Ara a classe estem en la</label><select id="unitSel">${UN[S.who].u.map(([id,n])=>`<option value="${id}" ${id===cu?'selected':''}>${/^\d/.test(id)?'unitat '+id+': ':''}${esc(n)}</option>`).join('')}</select>`;
  const card=u=>{const m=mastery(u),ks=skills(u),seen=ks.filter(k=>st(k)).length;return`<div class="un ${u.id===cu&&!u.plus?'cur':''}"><h3 data-tu="${u.id}" style="cursor:pointer" title="Obri el tema"><span class="nb">${u.id}</span>${esc(u.n)}${u.id===cu&&!u.plus?'<span class="badge cur">a classe</span>':''}${m>=.8?'<span class="badge m">🏅</span>':''}</h3>
   <div class="bar"><i style="width:${Math.round(m*100)}%"></i></div><p class="meta">${ks.length} tipus d'exercici · ${seen?`${Math.round(m*100)}% dominat`:'sense començar'}</p>
-  <div class="row"><button class="btn" data-pu="${u.id}">Practica</button><button class="btn alt" data-tu="${u.id}">Obri el tema</button><button class="btn alt" data-xu="${u.id}">Examen</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=${u.id}">Fitxes</a></div></div>`};
+  <div class="row"><button class="btn" data-pu="${u.id}">Practica</button><button class="btn alt" data-tu="${u.id}">Obri el tema</button><button class="btn alt" data-xu="${u.id}">Examen</button>${NOFX.has(u.id)?'':`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=${u.id}">Fitxes</a>`}</div></div>`};
  $('#units').innerHTML=us.filter(u=>!u.plus).map(card).join('');
  const pl=us.filter(u=>u.plus);$('#plusBox').innerHTML=pl.length?`<h2 class="sec">${UN[S.who].plus.nom}</h2><p class="secp">Per a anar més enllà del curs.</p><div class="units">${pl.map(card).join('')}</div>`:'';
  $('#log').innerHTML=p.log.slice(-6).reverse().map(l=>`<li><span>${l.d} · ${esc(l.t)}</span><b>${l.ok}/${l.n}</b></li>`).join('')||'<li>Encara no hi ha cap sessió.</li>';
@@ -197,7 +199,7 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  const n=ks.reduce((a,k)=>a+(st(k)?st(k).n:0),0),ok=ks.reduce((a,k)=>a+(st(k)?st(k).ok:0),0),m=mastery(u);
  const exs=(p.ex||[]).filter(e=>e.u===u.id),lx=exs[exs.length-1],errs=p.err.filter(e=>kset.has(e.k)),hx=(p.hx||[]).filter(e=>kset.has(e.k));
  $('#uLabel').textContent=u.plus?UN[S.who].plus.nom:'Unitat '+u.id;$('#uTitle').textContent=u.n;
- const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']];
+ const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']].filter(x=>x[0]!=='uFxA'||!NOFX.has(u.id));
  $('#uGo').innerHTML=`<div class="ustats"><div class="stat"><b>${Math.round(m*100)}%</b><span>dominat</span></div><div class="stat"><b>${n}</b><span>exercicis</span></div><div class="stat"><b>${n?Math.round(ok/n*100)+'%':'–'}</b><span>encerts</span></div><div class="stat"><b>${lx?M.fmt(lx.nota):'–'}</b><span>últim examen</span></div></div>
   <div class="bar" style="margin:10px 0 14px"><i style="width:${Math.round(m*100)}%"></i></div>
   <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button><button class="btn alt" data-rs="${u.id}">📄 Full resum</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repetix les ${errs.length} errades</button>`:''}</div>
@@ -220,7 +222,7 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  const bs=[...new Set(ks.map(k=>gOf(k).b))].filter(b=>TIPS[b]);
  if(bs.length)h+=`<p class="note" style="margin-top:12px">Compte amb estes errades típiques:</p><ul class="th">${bs.flatMap(b=>TIPS[b]).slice(0,8).map(t=>`<li>${t}</li>`).join('')}</ul>`;
  $('#uInfo').innerHTML=h;
- $('#uFx').innerHTML=`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><p class="note" style="margin:4px 0"><b>Sèrie A</b></p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div><p class="note" style="margin:10px 0 4px"><b>Sèrie B</b> · amb els tipus d'exercici nous (pintar, ordenar, taules, gràfiques…)</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes-b.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa B${i+1}</a>`).join('')}</div>`;
+ if(NOFX.has(u.id))$('#uFx').innerHTML='';else $('#uFx').innerHTML=`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><p class="note" style="margin:4px 0"><b>Sèrie A</b></p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div><p class="note" style="margin:10px 0 4px"><b>Sèrie B</b> · amb els tipus d'exercici nous (pintar, ordenar, taules, gràfiques…)</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes-b.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa B${i+1}</a>`).join('')}</div>`;
  $('#uSkills').innerHTML=`<h3 class="usec" id="uTeo">Teoria i tipus d'exercici</h3><p class="note">Tria el tipus d'exercici que vols practicar. Cada un té la teoria i un exemple resolt.</p>`+ks.map(k=>{const g=gOf(k),s=st(k);const lv=s?(s.b>=3?'<span class="badge m">dominat</span>':`<span class="badge">${s.ok}/${s.n}</span>`):'<span class="badge">nou</span>';return`<div class="skill" data-k="${k}"><h3>${esc(g.n)} ${lv}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="ex" hidden></div><div class="row" style="margin-top:10px"><button class="btn alt sm" data-ex="${k}">Exemple resolt</button><button class="btn sm" data-sk="${k}">Practica això</button></div></div>`}).join('');
  show('unit',id)}

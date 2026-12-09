@@ -103,7 +103,7 @@ const prog=cmds=>cmds.map(([d,k])=>`<b style="display:inline-block;border:2px so
 const runP=(p,cmds)=>{let[x,y]=p;for(const[d,k]of cmds){x+=DIRS[d][0]*k;y+=DIRS[d][1]*k}return[x,y]};
 const randProg=(R,n,start,len)=>{for(let t=0;t<200;t++){const c=[];let p=start.slice(),ok=true,last=null;for(let i=0;i<len;i++){const d=R.p(Object.keys(DIRS).filter(z=>z!==last));const k=R.i(1,3);c.push([d,k]);p=[p[0]+DIRS[d][0]*k,p[1]+DIRS[d][1]*k];last=d;if(p[0]<0||p[1]<0||p[0]>=n||p[1]>=n){ok=false;break}}if(ok&&(p[0]!==start[0]||p[1]!==start[1]))return c}return[['→',1]]};
 add({id:'pc_robot',b:'Pensament computacional',n:'Programa el robot',
- th:['Un <b>programa</b> és una llista d\'ordres que s\'executen una darrere l\'altra, en ordre.','→ ×3 vol dir «avança 3 caselles cap a la dreta».','Per a comprovar un programa, segueix-lo pas a pas amb el dit.'],
+ th:['Un <b>programa</b> és una llista d\'ordres que s\'executen una darrere l\'altra, en ordre.','→ ×3 vol dir «avança 3 caselles cap a la dreta».','Per a comprovar un programa, seguix-lo pas a pas amb el dit.'],
  g(R,L){const n=6,start=[R.i(0,5),R.i(0,5)],len=R.d===1?2:R.d===2?3:4;const c=randProg(R,n,start,len);const end=runP(start,c);
   if(R.ch(.5)){const inv=c.map(([d,k])=>[{'↑':'↓','↓':'↑','→':'←','←':'→'}[d],k]);const e2=runP(start,inv),e3=runP(start,c.slice(0,-1)),e4=[end[1],end[0]];
    const wr=[e2,e3,e4,[end[0]+1,end[1]],[end[0],end[1]-1]].filter(p=>p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n).map(p=>[cellName(p[0],p[1]),'Segueix totes les ordres, en ordre i en la direcció de la fletxa.']);
@@ -359,4 +359,49 @@ const RAO=[['Quants anys té l\'àvia? Resultat: 7 anys.',false],['Quant medix u
 add({id:'es_sentit',b:'Problemes',n:'Té sentit la solució?',
  th:['Abans de donar per bona una solució, pregunta\'t: <b>és raonable?</b>','Una persona no pot ser negativa ni mitja; un autobús no es pot dividir; una motxilla no pesa 300 kg.'],
  g(R,L){const[q,ok]=R.p(RAO);return{q:`Algú ha resolt este problema. Té sentit la solució?<br><b>${q}</b>`,a:mc(R,ok?'Sí, és raonable':'No, no té sentit',[ok?'No, no té sentit':'Sí, és raonable']),st:[ok?'El resultat és un valor normal en la vida real.':'El resultat és impossible o absurd en la vida real: cal revisar el problema.']}}});
+
+/* =====================================================================
+   9. PROVES DE COMPETÈNCIA (situacions reals amb un document: taula, horari, factura, plànol…)
+   ===================================================================== */
+add({id:'cp_excursio',b:'Competència',n:'Organitzem una excursió',
+ th:['Llig bé el document i subratlla les dades que necessites.','Fes un pla: què calcules primer i què després.','Comprova si el resultat té sentit.'],
+ g(R,L){const n=R.i(18,28),bus=R.p([180,210,240,260]),ent=R.p([3,4,5,6]),din=R.p([5,6,7]),prof=2;const tb=tbl(['Concepte','Preu'],[['Autobús (tot el grup)',bus+' €'],['Entrada al museu (per persona)',ent+' €'],['Dinar (per persona)',din+' €'],['Mestres','no paguen entrada ni dinar']]);
+  const tot=bus+n*(ent+din),per=RN(tot/n,2);const T2=R.i(0,1);
+  if(T2===0)return{q:`La classe de ${R.p(NOMS)} (${n} alumnes i ${prof} mestres) prepara una excursió.${tb}Quant costa l'excursió en total?`,a:{t:'num',v:tot,u:'€'},st:[`Entrades i dinars: ${n} × (${ent} + ${din}) = ${n*(ent+din)} €.`,`Més l'autobús: ${n*(ent+din)} + ${bus} = <b>${tot} €</b>.`]};
+  return{q:`La classe de ${R.p(NOMS)} (${n} alumnes i ${prof} mestres) prepara una excursió i el cost es repartix entre els alumnes.${tb}Quant ha de pagar cada alumne? (Arredonix als cèntims.)`,a:{t:'num',v:per,tol:.011,u:'€'},st:[`Total: ${bus} + ${n} × (${ent} + ${din}) = ${tot} €.`,`${tot} : ${n} = <b>${fmt(per)} €</b> per alumne.`]}}});
+
+add({id:'cp_horari',b:'Competència',n:'Llegir un horari',
+ th:['En un horari, cada fila és un tren o autobús i cada columna una parada.','Per a calcular quant dura el viatge, resta l\'hora d\'arribada menys la d\'eixida.'],
+ g(R,L){const st=['Gandia','Xàtiva','Alzira','València'];const base=R.i(7,9)*60+R.p([0,10,15,20]);const gaps=[R.i(20,30),R.i(12,20),R.i(25,40)];const trens=[0,1,2,3].map(k=>{let t=base+k*R.p([45,60]);const r=[t];for(const g of gaps){t+=g+(k===2?5:0);r.push(t)}return r});
+  const hh=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;const tb=tbl(['Tren',...st],trens.map((r,k)=>['T'+(k+1),...r.map(hh)]));const k=R.i(0,3);
+  if(R.ch(.5)){const d=trens[k][3]-trens[k][0];return{q:`Horari dels trens:${tb}Quants minuts tarda el tren <b>T${k+1}</b> de Gandia a València?`,a:{t:'num',v:d,u:'min'},st:[`Ix a les ${hh(trens[k][0])} i arriba a les ${hh(trens[k][3])}.`,`${hh(trens[k][3])} − ${hh(trens[k][0])} = <b>${d} minuts</b>.`]}}
+  const arr=trens[k][1]-R.i(5,25),j=trens.findIndex(r=>r[1]>=arr);const ok=hh(trens[j][3]);
+  return{q:`Horari dels trens:${tb}Arribes a l'estació de <b>Xàtiva</b> a les <b>${hh(arr)}</b>. A quina hora arribaràs a València amb el primer tren que pugues agafar?`,a:mc(R,ok,trens.filter((r,i)=>i!==j).map(r=>hh(r[3]))),st:[`Busca a la columna de Xàtiva el primer tren que passa després de les ${hh(arr)}: el T${j+1} (${hh(trens[j][1])}).`,`Eixe tren arriba a València a les <b>${ok}</b>.`]}}});
+
+add({id:'cp_tarifa',b:'Competència',n:'Quina tarifa ix més a compte?',
+ th:['Calcula el cost de cada opció amb les mateixes dades.','Quota fixa + preu per unitat × unitats.','Compara: la més barata és la que ix més a compte.'],
+ g(R,L){const fA=R.p([5,8,10]),pA=R.p([.1,.15,.2]),fB=R.p([15,20,25]),pB=R.p([.02,.05]),u=R.p([50,80,100,150,200,300]);const cA=RN(fA+pA*u,2),cB=RN(fB+pB*u,2);if(Math.abs(cA-cB)<.01)return this.g(R,L);
+  const tb=tbl(['Tarifa','Quota al mes','Cada minut'],[['A',fA+' €',fmt(pA)+' €'],['B',fB+' €',fmt(pB)+' €']]);const best=cA<cB?'Tarifa A':'Tarifa B';
+  if(R.ch(.5))return{q:`Dos companyies de mòbil oferixen estes tarifes:${tb}${R.p(NOMS)} parla uns <b>${u} minuts</b> al mes. Quina tarifa li ix més a compte?`,a:mc(R,best,[best==='Tarifa A'?'Tarifa B':'Tarifa A','Costen igual']),st:[`A: ${fA} + ${fmt(pA)} × ${u} = ${fmt(cA)} €.`,`B: ${fB} + ${fmt(pB)} × ${u} = ${fmt(cB)} €.`,`Ix més a compte la <b>${best}</b>.`]};
+  return{q:`Dos companyies de mòbil oferixen estes tarifes:${tb}Quant pagaria al mes amb la <b>tarifa A</b> algú que parla ${u} minuts?`,a:{t:'num',v:cA,u:'€'},st:[`${fA} + ${fmt(pA)} × ${u}`,`= <b>${fmt(cA)} €</b>`]}}});
+
+add({id:'cp_recepta',b:'Competència',n:'Adaptar una recepta',
+ th:['Si la recepta és per a 4 persones i en sou 6, multiplica cada ingredient per 6/4 = 1,5.','Primer calcula quant correspon a una persona i després multiplica.'],
+ g(R,L){const ing=[['farina','g',R.p([200,250,300])],['llet','mL',R.p([400,500,600])],['ous','',R.p([2,4])],['sucre','g',R.p([80,100,120])]];const n0=4,n1=R.p(L==='M'?[2,8,12]:[2,6,8,10]);const i=R.i(0,3);const v=RN(ing[i][2]*n1/n0,2);
+  const tb=tbl(['Ingredient','Quantitat'],ing.map(x=>[x[0],x[2]+(x[1]?' '+x[1]:'')]));
+  return{q:`Recepta de creps per a <b>${n0} persones</b>:${tb}Quina quantitat de <b>${ing[i][0]}</b> cal per a <b>${n1} persones</b>?`,a:{t:'num',v,u:ing[i][1]},st:[`Per a 1 persona: ${ing[i][2]} : ${n0} = ${fmt(ing[i][2]/n0)}${ing[i][1]?' '+ing[i][1]:''}.`,`Per a ${n1}: ${fmt(ing[i][2]/n0)} × ${n1} = <b>${fmt(v)}${ing[i][1]?' '+ing[i][1]:''}</b>.`]}}});
+
+add({id:'cp_planol',b:'Competència',n:'Plànol de casa a escala',
+ th:['Escala 1:100 vol dir que 1 cm del plànol són 100 cm (1 m) de la realitat.','Passa les mesures del plànol a metres i després calcula l\'àrea (llarg × ample).'],
+ g(R,L){const e=R.p([100,200]),a=R.i(3,7),b=R.i(2,5);const ra=a*e/100,rb=b*e/100;const W=360,H=230,sc=34;
+  const fig=SVG(W,H,`<rect x="40" y="30" width="${a*sc}" height="${b*sc}" fill="var(--soft,#eef)" stroke="currentColor" stroke-width="3"/>`+T(40+a*sc/2,18,a+' cm',{fs:14})+T(24,30+b*sc/2,b+' cm',{fs:14})+T(40+a*sc/2,30+b*sc/2,'Dormitori',{fs:14}));
+  if(R.ch(.5))return{q:`En un plànol a escala <b>1:${e}</b>, el dormitori fa ${a} cm × ${b} cm. Quina és la seua <b>àrea real</b> en m²?`,fig,a:{t:'num',v:RN(ra*rb,2),u:'m²'},st:[`1 cm del plànol = ${e/100} m reals.`,`Mesures reals: ${fmt(ra)} m × ${fmt(rb)} m.`,`Àrea: <b>${fmt(RN(ra*rb,2))} m²</b>.`]};
+  return{q:`En un plànol a escala <b>1:${e}</b>, el dormitori fa ${a} cm × ${b} cm. Quants metres de sòcol (vora de la paret) calen per a tot el perímetre?`,fig,a:{t:'num',v:RN(2*(ra+rb),2),u:'m'},st:[`Mesures reals: ${fmt(ra)} m × ${fmt(rb)} m.`,`Perímetre: 2 × (${fmt(ra)} + ${fmt(rb)}) = <b>${fmt(RN(2*(ra+rb),2))} m</b>.`]}}});
+
+add({id:'cp_grafic',b:'Competència',n:'Interpretar un gràfic de la vida real',
+ th:['Llig el títol i els eixos abans de mirar els punts.','Per a una diferència, resta els dos valors; per a una tendència, mira si la línia puja o baixa.'],
+ g(R,L){const m=['Gen','Feb','Mar','Abr','Mai','Jun'];let v=R.i(10,30);const vals=m.map(()=>{v=Math.max(2,v+R.i(-6,9));return v});const fig=M.lineG(m,vals,{step:5});const t=R.i(0,2);
+  if(t===0){const i=vals.indexOf(Math.max(...vals)),j=vals.indexOf(Math.min(...vals));return{q:'El gràfic mostra els visitants (en milers) d\'un museu cada mes. Quants milers de visitants més hi va haver en el millor mes que en el pitjor?',fig,a:{t:'num',v:vals[i]-vals[j]},st:[`Millor mes: ${m[i]} (${vals[i]}). Pitjor: ${m[j]} (${vals[j]}).`,`${vals[i]} − ${vals[j]} = <b>${vals[i]-vals[j]}</b> milers.`]}}
+  if(t===1){const tot=vals.reduce((x,y)=>x+y,0);return{q:'El gràfic mostra els visitants (en milers) d\'un museu cada mes. Quants milers de visitants va tindre en total el primer semestre?',fig,a:{t:'num',v:tot},st:[`${vals.join(' + ')} = <b>${tot}</b> milers.`]}}
+  let k=0;for(let i=1;i<6;i++)if(vals[i]>vals[i-1])k++;return{q:'El gràfic mostra els visitants (en milers) d\'un museu cada mes. En quants mesos van <b>pujar</b> els visitants respecte del mes anterior?',fig,a:{t:'num',v:k},st:['Compara cada mes amb l\'anterior: compta les vegades que la línia puja.',`Puja <b>${k}</b> vegades.`]}}});
 })();
