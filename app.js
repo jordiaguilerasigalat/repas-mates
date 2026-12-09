@@ -345,6 +345,7 @@ document.addEventListener('keydown',e=>{if(!$('#quiz').hidden&&Q&&Q.done&&e.key=
 
 applyOpt();renderHome();show('home');if(!S.keepWho)askWho();
 const APPV=document.querySelector('meta[name=app-version]').content;
+{const u=document.querySelector('meta[name=app-updated]');const d=u&&u.content?new Date(u.content):null;if(d&&!isNaN(d)){const f=new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);$('#updAt').textContent='Última actualització: '+f.replace(',',' a les')}}
 async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV)$('#upd').hidden=false}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(checkV,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV()})}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
