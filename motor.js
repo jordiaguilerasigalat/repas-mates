@@ -5,12 +5,13 @@
 (function(){
 // signe menys tipogràfic (−) als textos, encara que el generador escriga un guionet
 const MINUS=t=>typeof t==='string'?t.replace(/(^|[\s(\[=×:+·>,;])-(?=\d)/g,'$1−'):t;
-const M=window.M={G:[],add(g){const f=g.g;g.g=function(R,L){const p=f.call(this,R,L);if(p){p.q=MINUS(p.q);if(p.st)p.st=p.st.map(MINUS);if(p.a&&p.a.t==='mc')p.a.o=p.a.o.map(MINUS);if(p.a&&p.a.t==='multi')p.a.f.forEach(x=>x.l=MINUS(x.l))}return p};M.G.push(g)}};
+const M=window.M={G:[],add(g){const f=g.g;const own=/R\.d\b/.test(f.toString());g.g=function(R,L){const bz0=R.bz;R.bz=own?0:R.d;let p;try{p=f.call(this,R,L)}finally{R.bz=bz0}if(p){p.q=MINUS(p.q);if(p.st)p.st=p.st.map(MINUS);if(p.a&&p.a.t==='mc')p.a.o=p.a.o.map(MINUS);if(p.a&&p.a.t==='multi')p.a.f.forEach(x=>x.l=MINUS(x.l))}return p};M.G.push(g)}};
 
 /* ---------- aleatori amb llavor (per a poder repetir l'exercici fallat) ---------- */
 M.rng=function(seed){let a=seed>>>0;
  const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const R={r,i:(x,y)=>x+Math.floor(r()*(y-x+1)),p:a=>a[Math.floor(r()*a.length)],
+ // dificultat «real» per a generadors que no la tracten ells mateixos: amb R.bz=1 els rangs amplis (6 valors o més) tiren a la part baixa, amb R.bz=3 a la part alta
+ const R={r,i:(x,y)=>{if(R.bz&&R.bz!==2&&y-x>=5){const w=y-x;if(R.bz===1)y=x+Math.floor(w*.55);else x=x+Math.ceil(w*.45)}return x+Math.floor(r()*(y-x+1))},p:a=>a[Math.floor(r()*a.length)],
   sh:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
   d:2,ch:p=>r()<p,ni:(x,y)=>{let v;do v=R.i(x,y);while(v===0);return v}};
  return R};

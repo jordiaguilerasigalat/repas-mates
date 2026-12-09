@@ -81,8 +81,8 @@ add({id:'e_prob',b:'Probabilitat',n:'Probabilitat',
 const N=R=>R.p(NOMS);
 add({id:'pr_compra',b:'Problemes',n:'Problemes de compres',
  th:['Llig dos vegades l\'enunciat i subratlla les dades.','Pregunta\'t: què em demanen? Quines operacions necessite i en quin ordre?','Resol pas a pas i comprova que el resultat té sentit.'],
- g(R){const n=N(R),a=R.i(2,6),pa=R.i(2,9)+R.p([0,.5,.25,.75]),b=R.i(1,4),pb=R.i(3,15)+R.p([0,.5]),bill=R.p([20,50,100]);const tot=M.rnd(a*pa+b*pb);if(tot>=bill)return this.g(R);
-  return{q:`${n} compra <b>${a} llibretes</b> a <b>${fmt(pa,2)} €</b> cada una i <b>${b} ${b>1?'estoigs':'estoig'}</b> a <b>${fmt(pb,2)} €</b>. Paga amb un bitllet de <b>${bill} €</b>. Quant li tornen?`,a:{t:'num',v:M.rnd(bill-tot),tol:.001,u:'€'},u:'€',st:[`Llibretes: ${a} × ${fmt(pa,2)} = ${fmt(a*pa,2)} €`,`Estoigs: ${b} × ${fmt(pb,2)} = ${fmt(b*pb,2)} €`,`Total: ${fmt(tot,2)} €`,`Canvi: ${bill} − ${fmt(tot,2)} = <b>${fmt(bill-tot,2)} €</b>`]}}});
+ g(R){const n=N(R),a=R.i(2,6),pa=R.i(2,9)+R.p([0,.5,.25,.75]),b=R.i(1,4),pb=R.i(3,15)+R.p([0,.5]),bill=R.p([20,50,100]);const t0=M.rnd(a*pa+b*pb),dc=R.d===3?R.p([10,20,25]):0,tot=M.rnd(t0*(100-dc)/100);if(tot>=bill||Math.round(tot*100)!==tot*100)return this.g(R);
+  return{q:`${n} compra <b>${a} llibretes</b> a <b>${fmt(pa,2)} €</b> cada una i <b>${b} ${b>1?'estoigs':'estoig'}</b> a <b>${fmt(pb,2)} €</b>.${dc?` La botiga li fa un <b>${dc} % de descompte</b> en el total.`:''} Paga amb un bitllet de <b>${bill} €</b>. Quant li tornen?`,a:{t:'num',v:M.rnd(bill-tot),tol:.001,u:'€'},u:'€',st:[`Llibretes: ${a} × ${fmt(pa,2)} = ${fmt(a*pa,2)} €`,`Estoigs: ${b} × ${fmt(pb,2)} = ${fmt(b*pb,2)} €`,`Total: ${fmt(t0,2)} €`,...(dc?[`Descompte: ${dc} % de ${fmt(t0,2)} = ${fmt(M.rnd(t0*dc/100),2)} € → paga ${fmt(tot,2)} €`]:[]),`Canvi: ${bill} − ${fmt(tot,2)} = <b>${fmt(bill-tot,2)} €</b>`]}}});
 
 add({id:'pr_repartir',b:'Problemes',n:'Problemes de repartir',
  th:['Repartir en parts iguals és dividir.','Compte amb el residu: si sobren coses i totes han de cabre, cal una caixa (o un autobús…) més!'],

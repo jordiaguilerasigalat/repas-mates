@@ -67,7 +67,7 @@ add({id:'o_pot',b:'Operacions',n:'Potències',
 
 // operacions combinades amb passos
 function comb(R,L){const z=L!=='M';const v=()=>z?R.ni(-12,12):R.i(2,15);
- const t=R.i(0,4),a=v(),b=v(),c=v(),d=v();let q,st=[],r;
+ const t=R.d===1?R.p([0,1]):R.d===3?R.p([2,3,4]):R.i(0,4),a=v(),b=v(),c=v(),d=v();let q,st=[],r;
  const S=x=>z?sg(x):fmt(x);
  if(t===0){r=a+b*c;q=`${S(a)} + ${S(b)} × ${S(c)}`;st=[`Primer la multiplicació: ${S(b)} × ${S(c)} = ${fmt(b*c)}`,`Després la suma: ${S(a)} + ${S(b*c)} = <b>${fmt(r)}</b>`]}
  else if(t===1){r=(a+b)*c;q=`(${S(a)} + ${S(b)}) × ${S(c)}`;st=[`Primer el parèntesi: ${S(a)} + ${S(b)} = ${fmt(a+b)}`,`Després: ${S(a+b)} × ${S(c)} = <b>${fmt(r)}</b>`]}
