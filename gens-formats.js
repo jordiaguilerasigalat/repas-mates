@@ -1,25 +1,25 @@
 // Formats d'activitat de final de tema: vertader o fals, troba l'error,
 // activitats flaix i potències d'exponent 0 i 1.
 (function(){const{add,fmt,F}=M;const sg=M.sg;
-const VF=(R,ok)=>({t:'mc',o:['Vertader','Fals'],i:ok?0:1});
+const VF=(R,ok,fx)=>({t:'vf',o:['Vertader','Fals'],i:ok?0:1,...(fx!=null?{fix:{v:fx}}:{}),ans:{c:ok?0:1,v:!ok&&fx!=null?M.fmt(fx):''}});
 const vfQ=s=>`<b>Vertader o fals?</b><br>${s}`;
 const pw=(b,e)=>`${b}<sup>${e}</sup>`;
 /* tria una afirmació: cada plantilla torna [text, és vertadera, explicació] */
-const pick=(R,ts)=>{const[s,ok,ex]=R.p(ts)();return{q:vfQ(s),a:VF(R,ok),st:[ex,`Per tant, és <b>${ok?'vertader':'fals'}</b>.`]}};
+const pick=(R,ts)=>{const[s,ok,ex,fx]=R.p(ts)();return{q:vfQ(s),a:VF(R,ok,fx),st:[ex,`Per tant, és <b>${ok?'vertader':'fals'}</b>${!ok&&fx!=null?`: el valor correcte és <b>${M.fmt(fx)}</b>`:''}.`]}};
 
 /* ---------- vertader o fals ---------- */
 add({id:'vf_nat',b:'Vertader o fals',n:'Vertader o fals: nombres i operacions',
  th:['Llig l\'afirmació a poc a poc i comprova-la fent el càlcul.','Si trobes <b>un sol cas</b> en què no es complix, ja és falsa.'],
  g(R,L){return pick(R,[
   ()=>{const n=R.i(1000000,9999999),u=R.p([10000,100000]),r=Math.round(n/u)*u,ok=R.ch(.5),v=ok?r:r+R.p([-1,1])*u;
-   return[`${fmt(n)} arrodonit a les ${u===10000?'desenes':'centenes'} de miler és ${fmt(v)}.`,ok,`Arrodonit a les ${u===10000?'desenes':'centenes'} de miler, ${fmt(n)} → ${fmt(r)}.`]},
+   return[`${fmt(n)} arrodonit a les ${u===10000?'desenes':'centenes'} de miler és ${fmt(v)}.`,ok,`Arrodonit a les ${u===10000?'desenes':'centenes'} de miler, ${fmt(n)} → ${fmt(r)}.`,r]},
   ()=>{const a=R.i(3,15),b=R.i(4,30),c=R.i(2,20),ok=R.ch(.5),rhs=ok?`${a} × ${b} + ${a} × ${c}`:`${a} × ${b} + ${c}`;
    return[`${a} × (${b} + ${c}) = ${rhs}`,ok,`Propietat distributiva: ${a} × (${b} + ${c}) = ${a} × ${b} + ${a} × ${c} = ${a*(b+c)}.${ok?'':` En canvi, ${a} × ${b} + ${c} = ${a*b+c}.`}`]},
   ()=>{const k=R.p([3,4,6,7,8,9,12]),m=R.i(5,40),ok=R.ch(.5),n=ok?k*m:k*m+R.i(1,k-1);
    return[`${fmt(n)} és múltiple de ${k}.`,ok,`${fmt(n)} : ${k} = ${Math.floor(n/k)} i residu ${n%k}.`]},
   ()=>{const d=R.i(12,60),q=R.i(11,99),r=R.i(0,d-1),D=d*q+r,ok=R.ch(.5),rr=ok?r:(r+R.i(1,d-1))%d;
-   return[`En la divisió ${fmt(D)} : ${d}, el residu és ${rr}.`,ok,`${d} × ${q} = ${fmt(d*q)} i ${fmt(D)} − ${fmt(d*q)} = ${r}.`]},
-  ()=>{const a=R.i(2,9),ok=R.ch(.5),e=R.i(2,4),v=ok?a**e:a*e;return[`${pw(a,e)} = ${v}`,ok||a**e===a*e,`${pw(a,e)} = ${Array(e).fill(a).join(' × ')} = ${a**e}. No és ${a} × ${e}.`]},
+   return[`En la divisió ${fmt(D)} : ${d}, el residu és ${rr}.`,ok,`${d} × ${q} = ${fmt(d*q)} i ${fmt(D)} − ${fmt(d*q)} = ${r}.`,r]},
+  ()=>{const a=R.i(2,9),ok=R.ch(.5),e=R.i(2,4),v=ok?a**e:a*e;return[`${pw(a,e)} = ${v}`,ok||a**e===a*e,`${pw(a,e)} = ${Array(e).fill(a).join(' × ')} = ${a**e}. No és ${a} × ${e}.`,a**e]},
   ()=>{const ok=R.ch(.5),n=R.i(2,9)*1000+R.i(0,999);const x=ok?R.p([1,2,5,10]):R.p([3,7]);return[`${fmt(n)}${x===10?'0':''} és divisible per ${x}${x===10?'':''}.`,(+(String(n)+(x===10?'0':'')))%x===0,`${fmt(+(String(n)+(x===10?'0':'')))} : ${x} dóna residu ${(+(String(n)+(x===10?'0':'')))%x}.`]}])}});
 
 add({id:'vf_divis',b:'Vertader o fals',n:'Vertader o fals: divisibilitat i potències',
@@ -30,7 +30,7 @@ add({id:'vf_divis',b:'Vertader o fals',n:'Vertader o fals: divisibilitat i potè
   ()=>{const a=R.i(2,7),m=R.i(5,9),n=R.i(2,4),ok=R.ch(.5);return[`${pw(a,m)} : ${pw(a,n)} = ${pw(a,ok?m-n:Math.round(m/n))}`,ok||m-n===Math.round(m/n),`En la divisió de potències de la mateixa base es <b>resten</b> els exponents: ${pw(a,m-n)}.`]},
   ()=>{const p=R.p([23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]),c=R.p([21,27,33,39,49,51,57,63,69,77,81,87,91,93]),ok=R.ch(.5),n=ok?p:c;
    return[`${n} és un nombre primer.`,M.prime(n),M.prime(n)?`${n} només és divisible per 1 i per ${n}.`:`${n} = ${M.fstr?M.fstr(n):M.factor(n).join(' · ')}, té més divisors.`]},
-  ()=>{const a=R.i(2,12)*R.p([2,3,5]),b=R.i(2,12)*R.p([2,3,5]),g=M.gcd(a,b),ok=R.ch(.5),v=ok?g:R.p([g*2,a*b/g,1,g+1]);return[`mcd(${a}, ${b}) = ${v}`,v===g,`Els divisors comuns més gran de ${a} i ${b} és ${g}.`]},
+  ()=>{const a=R.i(2,12)*R.p([2,3,5]),b=R.i(2,12)*R.p([2,3,5]),g=M.gcd(a,b),ok=R.ch(.5),v=ok?g:R.p([g*2,a*b/g,1,g+1]);return[`mcd(${a}, ${b}) = ${v}`,v===g,`Els divisors comuns més gran de ${a} i ${b} és ${g}.`,g]},
   ()=>{const T=R.p([['Si un nombre és divisible per 6, també ho és per 3.',true,'6 = 2 · 3, així que si un nombre és múltiple de 6 també ho és de 3.'],['Si un nombre és divisible per 4, també ho és per 8.',false,'Per exemple, 12 és divisible per 4 però no per 8.'],['Tots els nombres primers són senars.',false,'El 2 és primer i és parell.'],['L\'1 és un nombre primer.',false,'L\'1 només té un divisor; els primers en tenen exactament dos.'],['Un nombre acabat en 0 és divisible per 2, per 5 i per 10.',true,'Si acaba en 0 és múltiple de 10 = 2 · 5.'],['Si la suma de les xifres és múltiple de 3, el nombre és divisible per 3.',true,'És el criteri de divisibilitat del 3.']]);return T},
   ()=>{const n=R.i(100,999)*10+R.i(0,9),s=String(n).split('').reduce((x,y)=>x+ +y,0),k=R.p([3,9]);return[`${fmt(n)} és divisible per ${k}.`,n%k===0,`Suma de xifres: ${String(n).split('').join(' + ')} = ${s}, que ${s%k===0?'sí':'no'} és múltiple de ${k}.`]}])}});
 
@@ -38,12 +38,12 @@ add({id:'vf_enters',b:'Vertader o fals',n:'Vertader o fals: nombres enters',
  th:['Entre negatius, és més gran el que està més prop del 0: −2 > −7.','Regla dels signes: (−)·(−) = +, (+)·(−) = −.','(−a)<sup>parell</sup> és positiu; −a<sup>2</sup> és negatiu perquè el signe no està elevat.'],
  g(R,L){return pick(R,[
   ()=>{const a=R.i(1,15),b=R.i(1,15);if(a===b)return[`−${a} = −${b}`,true,'Són el mateix nombre.'];return[`−${a} &lt; −${b}`,-a<-b,`En la recta, ${-a<-b?`−${a} està més a l'esquerra que −${b}`:`−${a} està més a la dreta que −${b}`}.`]},
-  ()=>{const a=R.i(2,9),b=R.i(2,9),ok=R.ch(.5);return[`(−${a}) · (−${b}) = ${ok?a*b:'−'+a*b}`,ok,`Menys per menys és més: (−${a}) · (−${b}) = +${a*b}.`]},
-  ()=>{const a=R.i(2,5),e=R.p([2,3,4]),ok=R.ch(.5),v=(-a)**e;return[`(−${a})<sup>${e}</sup> = ${ok?sg(v):sg(-v)}`,ok,`(−${a})<sup>${e}</sup> = ${Array(e).fill('(−'+a+')').join(' · ')} = ${sg(v)}. Exponent ${e%2?'senar → negatiu':'parell → positiu'}.`]},
+  ()=>{const a=R.i(2,9),b=R.i(2,9),ok=R.ch(.5);return[`(−${a}) · (−${b}) = ${ok?a*b:'−'+a*b}`,ok,`Menys per menys és més: (−${a}) · (−${b}) = +${a*b}.`,a*b]},
+  ()=>{const a=R.i(2,5),e=R.p([2,3,4]),ok=R.ch(.5),v=(-a)**e;return[`(−${a})<sup>${e}</sup> = ${ok?sg(v):sg(-v)}`,ok,`(−${a})<sup>${e}</sup> = ${Array(e).fill('(−'+a+')').join(' · ')} = ${sg(v)}. Exponent ${e%2?'senar → negatiu':'parell → positiu'}.`,v]},
   ()=>{const a=R.i(2,9);return[`−${a}<sup>2</sup> = (−${a})<sup>2</sup>`,false,`−${a}<sup>2</sup> = −${a*a}, però (−${a})<sup>2</sup> = +${a*a}.`]},
-  ()=>{const a=R.i(3,20),b=R.i(3,20),ok=R.ch(.5),v=ok?a-b:b-a;return[`−${a} + ${b} = ${sg(v)}`,ok||a===b,`−${a} + ${b} = ${sg(b-a)}.`]},
-  ()=>{const a=R.i(2,30),ok=R.ch(.5);return[`El valor absolut de −${a} és ${ok?a:'−'+a}.`,ok,`|−${a}| = ${a}: el valor absolut és la distància al 0 i sempre és positiu.`]},
-  ()=>{const a=R.i(2,9),b=R.i(2,9),ok=R.ch(.5);return[`${a} − (−${b}) = ${ok?a+b:a-b}`,ok||b===0,`Restar un negatiu és sumar: ${a} − (−${b}) = ${a} + ${b} = ${a+b}.`]}])}});
+  ()=>{const a=R.i(3,20),b=R.i(3,20),ok=R.ch(.5),v=ok?a-b:b-a;return[`−${a} + ${b} = ${sg(v)}`,ok||a===b,`−${a} + ${b} = ${sg(b-a)}.`,b-a]},
+  ()=>{const a=R.i(2,30),ok=R.ch(.5);return[`El valor absolut de −${a} és ${ok?a:'−'+a}.`,ok,`|−${a}| = ${a}: el valor absolut és la distància al 0 i sempre és positiu.`,a]},
+  ()=>{const a=R.i(2,9),b=R.i(2,9),ok=R.ch(.5);return[`${a} − (−${b}) = ${ok?a+b:a-b}`,ok||b===0,`Restar un negatiu és sumar: ${a} − (−${b}) = ${a} + ${b} = ${a+b}.`,a+b]}])}});
 
 add({id:'vf_frac',b:'Vertader o fals',n:'Vertader o fals: fraccions',
  th:['Dos fraccions són equivalents si a·d = b·c.','Una fracció és més gran que 1 si el numerador és més gran que el denominador.','Per a sumar fraccions <b>no</b> se sumen els denominadors.'],
@@ -51,7 +51,7 @@ add({id:'vf_frac',b:'Vertader o fals',n:'Vertader o fals: fraccions',
   ()=>{const a=R.i(1,6),b=R.i(a+1,9),k=R.i(2,5),ok=R.ch(.5),c=a*k,d=ok?b*k:b*k+R.p([-1,1]);return[`${F(a,b)} = ${F(c,d)}`,a*d===b*c,`Productes creuats: ${a} · ${d} = ${a*d} i ${b} · ${c} = ${b*c}.`]},
   ()=>{const a=R.i(2,15),b=R.i(2,15);if(a===b)return[`${F(a,b)} = 1`,true,'Numerador i denominador són iguals.'];return[`${F(a,b)} és més gran que la unitat.`,a>b,`El numerador (${a}) és ${a>b?'més gran':'més menut'} que el denominador (${b}).`]},
   ()=>{const b=R.i(3,9),a=R.i(1,b-1),c=R.i(1,b-1);return[`${F(a,b)} + ${F(c,b)} = ${F(a+c,2*b)}`,false,`Amb el mateix denominador se sumen només els numeradors: ${F(a,b)} + ${F(c,b)} = ${F(a+c,b)}.`]},
-  ()=>{const b=R.p([2,3,4,5,6,8,10]),a=R.i(1,b-1),n=b*R.i(2,12),ok=R.ch(.5),v=ok?n/b*a:n/b*a+R.p([-2,-1,1,2]);return[`${F(a,b)} de ${n} és ${v}.`,v===n/b*a,`${n} : ${b} = ${n/b}; ${n/b} × ${a} = ${n/b*a}.`]},
+  ()=>{const b=R.p([2,3,4,5,6,8,10]),a=R.i(1,b-1),n=b*R.i(2,12),ok=R.ch(.5),v=ok?n/b*a:n/b*a+R.p([-2,-1,1,2]);return[`${F(a,b)} de ${n} és ${v}.`,v===n/b*a,`${n} : ${b} = ${n/b}; ${n/b} × ${a} = ${n/b*a}.`,n/b*a]},
   ()=>{const a=R.i(1,8),b=R.i(a+1,12),c=R.i(1,8),d=R.i(c+1,12);if(a*d===b*c)return[`${F(a,b)} = ${F(c,d)}`,true,`${a} · ${d} = ${b} · ${c}.`];return[`${F(a,b)} &gt; ${F(c,d)}`,a*d>b*c,`Comparem ${a} · ${d} = ${a*d} amb ${b} · ${c} = ${b*c}.`]}].concat(L==='M'?[]:[
   ()=>{const a=R.i(1,5),b=R.i(2,7),c=R.i(1,5),d=R.i(2,7),ok=R.ch(.5);return[`${F(a,b)} · ${F(c,d)} = ${ok?F(a*c,b*d):F(a*d,b*c)}`,ok||a*d*b*d===a*c*b*c,`Es multipliquen numeradors i denominadors: ${F(a*c,b*d)}.`]}]))}});
 
@@ -60,17 +60,17 @@ add({id:'vf_dec',b:'Vertader o fals',n:'Vertader o fals: decimals',
  g(R,L){return pick(R,[
   ()=>{const a=R.i(1,9);return[`0,${a} = 0,${a}0`,true,'Afegir zeros a la dreta de la part decimal no canvia el valor.']},
   ()=>{const e=R.i(1,9),x=R.i(10,99),y=R.i(1,9);const A=e+x/100,B=e+y/10;return[`${fmt(A)} &gt; ${fmt(B)}`,A>B,`Igualem decimals: ${fmt(A)} i ${fmt(B,2)} → ${fmt(A)} ${A>B?'&gt;':'&lt;'} ${fmt(B)}.`]},
-  ()=>{const a=R.i(101,999)/100,k=R.p([10,100,1000]),ok=R.ch(.5),v=ok?M.rnd(a*k):M.rnd(a*k/10);return[`${fmt(a)} × ${fmt(k)} = ${fmt(v)}`,ok,`× ${fmt(k)}: la coma es mou ${String(k).length-1} llocs a la dreta → ${fmt(M.rnd(a*k))}.`]},
+  ()=>{const a=R.i(101,999)/100,k=R.p([10,100,1000]),ok=R.ch(.5),v=ok?M.rnd(a*k):M.rnd(a*k/10);return[`${fmt(a)} × ${fmt(k)} = ${fmt(v)}`,ok,`× ${fmt(k)}: la coma es mou ${String(k).length-1} llocs a la dreta → ${fmt(M.rnd(a*k))}.`,M.rnd(a*k)]},
   ()=>{const T=R.p([[F(1,4),'0,25',true],[F(1,2),'0,5',true],[F(3,4),'0,75',true],[F(1,5),'0,2',true],[F(1,4),'0,4',false],[F(1,5),'0,5',false],[F(3,10),'0,03',false],[F(7,100),'0,07',true]]);return[`${T[0]} = ${T[1]}`,T[2],`Dividim numerador entre denominador.`]},
-  ()=>{const a=R.i(11,99)/10,b=R.i(11,99)/10,ok=R.ch(.5),v=ok?M.rnd(a+b):M.rnd(a+b+R.p([-1,1]));return[`${fmt(a)} + ${fmt(b)} = ${fmt(v)}`,v===M.rnd(a+b),`Coma davall de coma: ${fmt(a)} + ${fmt(b)} = ${fmt(M.rnd(a+b))}.`]}])}});
+  ()=>{const a=R.i(11,99)/10,b=R.i(11,99)/10,ok=R.ch(.5),v=ok?M.rnd(a+b):M.rnd(a+b+R.p([-1,1]));return[`${fmt(a)} + ${fmt(b)} = ${fmt(v)}`,v===M.rnd(a+b),`Coma davall de coma: ${fmt(a)} + ${fmt(b)} = ${fmt(M.rnd(a+b))}.`,M.rnd(a+b)]}])}});
 
 add({id:'vf_geo',b:'Vertader o fals',n:'Vertader o fals: geometria',
  th:['Els angles d\'un triangle sumen 180°; els d\'un quadrilàter, 360°.','Un quadrat és alhora rectangle i rombe.','El diàmetre fa el doble del radi.'],
  g(R,L){return pick(R,[
   ()=>R.p([['Un triangle pot tindre dos angles obtusos.',false,'Dos angles de més de 90° ja sumarien més de 180°.'],['Un triangle equilàter també és isòsceles.',true,'Té almenys dos costats iguals (en té tres).'],['Un quadrat és un rombe.',true,'Té els quatre costats iguals.'],['Tots els rectangles són quadrats.',false,'Un rectangle pot tindre costats de 3 i 5 cm.'],['Les diagonals d\'un rectangle són iguals.',true,'En un rectangle les dos diagonals fan el mateix.'],['Dos rectes paral·leles es tallen en un punt.',false,'Les paral·leles no es tallen mai.'],['Un angle recte fa 90°.',true,'Per definició.'],['Un angle de 120° és agut.',false,'Agut vol dir menor de 90°; 120° és obtús.'],['Un hexàgon té 5 costats.',false,'Un hexàgon en té 6; el de 5 és el pentàgon.'],['Un triangle rectangle té un angle de 90°.',true,'Per això es diu rectangle.']]),
-  ()=>{const a=R.i(30,80),b=R.i(20,150-a),c=180-a-b,ok=R.ch(.5),v=ok?c:c+R.p([-10,10]);return[`Si dos angles d'un triangle fan ${a}° i ${b}°, el tercer fa ${v}°.`,v===c,`180° − ${a}° − ${b}° = ${c}°.`]},
-  ()=>{const r=R.i(2,15),ok=R.ch(.5);return[`Si el radi d'una circumferència fa ${r} cm, el diàmetre fa ${ok?2*r:r/2} cm.`,ok,`El diàmetre és el doble del radi: ${2*r} cm.`]},
-  ()=>{const a=R.i(20,85),ok=R.ch(.5);return[`El complementari d'un angle de ${a}° fa ${ok?90-a:180-a}°.`,ok,`Complementaris sumen 90°: 90° − ${a}° = ${90-a}°.`]}])}});
+  ()=>{const a=R.i(30,80),b=R.i(20,150-a),c=180-a-b,ok=R.ch(.5),v=ok?c:c+R.p([-10,10]);return[`Si dos angles d'un triangle fan ${a}° i ${b}°, el tercer fa ${v}°.`,v===c,`180° − ${a}° − ${b}° = ${c}°.`,c]},
+  ()=>{const r=R.i(2,15),ok=R.ch(.5);return[`Si el radi d'una circumferència fa ${r} cm, el diàmetre fa ${ok?2*r:r/2} cm.`,ok,`El diàmetre és el doble del radi: ${2*r} cm.`,2*r]},
+  ()=>{const a=R.i(20,85),ok=R.ch(.5);return[`El complementari d'un angle de ${a}° fa ${ok?90-a:180-a}°.`,ok,`Complementaris sumen 90°: 90° − ${a}° = ${90-a}°.`,90-a]}])}});
 
 add({id:'vf_alg',b:'Vertader o fals',n:'Vertader o fals: àlgebra',
  th:['Només se sumen els monomis semblants (mateixa part literal).','2x · 3x = 6x<sup>2</sup>.','Per a saber si un valor és solució, substituïx i comprova.'],
@@ -79,7 +79,7 @@ add({id:'vf_alg',b:'Vertader o fals',n:'Vertader o fals: àlgebra',
   ()=>{const a=R.i(2,9),b=R.i(2,9);return[`${a}x + ${b} = ${a+b}x`,false,`${a}x i ${b} no són semblants: no es poden sumar.`]},
   ()=>{const a=R.i(2,6),b=R.i(2,6),ok=R.ch(.5);return[`${a}x · ${b}x = ${a*b}x${ok?'<sup>2</sup>':''}`,ok,`${a}x · ${b}x = ${a*b} · x · x = ${a*b}x<sup>2</sup>.`]},
   ()=>{const a=R.i(2,6),x=R.i(-5,8),b=R.i(-9,9),c=a*x+b,t=R.ch(.5)?x:x+R.p([-1,1]);return[`x = ${sg(t)} és solució de ${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${sg(c)}`,t===x,`${a} · ${sg(t)} ${b<0?'−':'+'} ${Math.abs(b)} = ${sg(a*t+b)}${a*t+b===c?' ✓':' ≠ '+sg(c)}.`]},
-  ()=>{const a=R.i(2,9),x=R.i(2,6),ok=R.ch(.5);return[`Si x = ${x}, el valor de ${a}x − 1 és ${ok?a*x-1:a*(x-1)}.`,ok||a*x-1===a*(x-1),`${a} · ${x} − 1 = ${a*x-1}.`]}])}});
+  ()=>{const a=R.i(2,9),x=R.i(2,6),ok=R.ch(.5);return[`Si x = ${x}, el valor de ${a}x − 1 és ${ok?a*x-1:a*(x-1)}.`,ok||a*x-1===a*(x-1),`${a} · ${x} − 1 = ${a*x-1}.`,a*x-1]}])}});
 
 /* ---------- troba l'error ---------- */
 // Cada exercici mostra una resolució amb una línia equivocada. Les línies de després

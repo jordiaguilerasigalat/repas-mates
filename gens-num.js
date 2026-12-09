@@ -84,7 +84,7 @@ add({id:'o_comb',b:'Operacions',n:'Operacions combinades',
 add({id:'o_estima',b:'Operacions',n:'Estimacions',
  th:['Per a estimar, arrodonix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10.000.','L\'estimació servix per a comprovar si un resultat té sentit.'],
  g(R){const a=R.i(11,99)*10+R.p([-2,-1,1,2]),b=R.i(11,49)+R.p([-1,1]),ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,e=ra*rb;
-  return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[fmt(e*10),fmt(e/10),fmt(ra+rb)]),st:[`Arredonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
+  return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[[fmt(e*10),'Compta els zeros: n\'has posat un de més.'],[fmt(e/10),'Compta els zeros: te n\'has deixat un.'],[fmt(ra+rb),'Has sumat els nombres, però l\'operació és una multiplicació.']]),st:[`Arredonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
 
 add({id:'o_div',b:'Operacions',n:'Divisions',
  th:['Dividend = divisor × quocient + residu. El residu sempre és menor que el divisor.','Amb divisor de dos xifres: agafa al dividend les xifres que calguen, estima quantes vegades hi cap (prova amb les primeres xifres) i comprova.','Prova: divisor × quocient + residu ha de donar el dividend.'],
@@ -111,8 +111,8 @@ add({id:'c_mental',b:'Càlcul mental',n:'Càlcul mental',
 add({id:'n_multiples',b:'Divisibilitat',n:'Múltiples',
  th:['Els múltiples d\'un nombre s\'obtenen multiplicant-lo per 0, 1, 2, 3…: múltiples de 6 → 0, 6, 12, 18, 24…','a és múltiple de b si la divisió a : b és exacta.','Criteris: per 2 si acaba en parell; per 3 si la suma de xifres és múltiple de 3; per 5 si acaba en 0 o 5; per 10 si acaba en 0; per 9 si la suma de xifres és múltiple de 9; per 11 si (xifres de lloc parell) − (lloc senar) és 0 o múltiple d\'11.'],
  g(R,L){const k=R.p(L==='M'?[3,4,6,7,8,9,12,15,25]:[6,7,9,11,12,13,15,18]),ok=k*R.i(5,L==='M'?30:80);
-  const w=[ok+1,ok-1,ok+2,ok+k-1,ok-2].filter(x=>x%k);
-  return{q:`Quin d'estos nombres és <b>múltiple de ${k}</b>?`,a:mc(R,fmt(ok),w.map(x=>fmt(x))),st:[`Dividim cada nombre entre ${k} i busquem la divisió exacta.`,`${fmt(ok)} : ${k} = ${fmt(ok/k)}, exacta → <b>${fmt(ok)}</b> és múltiple de ${k}.`]}}});
+  const m=ok/k,w=[(k+1)*m,(k-1)*m,ok+1,ok-1,ok+2].filter(x=>x>0&&x%k);
+  return{q:`Quin d'estos nombres és <b>múltiple de ${k}</b>?`,a:mc(R,fmt(ok),w.map(x=>[fmt(x),`${fmt(x)} : ${k} = ${Math.floor(x/k)} i sobren ${x%k}: la divisió no és exacta.${x%(k+1)===0&&x!==ok?` (És múltiple de ${k+1}, no de ${k}.)`:x%(k-1)===0&&k>2?` (És múltiple de ${k-1}, no de ${k}.)`:''}`])),st:[`Dividim cada nombre entre ${k} i busquem la divisió exacta.`,`${fmt(ok)} : ${k} = ${fmt(ok/k)}, exacta → <b>${fmt(ok)}</b> és múltiple de ${k}.`]}}});
 
 add({id:'n_divisors',b:'Divisibilitat',n:'Divisors',
  th:['Un divisor d\'un nombre el dividix de manera exacta.','Per a trobar-los tots, dividix entre 1, 2, 3… i apunta les parelles: 24 = 1·24 = 2·12 = 3·8 = 4·6 → divisors: 1, 2, 3, 4, 6, 8, 12, 24.','Para quan els factors es creuen.'],
@@ -125,7 +125,7 @@ add({id:'n_primers',b:'Divisibilitat',n:'Nombres primers i compostos',
  th:['Un nombre <b>primer</b> només té dos divisors: l\'1 i ell mateix (2, 3, 5, 7, 11, 13, 17, 19, 23, 29…).','Un nombre <b>compost</b> en té més de dos.','L\'1 no és ni primer ni compost.','Per a saber si és primer, prova a dividir entre 2, 3, 5, 7, 11… mentre el divisor al quadrat no passe del nombre.'],
  g(R){const pr=[11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97],cp=[21,27,33,39,49,51,57,63,69,77,81,87,91,93,99,111,119,133];
   const p=R.p(pr),w=R.sh(cp).slice(0,3);
-  return{q:`Quin d'estos nombres és <b>primer</b>?`,a:mc(R,String(p),w.map(String)),st:[...w.map(c=>`${c} = ${M.fstr(c).replace(/ · /g,' × ')} → compost`),`${p} només es pot dividir entre 1 i ${p} → <b>primer</b>.`]}}});
+  return{q:`Quin d'estos nombres és <b>primer</b>?`,a:mc(R,String(p),w.map(c=>[String(c),`${c} = ${M.fstr(c).replace(/ · /g,' × ')}: té més divisors que 1 i ell mateix, així que és compost. Que siga senar no vol dir que siga primer.`])),st:[...w.map(c=>`${c} = ${M.fstr(c).replace(/ · /g,' × ')} → compost`),`${p} només es pot dividir entre 1 i ${p} → <b>primer</b>.`]}}});
 
 add({id:'n_factor',b:'Divisibilitat',n:'Descomposició en factors primers',
  th:['Dividix el nombre entre el primer més menut possible (2, 3, 5, 7…) i repetix amb el quocient fins arribar a 1.','Escriu els factors com a potències: 360 = 2<sup>3</sup> · 3<sup>2</sup> · 5.'],
@@ -153,7 +153,7 @@ add({id:'n_xifra',b:'Divisibilitat',n:'Xifra perquè siga divisible',
 add({id:'z_comparar',b:'Nombres enters',n:'Comparar i ordenar enters',
  th:['Els enters són els naturals amb signe: positius (+5), negatius (−5) i el 0.','En la recta numèrica, el de més a la dreta és el major.','Tot positiu és major que tot negatiu. Entre negatius, és major el que té el valor absolut menor: −2 > −7.','Valor absolut |−7| = 7: la distància al 0.'],
  g(R){const vs=R.sh([...new Set(Array.from({length:6},()=>R.ni(-20,20)))]).slice(0,4);while(vs.length<4)vs.push(vs[0]+vs.length*3+1);const big=R.ch(.5),t=big?Math.max(...vs):Math.min(...vs);
-  return{q:`Quin és el nombre ${big?'<b>major</b>':'<b>menor</b>'}?`,a:mc(R,fmt(t),vs.filter(v=>v!==t).map(x=>fmt(x))),st:[`Ordenats de menor a major: ${vs.slice().sort((a,b)=>a-b).map(x=>fmt(x)).join(' &lt; ')}.`,`El ${big?'major':'menor'} és <b>${fmt(t)}</b>.`]}}});
+  return{q:`Quin és el nombre ${big?'<b>major</b>':'<b>menor</b>'}?`,a:mc(R,fmt(t),vs.filter(v=>v!==t).map(x=>[fmt(x),x<0&&t<0?`Entre negatius, com més lluny del 0, més menut: ${fmt(x)} ${x<t?'&lt;':'&gt;'} ${fmt(t)}.`:`En la recta, ${fmt(x)} està a la ${x<t?'esquerra':'dreta'} de ${fmt(t)}, així que és ${x<t?'menor':'major'}.`])),st:[`Ordenats de menor a major: ${vs.slice().sort((a,b)=>a-b).map(x=>fmt(x)).join(' &lt; ')}.`,`El ${big?'major':'menor'} és <b>${fmt(t)}</b>.`]}}});
 
 add({id:'z_suma',b:'Nombres enters',n:'Sumes i restes d\'enters',
  th:['Mateix signe: se sumen els valors absoluts i es posa el signe comú: (−3) + (−5) = −8.','Signe diferent: es resten i es posa el signe del de major valor absolut: (−8) + 3 = −5.','Restar és sumar l\'oposat: 4 − (−6) = 4 + 6 = 10.','Eliminar parèntesis: +(+a)=+a, +(−a)=−a, −(+a)=−a, −(−a)=+a.'],

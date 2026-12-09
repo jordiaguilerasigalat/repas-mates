@@ -141,7 +141,7 @@ function helpStep(){if(Q.done)return;const st=Q.pb.st||[];const n=Math.min(st.le
  Q.helped=Math.max(1,n);const shown=st.slice(0,Math.max(1,st.length>1?n:1));
  $('#help').className='help show';$('#help').innerHTML=`<b>Pistes</b><ol>${shown.map(s=>`<li>${s}</li>`).join('')}</ol>${Q.pb.hf?`<div class="hf">${Q.pb.hf}</div>`:''}`;
  if(shown.length>=st.length-1)$('#helpBtn').hidden=true;else $('#helpBtn').textContent='Una altra pista'}
-function givenTxt(a,v){try{if(a.t==='mc')return a.o[v];if(a.t==='frac')return v.n+'/'+v.d;if(a.t==='multi')return v.join(' · ');if(typeof v==='object')return null;return String(v)}catch(e){return null}}
+function givenTxt(a,v){try{if(M.given){const g=M.given(a,v);if(g!=null)return g}if(a.t==='mc')return a.o[v];if(a.t==='frac')return v.n+'/'+v.d;if(a.t==='multi')return v.join(' · ');if(typeof v==='object')return null;return String(v)}catch(e){return null}}
 const PRAISE=['Molt bé!','Perfecte!','Genial!','Correcte!','Així es fa!'];
 function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i.focus();return}
  const bad=v=>v!=null&&String(v).trim()&&isNaN(M.parse(v));const gv=Q.w.get();
@@ -150,7 +150,7 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');setTimeout(()=>beep(ok),0);
- fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
+ fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
   ${pb.st&&pb.st.length?`<details ${ok?'':'open'}><summary><b>Com es resol</b></summary><ol>${pb.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;
  const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';
  if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}
@@ -348,5 +348,5 @@ const APPV=document.querySelector('meta[name=app-version]').content;
 async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV)$('#upd').hidden=false}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(checkV,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV()})}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.dbg={get Q(){return Q}};
+window.dbg={get Q(){return Q},start,allSkills,submit};
 }

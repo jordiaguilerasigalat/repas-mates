@@ -87,7 +87,7 @@ add({id:'d_valor',b:'Decimals',n:'Unitats decimals',
 add({id:'d_comparar',b:'Decimals',n:'Comparar i ordenar decimals',
  th:['Primer compara la part entera.','Si és igual, compara les dècimes, després les centèsimes…','Truc: posa el mateix nombre de decimals afegint zeros: 3,5 = 3,50 > 3,45.'],
  g(R){const e=R.i(0,20),vs=[...new Set([e+R.i(1,9)/10,e+R.i(10,99)/100,e+R.i(100,999)/1000,e+R.i(1,9)/100,e+R.i(10,99)/1000])].slice(0,4),big=R.ch(.6),t=big?Math.max(...vs):Math.min(...vs);
-  return{q:`Quin és el nombre ${big?'<b>més gran</b>':'<b>més menut</b>'}?`,a:mc(R,fmt(t),vs.filter(v=>v!==t).map(v=>fmt(v))),st:[`Amb tres decimals: ${vs.map(v=>fmt(v,3)).join(' · ')}.`,`El ${big?'més gran':'més menut'} és <b>${fmt(t)}</b>.`]}}});
+  return{q:`Quin és el nombre ${big?'<b>més gran</b>':'<b>més menut</b>'}?`,a:mc(R,fmt(t),vs.filter(v=>v!==t).map(v=>[fmt(v),`Iguala els decimals: ${fmt(v,3)} i ${fmt(t,3)}. ${String(fmt(v)).length>String(fmt(t)).length?'Tindre més xifres decimals no el fa més gran. ':''}Compara xifra a xifra des de l'esquerra.`])),st:[`Amb tres decimals: ${vs.map(v=>fmt(v,3)).join(' · ')}.`,`El ${big?'més gran':'més menut'} és <b>${fmt(t)}</b>.`]}}});
 
 add({id:'d_arrod',b:'Decimals',n:'Aproximar decimals',
  th:['Mira la xifra de la dreta de la que vols aproximar: si és 5 o més, puja 1; si és menor de 5, es queda igual.','4,267 a les dècimes → 4,3. A les centèsimes → 4,27. A les unitats → 4.'],
@@ -125,7 +125,7 @@ add({id:'d_div',b:'Decimals',n:'Divisió de decimals',
 add({id:'d_estima',b:'Decimals',n:'Estimacions amb decimals',
  th:['Arredonix a les unitats (o desenes) i calcula de cap.','19,8 × 5,1 ≈ 20 × 5 = 100.'],
  g(R){const a=R.i(2,30)+R.p([-.2,-.1,.1,.2,.3]),b=R.i(2,9)+R.p([-.1,.1,.2]),e=Math.round(a)*Math.round(b);
-  return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${fmt(b)}</b>?`,a:mc(R,fmt(e),[fmt(e*10),fmt(e/10),fmt(Math.round(a)+Math.round(b))]),st:[`${fmt(a)} ≈ ${Math.round(a)} i ${fmt(b)} ≈ ${Math.round(b)}`,`${Math.round(a)} × ${Math.round(b)} = <b>${e}</b> (exacte: ${fmt(M.rnd(a*b))}).`]}}});
+  return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${fmt(b)}</b>?`,a:mc(R,fmt(e),[[fmt(e*10),'Mira on va la coma: el resultat és 10 vegades massa gran.'],[fmt(e/10),'Mira on va la coma: el resultat és 10 vegades massa menut.'],[fmt(Math.round(a)+Math.round(b)),'Has sumat, però l\'operació és una multiplicació.']]),st:[`${fmt(a)} ≈ ${Math.round(a)} i ${fmt(b)} ≈ ${Math.round(b)}`,`${Math.round(a)} × ${Math.round(b)} = <b>${e}</b> (exacte: ${fmt(M.rnd(a*b))}).`]}}});
 
 /* ----- percentatges i proporcionalitat ----- */
 add({id:'p_percent',b:'Percentatges',n:'Percentatges',

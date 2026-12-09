@@ -41,9 +41,10 @@ M.romans=n=>{const t=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'
  const parts=[];for(const[v,s]of t)while(n>=v){parts.push([v,s]);n-=v}return parts};
 
 /* ---------- opcions de test ---------- */
-M.mc=function(R,ok,wrong){const seen=new Set([String(ok)]);const w=[];
- for(const x of wrong){const s=String(x);if(!seen.has(s)){seen.add(s);w.push(s)}}
- const o=R.sh([String(ok),...w.slice(0,3)]);return{t:'mc',o,i:o.indexOf(String(ok))}};
+// una opció errònia pot ser [valor, per què és un error típic]: si l'alumne la tria, la web li ho explica
+M.mc=function(R,ok,wrong){const seen=new Set([String(ok)]);const w=[],wy={};
+ for(const x of wrong){const v=Array.isArray(x)?x[0]:x,s=String(v);if(!seen.has(s)){seen.add(s);w.push(s);if(Array.isArray(x)&&x[1])wy[s]=x[1]}}
+ const o=R.sh([String(ok),...w.slice(0,3)]);const r={t:'mc',o,i:o.indexOf(String(ok))};const why={};o.forEach((x,j)=>{if(wy[x])why[j]=wy[x]});if(Object.keys(why).length)r.why=why;return r};
 M.yn=(R,ok)=>({t:'mc',o:['Sí','No'],i:ok?0:1});
 
 /* ---------- comprovació ---------- */
