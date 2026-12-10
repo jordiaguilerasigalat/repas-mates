@@ -65,6 +65,7 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAct
 function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborrar tot el progrés de ${esc(S.who)}?</span><button class="btn sm" id="resetYes">Sí, esborra</button><button class="btn alt sm" id="resetNo">No</button>${S.extra.some(x=>x.n===S.who)?`<button class="btn alt sm" id="delWho">Esborra el perfil de ${esc(S.who)}</button>`:''}`:`<button class="btn alt sm" id="resetBtn">Esborra el progrés de ${esc(S.who)}</button>`}
 let VIEW='home',VARG=null,NAV=[],BACKING=false;
 function show(v,arg){if(!BACKING&&(v!==VIEW||arg!==VARG)){if(VIEW!=='end'&&!(VIEW==='quiz'&&v==='end')){NAV.push({v:VIEW,a:VARG});try{history.pushState({n:NAV.length},'')}catch(e){}}}
+ if(window.visita&&v!=='home'&&(v!==VIEW||arg!==VARG))visita('mates/'+v+((v==='unit'||v==='resum')&&arg?'/'+arg:''));
  if(v==='home')NAV=[];VIEW=v;VARG=arg??null;
  for(const s of['home','quiz','end','unit','report','resum'])$('#'+s).hidden=s!==v;document.body.classList.toggle('v-quiz',v==='quiz');if(v!=='quiz')scReset();$('#backF').hidden=v==='home';window.scrollTo(0,0)}
 /* tornar arrere: botó flotant i botó del navegador */
