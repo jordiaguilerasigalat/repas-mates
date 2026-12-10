@@ -47,10 +47,11 @@ function estil(){if(document.getElementById('seg-css'))return;var st=document.cr
 function finestra(cls,html){estil();var d=document.createElement('div');d.className='seg-ov '+(cls||'');d.innerHTML='<div class="seg-box" role="dialog" aria-modal="true">'+html+'</div>';document.body.appendChild(d);return d}
 /* ---------- PIN de Marc i Emma ---------- */
 function hash(t){if(!(window.crypto&&crypto.subtle))return Promise.resolve(t);return crypto.subtle.digest('SHA-256',new TextEncoder().encode('repas:'+t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
-function obert(nom){return (ss('seg-obert')||'').split('|').indexOf(nom)>=0}
-function obri(nom){if(!obert(nom))ss('seg-obert',(ss('seg-obert')||'')+'|'+nom)}
+/* només queda obert el perfil actual: canviar de xiquet sempre demana el PIN (recarregar la pàgina, no) */
+function obert(nom){return ss('seg-obert')==='|'+nom}
+function obri(nom){ss('seg-obert','|'+nom)}
 function porta(nom,ok,cancel){
- if(!URLS||PROTEGITS.indexOf(nom)<0||obert(nom)){if(PROTEGITS.indexOf(nom)>=0)obri(nom);return ok()}
+ if(!URLS||PROTEGITS.indexOf(nom)<0||obert(nom)){obri(nom);return ok()}
  var f=finestra('seg-pin','<h2>Hola, '+esc(nom)+'!</h2><p>Escriu el teu PIN</p><form><input type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN"><p class="seg-msg"></p><button class="seg-b" type="submit">Entra</button><button class="seg-b alt" type="button" data-x>No sóc '+esc(nom)+'</button></form>');
  var inp=f.querySelector('input'),msg=f.querySelector('.seg-msg'),fails=0,ocup=false;setTimeout(function(){inp.focus()},50);
  function tanca(){f.remove()}
