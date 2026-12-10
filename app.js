@@ -289,7 +289,7 @@ function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).f
 function posaQui(n){const fes=()=>{S.who=n;save();try{sessionStorage.setItem('rm-who','1')}catch(x){}closeModal();renderHome();show('home');if(window.SEG)SEG.perfil(n)};if(window.SEG)SEG.porta(n,fes);else fes()}
 /* 13. PIN de pares: protegix l'informe, esborrar el progrés i recuperar còpies */
 let pinOK=false;
-function withPin(fn){if(pinOK)return fn();
+function withPin(fn){if(window.SEG&&SEG.connectat)return SEG.pare(fn);if(pinOK)return fn();
  if(!S.pin){modal(`<h2>PIN de pares</h2><p>Crea un PIN de 4 xifres. Es demanarà per a obrir l'informe i per a esborrar el progrés.</p><input class="pin" id="pin1" inputmode="numeric" maxlength="4" autocomplete="off"><p>Pista per si l'oblides (opcional):</p><input id="pinHint" style="width:100%;padding:8px;border-radius:10px;border:2px solid var(--line)"><div class="row" style="margin-top:14px"><button class="btn" id="pinSet">Guarda el PIN</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg"></p>`);PINFN=fn;return}
  modal(`<h2>PIN de pares</h2><input class="pin" id="pin2" inputmode="numeric" maxlength="4" autocomplete="off"><div class="row" style="margin-top:14px"><button class="btn" id="pinGo">Entra</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg">${S.pinHint?'Pista: '+esc(S.pinHint):''}</p>`);PINFN=fn}
 let PINFN=null;

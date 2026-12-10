@@ -61,6 +61,16 @@ function porta(nom,ok,cancel){
    function mal(t){ocup=false;fails++;inp.value='';msg.textContent=t||'PIN incorrecte.';if(fails>=5){inp.disabled=true;msg.textContent='Massa intents. Espera un minut.';setTimeout(function(){inp.disabled=false;fails=0;msg.textContent='';inp.focus()},60000)}}
    crida({accio:'pin',qui:nom,pin:pin}).then(function(r){if(r&&r.ok)be();else mal()}).catch(function(){
     var g=ls('seg-pin-'+nom);if(g&&g===h)be();else mal(g?'PIN incorrecte.':'Sense connexió: la primera vegada en este aparell cal internet.')})})}}
+/* ---------- accions només per al pare (mateixa clau que el panell) ---------- */
+function pare(fn){
+ if(ss('seg-pare-ok')==='1')return fn();
+ var f=finestra('seg-pin','<h2>Només per al pare</h2><p>Escriu la teua clau (la mateixa del botó «Pare»).</p><form><input type="password" autocomplete="current-password" aria-label="Clau" style="letter-spacing:normal;font-size:1.1em"><p class="seg-msg"></p><button class="seg-b" type="submit">Entra</button><button class="seg-b alt" type="button" data-x>Cancel·la</button></form>');
+ var inp=f.querySelector('input'),msg=f.querySelector('.seg-msg');f.querySelector('[data-x]').onclick=function(){f.remove()};
+ function prova(c){msg.textContent='Comprovant…';hash('clau:'+c).then(function(h){crida({accio:'llig',clau:c,dies:1}).then(function(r){
+   if(r&&!r.error){ss('seg-pare-ok','1');ls('seg-clau-h',h);f.remove();fn()}else{msg.textContent='Clau incorrecta.';inp.value=''}
+  }).catch(function(){if(ls('seg-clau-h')===h){ss('seg-pare-ok','1');f.remove();fn()}else msg.textContent='Sense connexió amb el full.'})})}
+ f.querySelector('form').onsubmit=function(e){e.preventDefault();if(inp.value)prova(inp.value)};
+ var rec=ls('seg-clau');if(rec){inp.value=rec;prova(rec)}else setTimeout(function(){inp.focus()},50)}
 /* ---------- panell del pare ---------- */
 function noms(){try{return JSON.parse(ls('seg-noms')||'{}')}catch(e){return{}}}
 function dt(iso){var d=new Date(iso);return d.toLocaleDateString('ca-ES',{weekday:'short',day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'})}
@@ -74,7 +84,7 @@ function panell(){
  f.querySelector('[data-x]').onclick=function(){f.remove()};
  function prova(c){msg.textContent='Carregant…';crida({accio:'llig',clau:c,dies:120}).then(function(r){
    if(!r||r.error){ls('seg-clau',null);msg.textContent=r&&r.error==='clau'?'Clau incorrecta.':'No s\'ha pogut llegir el full.';return}
-   if(rec.checked||clau)ls('seg-clau',c);f.remove();mostra(r.files||[])}).catch(function(){msg.textContent='Sense connexió amb el full.'})}
+   if(rec.checked||clau)ls('seg-clau',c);ss('seg-pare-ok','1');hash('clau:'+c).then(function(h){ls('seg-clau-h',h)});f.remove();mostra(r.files||[])}).catch(function(){msg.textContent='Sense connexió amb el full.'})}
  f.querySelector('form').onsubmit=function(e){e.preventDefault();if(inp.value)prova(inp.value)};
  if(clau){rec.checked=true;prova(clau)}else setTimeout(function(){inp.focus()},50)}
 function mostra(files){
@@ -127,7 +137,9 @@ window.SEG={
  perfil:function(nom){posa({tipus:'perfil',qui:nom})},
  sessio:function(o){var q=quiFn();if(!q||q==='Visitant')return;posa({tipus:'sessio',qui:q,tema:curt(o.tema,150),ok:o.ok,n:o.n,segons:Math.round(o.segons||0),
   errades:(o.errades||[]).slice(0,30).map(function(x){return{p:curt(x.p),r:curt(x.r,120),c:curt(x.c,120)}})})},
- panell:panell
+ panell:panell,
+ pare:pare,
+ connectat:!!URLS
 };
 posa({tipus:'obri',qui:''});envia(false);
 }catch(e){}})();
