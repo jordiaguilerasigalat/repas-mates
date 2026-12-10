@@ -117,7 +117,7 @@ function sheet(D,F){
  $('#clr').onclick=()=>{if(!confirm('Vols esborrar les respostes d\'esta fitxa?'))return;st.ans={};st.pt={};save();location.reload()};
 }
 
-const numv=s=>{s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(',', '.');if(s===''||isNaN(+s))return null;return +s};
+const numv=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–—]/g,'-').replace(',', '.');if(s===''||isNaN(+s))return null;return +s};
 function check(f,el){
  const ins=el.querySelectorAll('input,select');
  if(f.t==='frac'||f.t==='fracv'||f.t==='feq'){const a=numv(ins[0].value),b=numv(ins[1].value);if(a==null||b==null||b===0)return false;
