@@ -1,5 +1,5 @@
 // Fitxes de classe en PDF per unitat (alumne:unitat → carpeta).
-const CLASSE={'Emma:7':'fitxes-classe/1eso-u7-rectes-angles','Emma:6':'fitxes-classe/1eso-u6-proporcionalitat','Emma:5':'fitxes-classe/1eso-u5-algebra','Emma:4':'fitxes-classe/1eso-u4-decimals','Emma:2':'fitxes-classe/1eso-u2-enters','Emma:1':'fitxes-classe/1eso-u1-divisibilitat','Emma:3':'fitxes-classe/1eso-u3-fraccions'};
+const CLASSE={'Emma:8':'fitxes-classe/1eso-u8-triangles','Emma:7':'fitxes-classe/1eso-u7-rectes-angles','Emma:6':'fitxes-classe/1eso-u6-proporcionalitat','Emma:5':'fitxes-classe/1eso-u5-algebra','Emma:4':'fitxes-classe/1eso-u4-decimals','Emma:2':'fitxes-classe/1eso-u2-enters','Emma:1':'fitxes-classe/1eso-u1-divisibilitat','Emma:3':'fitxes-classe/1eso-u3-fraccions'};
 // Aplicació: perfils, unitats, sessions amb repetició espaiada, errades, teoria, informe.
 {
 const $=s=>document.querySelector(s);
