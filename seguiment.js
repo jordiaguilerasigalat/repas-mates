@@ -4,7 +4,7 @@
    - Panell «Pare»: demana la clau (també es comprova al full) i mostra visites, aparells nous i el detall per xiquet. */
 (function(){try{
 if(typeof window==='undefined'||typeof location==='undefined')return;
-var URLS='';// URL de l'aplicació web d'Apps Script (el full de Jordi). Buida = no s'envia res i no es demana PIN.
+var URLS='https://script.google.com/macros/s/AKfycbx2Mx1J1Xz_gpoNf2t8CRVxCIcQJkqs8KSv1Ldg41G0ojtsgkVwsuWeM7obTnPwTRbO/exec';// URL de l'aplicació web d'Apps Script (el full de Jordi). Buida = no s'envia res i no es demana PIN.
 var APP=location.pathname.indexOf('mates')>=0?'mates':'llengues';
 var PROTEGITS=['Marc','Emma'];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
