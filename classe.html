@@ -46,11 +46,20 @@ rect.pt{cursor:pointer}
 .tag{font-size:.9rem;color:var(--mute)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media print{.bar,.noprint{display:none}}
+.scratch{position:fixed;left:0;top:0;width:400px;height:400px;z-index:70;background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.stool .grip{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 10px;border-radius:10px;background:#eef1f8;white-space:nowrap}.stool .grip:active{background:#dde3f2}
+.rz{position:absolute;bottom:0;width:30px;height:30px;touch-action:none;z-index:2}.rz.r{right:0;cursor:nwse-resize;background:linear-gradient(135deg,transparent 55%,#8f98b8 55%)}.rz.l{left:0;cursor:nesw-resize;background:linear-gradient(225deg,transparent 55%,#8f98b8 55%)}
+body.sc-dr main,body.sc-dr .bar{padding-right:var(--scw)}body.sc-db main{padding-bottom:var(--sch)!important}.scratch.drag{opacity:.92}
+.scratch[hidden]{display:none}.stool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:2px solid #e4e6ef;color:#1d2033}
+.sb{min-height:40px;min-width:40px;padding:4px 10px;border-radius:10px;border:2px solid #dfe3ee;background:#f2f5fb;color:#1d2033;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}.sb.on{border-color:#1d2033}.sb i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}
+#scClose{margin-left:auto}#scCanvas{flex:1;width:100%;touch-action:none;cursor:crosshair;background:#fff;background-image:linear-gradient(#dfe7f5 1px,transparent 1px),linear-gradient(90deg,#dfe7f5 1px,transparent 1px);background-size:24px 24px;border-radius:0}
+@media print{.scratch{display:none!important}}
 </style>
 </head>
 <body>
 <main id="app"><p>Carregant…</p></main>
 <div class="bar" id="bar" hidden></div>
+<div class="scratch" id="scratch" hidden><div class="stool"><b class="grip" id="scGrip" title="Arrossega per a moure">✥ Borrador</b><button type="button" class="sb on" data-tool="pen" style="--k:#1d2033">Llapis</button><button type="button" class="sb" data-col="#1d2033" aria-label="Negre"><i style="background:#1d2033"></i></button><button type="button" class="sb" data-col="#1f5fbf" aria-label="Blau"><i style="background:#1f5fbf"></i></button><button type="button" class="sb" data-col="#cc0000" aria-label="Roig"><i style="background:#cc0000"></i></button><button type="button" class="sb" data-col="#1d8a4e" aria-label="Verd"><i style="background:#1d8a4e"></i></button><button type="button" class="sb" data-tool="eraser">Goma</button><button type="button" class="sb" id="scClear">Esborra-ho tot</button><button type="button" class="sb" id="scDock" title="Torna-la al seu lloc">⇥ Al costat</button><button type="button" class="sb" id="scClose">Tanca ✕</button></div><canvas id="scCanvas"></canvas><span class="rz l" data-rz="l" title="Canvia la mida"></span><span class="rz r" data-rz="r" title="Canvia la mida"></span></div>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -94,7 +103,7 @@ function sheet(D,F){
     h+=`<div class="card" data-k="${key}"><div class="q"><span class="num">${ii+1}.</span>${it.q}</div><div class="fields">${it.f.map((f,fi)=>fieldHTML(f,key+'.'+fi)).join('')}</div><div class="sol"><b>Solució:</b> ${it.s}</div></div>`})})});
  $('#app').innerHTML=h;
  const bar=$('#bar');bar.hidden=false;
- bar.innerHTML=`<span class="score" id="sc"></span><button class="btn" id="chk">Corregeix</button><button class="btn alt" id="solAll">Mostra totes les solucions</button><button class="btn alt" id="clr">Torna a començar</button><a class="btn alt" href="index.html" style="text-decoration:none">← Torna</a>`;
+ bar.innerHTML=`<span class="score" id="sc"></span><button class="btn alt" id="scBtn">✏️ Borrador</button><button class="btn" id="chk">Corregeix</button><button class="btn alt" id="solAll">Mostra totes les solucions</button><button class="btn alt" id="clr">Torna a començar</button><a class="btn alt" href="index.html" style="text-decoration:none">← Torna</a>`;
  const st=mine[F.id]=mine[F.id]||{};
  // restaura respostes i pintats
  const A=st.ans||{};
@@ -105,6 +114,7 @@ function sheet(D,F){
   const pt={};document.querySelectorAll('.card').forEach(c=>{const on=[...c.querySelectorAll('rect.pt')].map((r,i)=>r.getAttribute('fill')==='#d9534f'?i:-1).filter(i=>i>=0);if(on.length)pt[c.dataset.k]=on});st.pt=pt;save()};
  $('#app').addEventListener('input',persist);$('#app').addEventListener('change',persist);
  $('#app').addEventListener('click',e=>{const r=e.target.closest('rect.pt');if(!r)return;r.setAttribute('fill',r.getAttribute('fill')==='#d9534f'?'white':'#d9534f');persist()});
+ $('#scBtn').onclick=()=>{$('#scratch').hidden?scOpen():scHide()};
  const showScore=()=>{if(st.last!=null)$('#sc').innerHTML=`Nota: ${fmt(st.last)}${st.best!=null?` · millor: ${fmt(st.best)}`:''}`};showScore();
  $('#chk').onclick=()=>{let ok=0,n=0;
   for(const [key,it] of all){const card=document.querySelector(`.card[data-k="${key}"]`);let good=0;
@@ -117,6 +127,33 @@ function sheet(D,F){
  $('#clr').onclick=()=>{if(!confirm('Vols esborrar les respostes d\'esta fitxa?'))return;st.ans={};st.pt={};save();location.reload()};
 }
 
+/* paper de borrador (el mateix que a la resta de la web) */
+/* paper de borrador: dibuixar amb el ratolí, el dit o el llapis */
+const SC={tool:'pen',col:'#1d2033',ctx:null,key:null,w:0,h:0,g:(()=>{try{return JSON.parse(localStorage.getItem('mates-scg'))}catch(_){return null}})()};
+function scLayout(){const el=$('#scratch');if(el.hidden)return;const vw=document.documentElement.clientWidth,a=document.querySelector('#bar'),ab=a&&getComputedStyle(a).display!=='none'?a.getBoundingClientRect().height:0,vh=innerHeight-ab;let g=SC.g?{...SC.g}:null,dock=null;
+ if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.42,220));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
+ g.w=Math.max(220,Math.min(g.w,vw-8));g.h=Math.max(180,Math.min(g.h,vh-8));g.x=Math.max(0,Math.min(g.x,vw-g.w));g.y=Math.max(0,Math.min(g.y,vh-g.h));SC.cur=g;
+ Object.assign(el.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});const b=document.body;b.classList.toggle('sc-dr',dock==='r');b.classList.toggle('sc-db',dock==='b');b.style.setProperty('--scw',(g.w+14)+'px');b.style.setProperty('--sch',(g.h+20)+'px');$('#scDock').hidden=!SC.g;scSize()}
+function scSize(){const c=$('#scCanvas'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(W===c.width&&H===c.height)return;
+ const old=c.width?c.toDataURL():null;c.width=W;c.height=H;SC.ctx=c.getContext('2d');SC.ctx.lineCap='round';SC.ctx.lineJoin='round';if(old){const im=new Image();im.onload=()=>SC.ctx.drawImage(im,0,0);im.src=old}}
+function scOpen(){$('#scratch').hidden=false;document.body.classList.add('sc-open');scLayout()}
+function scReset(){SC.key=null;scHide()}
+function scHide(){$('#scratch').hidden=true;document.body.classList.remove('sc-open','sc-dr','sc-db')}
+(function(){const c=$('#scCanvas');let on=false,last=null;const pt=e=>{const r=c.getBoundingClientRect(),dpr=c.width/r.width;return[(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr]};
+ c.addEventListener('pointerdown',e=>{scSize();on=true;last=pt(e);try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();draw(e)});
+ const draw=e=>{if(!on)return;const p=pt(e),x=SC.ctx,dpr=window.devicePixelRatio||1;x.globalCompositeOperation=SC.tool==='eraser'?'destination-out':'source-over';x.strokeStyle=SC.col;x.lineWidth=(SC.tool==='eraser'?26:3)*dpr*(e.pointerType==='pen'&&e.pressure?(.6+e.pressure):1);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0]+.01,p[1]);x.stroke();last=p};
+ c.addEventListener('pointermove',draw);const up=()=>on=false;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ $('#scratch').addEventListener('click',e=>{const b=e.target.closest('.sb');if(!b)return;
+  if(b.dataset.tool){SC.tool=b.dataset.tool}if(b.dataset.col){SC.col=b.dataset.col;SC.tool='pen'}
+  document.querySelectorAll('#scratch [data-tool]').forEach(x=>x.classList.toggle('on',x.dataset.tool===SC.tool));
+  if(b.id==='scClear'&&SC.ctx){SC.ctx.globalCompositeOperation='source-over';SC.ctx.clearRect(0,0,c.width,c.height)}
+  if(b.id==='scClose')scHide();if(b.id==='scDock'){SC.g=null;localStorage.removeItem('mates-scg');scLayout()}});
+ {let st=null;const el=$('#scratch');const down=(e,m)=>{st={m,px:e.clientX,py:e.clientY,g:{...SC.cur}};try{e.target.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('drag');e.preventDefault()};
+  $('#scGrip').addEventListener('pointerdown',e=>down(e,'mv'));el.querySelectorAll('.rz').forEach(r=>r.addEventListener('pointerdown',e=>down(e,r.dataset.rz)));
+  const mv=e=>{if(!st)return;const dx=e.clientX-st.px,dy=e.clientY-st.py,g={...st.g};if(st.m==='mv'){g.x+=dx;g.y+=dy}else if(st.m==='r'){g.w+=dx;g.h+=dy}else{g.x+=dx;g.w-=dx;g.h+=dy;if(g.w<220){g.x-=220-g.w;g.w=220}}SC.g=g;scLayout()};
+  const up=()=>{if(!st)return;st=null;el.classList.remove('drag');try{localStorage.setItem('mates-scg',JSON.stringify(SC.cur))}catch(_){}};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+ window.addEventListener('resize',()=>{if(!$('#scratch').hidden)scLayout()})})();
 const numv=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–—]/g,'-').replace(',', '.');if(s===''||isNaN(+s))return null;return +s};
 function check(f,el){
  const ins=el.querySelectorAll('input,select');
