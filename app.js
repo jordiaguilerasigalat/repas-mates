@@ -1,5 +1,5 @@
 // Fitxes de classe en PDF per unitat (alumne:unitat → carpeta).
-const CLASSE={'Emma:3':'fitxes-classe/1eso-u3-fraccions'};
+const CLASSE={'Emma:1':'fitxes-classe/1eso-u1-divisibilitat','Emma:3':'fitxes-classe/1eso-u3-fraccions'};
 // Aplicació: perfils, unitats, sessions amb repetició espaiada, errades, teoria, informe.
 {
 const $=s=>document.querySelector(s);
