@@ -10,7 +10,11 @@ if(!S||!S.p)S={who:'Marc',plus:{},unit:{},p:{}};
 /* perfils extra (a banda de Marc i Emma): usen les unitats del curs triat */
 S.extra=S.extra||[];const BASES=Object.keys(UN);for(const x of S.extra)if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b];if(!UN[S.who])S.who=BASES[0];
 for(const w of Object.keys(UN))S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},S.p[w]||{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let lastReal=S.who;
+/* «Visitant» no guarda res: el seu progrés només viu mentre la pestanya està oberta */
+const save=()=>{try{let o=S;if(S.who!=='Visitant')lastReal=S.who;if(S.p.Visitant||S.who==='Visitant'){o=Object.assign({},S,{p:Object.assign({},S.p),who:lastReal});delete o.p.Visitant}localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const triat=()=>{try{return sessionStorage.getItem('rm-who')==='1'}catch(e){return false}};
+if(window.SEG)SEG.qui(()=>triat()?S.who:'');
 const P=()=>S.p[S.who];
 const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const GAP=[1,1,2,4,7,15,30];const GOAL=5;const weekNo=()=>Math.floor((today()+3)/7);
@@ -39,7 +43,7 @@ const gen=(k,seed,d)=>{const g=gOf(k);const R=M.rng(seed);R.d=d||dOf(k);return g
 
 /* ---------- capçalera i inici ---------- */
 function renderHead(){document.body.dataset.who=S.who;const ex=S.extra.some(x=>x.n===S.who);document.body.style.setProperty('--c',ex?'#7a3fb8':'');document.body.style.setProperty('--band',ex?'#6a34a3':'');if(!ex){document.body.style.removeProperty('--c');document.body.style.removeProperty('--band')}
- $('#who').innerHTML=Object.keys(UN).map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${esc(w)}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')+`<button class="chip" id="addWho" title="Afig una altra persona">+ Un altre</button>`;
+ $('#who').innerHTML=Object.keys(UN).filter(w=>w!=='Visitant'||S.who==='Visitant').map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${esc(w)}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')+`<button class="chip" id="addWho" title="Entra com a visitant">+ Visitant</button>`;
  $("#sub").textContent=UN[S.who].curs;
  $('#plus').checked=!!S.plus[S.who];$('#plusTxt').textContent=`Mostra també el nivell avançat (${UN[S.who].plus.nom.split('· ')[1]})`}
 function nextAction(){const p=P();if(p.saved)return['resume','Continua on ho vas deixar',`${p.saved.label} · exercici ${p.saved.i+1} de ${p.saved.list.length}`];
@@ -78,7 +82,7 @@ function askLeave(){$('#leave').hidden=false;$('#leave').scrollIntoView({block:'
 function saveSession(){if(!Q)return;if(Q.kind==='prob'&&Q.done&&Q.i===Q.list.length-1&&!ladderNext())return;const i=Q.done?Q.i+1:Q.i;if(i>=Q.list.length)return;
  P().saved={kind:Q.kind,arg:Q.arg,label:Q.label,list:Q.list,i,ok:Q.ok,miss:Q.miss,med0:[...Q.med0],when:Date.now()};save()}
 function resumeSession(){const sv=P().saved;if(!sv)return;delete P().saved;save();
- Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],label:sv.label,med0:new Set(sv.med0||[])};show('quiz');renderQ()}
+ Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],label:sv.label,t0:Date.now(),med0:new Set(sv.med0||[])};show('quiz');renderQ()}
 function leaveQuiz(keep){if(keep)saveSession();if(Q)Q.asked=true;$('#leave').hidden=true;goBack()}
 /* còpia del progrés en un fitxer */
 function exportData(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');const d=new Date();
@@ -110,7 +114,7 @@ function start(kind,arg){let list=[],label='';const d=today();
  else if(kind==='exam'){const u=findU(arg);const ks=shuf(skills(u));const ds=[1,1,1,2,2,2,2,3,3,3];list=ds.map((d,i)=>({k:ks[i%ks.length],s:rseed(),d}));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
- Q={kind,arg,list,i:0,ok:0,miss:[],label,med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
+ Q={kind,arg,list,i:0,ok:0,miss:[],label,t0:Date.now(),med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
 function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!$('#scratch').hidden)setTimeout(scOpen,0);if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
  if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
  $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'');
@@ -148,7 +152,7 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  const bad=v=>v!=null&&String(v).trim()&&isNaN(M.parse(v));const gv=Q.w.get();
  if((Q.pb.a.t==='num'&&bad(gv))||(Q.pb.a.t==='multi'&&gv.some(bad))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800.000 o 3,5).</b>';return}
  Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);it.r=ok;
- record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
+ record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb,g:givenTxt(pb.a,gv)});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');setTimeout(()=>beep(ok),0);
  fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
@@ -156,7 +160,8 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';
  if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}
  n.focus()}
-function finish(){const p=P(),d=new Date();if(Q.kind==='daily')p.dd=today();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
+function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.length,segons:(Date.now()-(Q.t0||Date.now()))/1000,errades:Q.miss.map(({it,pb,g})=>({p:gOf(it.k).n+': '+pb.q,r:g==null?'':String(g),c:M.show(pb.a)}))})}catch(e){}
+ const p=P(),d=new Date();if(Q.kind==='daily')p.dd=today();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
  const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();const r=Q.ok/Q.list.length;
  $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
  const lastIt=Q.list[Q.list.length-1],won=Q.kind==='prob'&&lastIt.r&&lastIt.d===3;if(Q.kind==='prob')$('#eScore').textContent=won?'🏆 Repte superat!':`Has arribat al nivell ${NIV[Math.max(...Q.list.map(x=>x.d))]}`;
@@ -279,7 +284,9 @@ function modal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;const i=
 function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
 /* 12. qui eres? (cada vegada que s'obri, si no s'ha demanat recordar-ho) */
 const COL={Marc:'#2e7d32',Emma:'#0f7f86'};
-function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">+ Un altre<small>afig un nom</small></button></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="whoKeep"> Recorda-ho en este aparell</label>`)}
+function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).filter(w=>w!=='Visitant').map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">Visitant<small>prova-la sense guardar res</small></button></div><p style="text-align:center;margin:10px 0 0"><button class="btn alt" id="segPare">Sóc el pare</button></p>`)}
+/* canviar de perfil: Marc i Emma demanen el PIN (una vegada per pestanya) */
+function posaQui(n){const fes=()=>{S.who=n;save();try{sessionStorage.setItem('rm-who','1')}catch(x){}closeModal();renderHome();show('home');if(window.SEG)SEG.perfil(n)};if(window.SEG)SEG.porta(n,fes);else fes()}
 /* 13. PIN de pares: protegix l'informe, esborrar el progrés i recuperar còpies */
 let pinOK=false;
 function withPin(fn){if(pinOK)return fn();
@@ -291,7 +298,7 @@ function syncBar(){if(!Q||VIEW!=='quiz')return;const m=$('#abMain'),hb=$('#abHel
  if(Q.done){m.disabled=false;m.textContent=$('#next').textContent}else if(Q.w&&Q.w.auto){m.disabled=true;m.textContent='Tria una opció'}else{m.disabled=false;m.textContent='Comprova'}}
 new MutationObserver(()=>syncBar()).observe(document.getElementById('quiz'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 /* 11. dreceres de teclat (ordinador) */
-document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Enter'){const b=$('#pinGo')||$('#pinSet');if(b){e.preventDefault();b.click()}}if(e.key==='Escape')closeModal();return}
+document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Enter'){const b=$('#pinGo')||$('#pinSet');if(b){e.preventDefault();b.click()}}if(e.key==='Escape'&&!$('#mbox .who2')&&!$('#visitOk'))closeModal();return}
  if(VIEW!=='quiz'||!Q||e.ctrlKey||e.metaKey||e.altKey)return;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  if(Q.done&&(e.key==='Enter'||e.key===' ')&&!typing){e.preventDefault();$('#next').click();return}
  if(Q.done&&e.key==='Enter'&&typing){e.preventDefault();$('#next').click();return}
@@ -303,8 +310,8 @@ document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Ente
 $('#impF').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],[data-tu],[data-go],[data-pick]');if(!t)return;
  if(t.dataset.go){e.preventDefault();const el=document.getElementById(t.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});return}
- if(t.dataset.pick){S.who=t.dataset.pick;S.keepWho=$('#whoKeep').checked;save();closeModal();renderHome();show('home');return}
- if(t.dataset.w){S.who=t.dataset.w;save();renderHome();show('home');return}
+ if(t.dataset.pick){posaQui(t.dataset.pick);return}
+ if(t.dataset.w){if(t.dataset.w!==S.who)posaQui(t.dataset.w);return}
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
  if(t.dataset.xu){start('exam',t.dataset.xu);return}
  if(t.dataset.eu){start('err',t.dataset.eu);return}
@@ -316,9 +323,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'pinSet':{const v=$('#pin1').value.trim();if(!/^\d{4}$/.test(v)){$('#pinMsg').textContent='Han de ser 4 xifres.';break}S.pin=v;S.pinHint=$('#pinHint').value.trim();save();pinOK=true;closeModal();if(PINFN)PINFN();break}
   case'pinGo':{if($('#pin2').value.trim()===S.pin){pinOK=true;closeModal();if(PINFN)PINFN()}else{$('#pinMsg').textContent='PIN incorrecte.'+(S.pinHint?' Pista: '+S.pinHint:'');$('#pin2').value=''}break}
   case'pinCancel':closeModal();break;
-  case'addWho':modal(`<h2>Afig una persona</h2><p>Nom:</p><input id="nwName" maxlength="20" style="width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);font:inherit"><p>Curs:</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${BASES.map(b=>`<option value="${b}">${UN[b].curs} (com ${b})</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="nwOk">Afig</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="nwMsg"></p>`);break;
-  case'nwOk':{const n=$('#nwName').value.trim().replace(/[<>"&]/g,''),b=$('#nwBase').value;if(!n){$('#nwMsg').textContent='Escriu un nom.';break}if(UN[n]){$('#nwMsg').textContent='Ja hi ha algú amb este nom.';break}
-   S.extra.push({n,b});UN[n]=UN[b];S.p[n]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};S.who=n;save();closeModal();renderHome();show('home');break}
+  case'addWho':modal(`<h2>Visitant</h2><p>Pots provar la web lliurement. No es guarda el progrés.</p><p>Quin curs vols provar?</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${BASES.map(b=>`<option value="${b}">${UN[b].curs}</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="visitOk">Comença</button><button class="btn alt" id="visitBack">Torna</button></div>`);break;
+  case'visitBack':askWho();break;
+  case'segPare':if(window.SEG)SEG.panell();break;
+  case'visitOk':{const b=$('#nwBase').value;UN.Visitant=Object.assign({},UN[b],{curs:UN[b].curs+' · visitant'});S.p.Visitant={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};posaQui('Visitant');break}
   case'delWho':{const n=S.who;S.extra=S.extra.filter(x=>x.n!==n);delete S.p[n];delete UN[n];S.who=BASES[0];save();renderHome();show('home');break}
   case'scratchBtn':case'abScratch':$('#scratch').hidden?scOpen():scHide();break;
   case'rsPrint':window.print();break;case'rsBack':goBack();break;
@@ -344,7 +352,7 @@ document.addEventListener('change',e=>{if(e.target.id==='plus'){S.plus[S.who]=e.
 document.addEventListener('keydown',e=>{if(!$('#quiz').hidden&&Q&&Q.done&&e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#next').click()}
  if(!$('#quiz').hidden&&Q&&!Q.done&&Q.w&&Q.w.auto&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}});
 
-applyOpt();renderHome();show('home');if(!S.keepWho)askWho();
+applyOpt();renderHome();show('home');if(!triat()&&location.hash!=='#prova')askWho();
 const APPV=document.querySelector('meta[name=app-version]').content;
 {const u=document.querySelector('meta[name=app-updated]');const d=u&&u.content?new Date(u.content):null;if(d&&!isNaN(d)){const f=new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);$('#updAt').textContent='Última actualització: '+f.replace(',',' a les')}}
 async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV)$('#upd').hidden=false}catch(e){}}
