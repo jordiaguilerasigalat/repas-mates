@@ -123,13 +123,13 @@ add({id:'d_div',b:'Decimals',n:'Divisió de decimals',
   return{q:`Calcula: <b>${fmt(D)} : ${fmt(d)}</b>`,a:{t:'num',v:q},st:[`Multipliquem els dos per ${fmt(10**k)}: ${fmt(M.rnd(D*10**k))} : ${fmt(M.rnd(d*10**k))}`,`= <b>${q}</b>`]}}});
 
 add({id:'d_estima',b:'Decimals',n:'Estimacions amb decimals',
- th:['Arredonix a les unitats (o desenes) i calcula de cap.','19,8 × 5,1 ≈ 20 × 5 = 100.'],
+ th:['Arrodonix a les unitats (o desenes) i calcula de cap.','19,8 × 5,1 ≈ 20 × 5 = 100.'],
  g(R){const a=R.i(2,30)+R.p([-.2,-.1,.1,.2,.3]),b=R.i(2,9)+R.p([-.1,.1,.2]),e=Math.round(a)*Math.round(b);
   return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${fmt(b)}</b>?`,a:mc(R,fmt(e),[fmt(e*10),fmt(e/10),fmt(Math.round(a)+Math.round(b))]),st:[`${fmt(a)} ≈ ${Math.round(a)} i ${fmt(b)} ≈ ${Math.round(b)}`,`${Math.round(a)} × ${Math.round(b)} = <b>${e}</b> (exacte: ${fmt(M.rnd(a*b))}).`]}}});
 
 /* ----- percentatges i proporcionalitat ----- */
 add({id:'p_percent',b:'Percentatges',n:'Percentatges',
- th:['Un percentatge és una fracció de denominador 100: 25 % = 25/100.','Per a calcular el % d\'una quantitat: multiplica per el % i dividix entre 100. 30 % de 80 = 80 × 30 : 100 = 24.','Fàcils: 50 % = la meitat; 25 % = la quarta part; 10 % = dividir entre 10; 75 % = tres quartes parts.'],
+ th:['Un percentatge és una fracció de denominador 100: 25 % = 25/100.','Per a calcular el % d\'una quantitat: multiplica pel % i dividix entre 100. 30 % de 80 = 80 × 30 : 100 = 24.','Fàcils: 50 % = la meitat; 25 % = la quarta part; 10 % = dividir entre 10; 75 % = tres quartes parts.'],
  g(R,L){const p=R.p(R.d===1?[10,25,50]:L==='M'&&R.d===2?[10,20,25,50,75,5]:[5,12,15,16,30,35,40,60,65,80,95]),N=R.i(2,L==='M'?40:90)*(100/M.gcd(p,100));const v=N*p/100;
   if((L!=='M'&&R.d>1&&R.ch(.35))||(R.d===3&&R.ch(.5))){return{q:`El ${p} % d'un nombre és <b>${fmt(v)}</b>. Quin és el nombre?`,a:{t:'num',v:N},st:[`L'1 % és ${fmt(v)} : ${p} = ${fmt(v/p)}.`,`El 100 % és ${fmt(v/p)} × 100 = <b>${fmt(N)}</b>.`]}}
   return{q:`Calcula el <b>${p} %</b> de <b>${fmt(N)}</b>`,a:{t:'num',v},st:[`${fmt(N)} × ${p} : 100`,`= ${fmt(N*p)} : 100 = <b>${fmt(v)}</b>`]}}});

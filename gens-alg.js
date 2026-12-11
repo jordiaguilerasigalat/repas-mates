@@ -42,9 +42,9 @@ const NOMS=['Pau','Laia','Joan','Aina','Vicent','Neus','Àlex','Carla','Hugo','M
 add({id:'e_mitjana',b:'Estadística',n:'Mitjana, moda, mediana i rang',
  th:['<b>Mitjana</b>: suma totes les dades i dividix entre quantes n\'hi ha.','<b>Moda</b>: la dada que més es repetix.','<b>Mediana</b>: la del mig, després d\'ordenar-les (si n\'hi ha dos al mig, la mitjana de les dos).','<b>Rang</b>: la més gran menys la més menuda.'],
  g(R,L){const k=R.i(0,L==='M'?1:3),n=R.d===1?R.i(3,5):R.d===3?R.i(8,11):R.i(5,8);let d;
-  if(k===0){d=Array.from({length:n},()=>R.i(2,10));const s=d.reduce((a,b)=>a+b,0);const rem=s%n;if(rem)d[0]+=n-rem;const S=d.reduce((a,b)=>a+b,0);
+  if(k===0){d=Array.from({length:n},()=>R.i(2,10));const s=d.reduce((a,b)=>a+b,0);const rem=s%n;if(rem){let k=n-rem,i=0;while(k>0){if(d[i%n]<10){d[i%n]++;k--}i++}}const S=d.reduce((a,b)=>a+b,0);
    return{q:`Notes d'un examen: <b>${d.join(', ')}</b>. Quina és la <b>mitjana</b>?`,a:{t:'num',v:S/n},st:[`Suma: ${d.join(' + ')} = ${S}`,`${S} : ${n} = <b>${fmt(S/n)}</b>`]}}
-  if(k===1){const m=R.i(1,9);d=R.sh([m,m,m,...Array.from({length:n-3},()=>R.i(0,9))]);const cnt={};d.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx);if(modes.length>1)return this.g(R,L);
+  if(k===1){const m=R.i(0,4);d=R.sh([m,m,m,...Array.from({length:Math.max(3,n-3)},()=>R.i(0,4))]);const cnt={};d.forEach(v=>cnt[v]=(cnt[v]||0)+1);const mx=Math.max(...Object.values(cnt));const modes=Object.keys(cnt).filter(k=>cnt[k]===mx);if(modes.length>1)return this.g(R,L);
    return{q:`Germans que tenen els alumnes de classe: <b>${d.join(', ')}</b>. Quina és la <b>moda</b>?`,a:{t:'num',v:+modes[0]},st:[`Comptem quantes vegades apareix cada dada: ${Object.keys(cnt).map(k=>`${k}→${cnt[k]}`).join(', ')}`,`La que més es repetix: <b>${modes[0]}</b>`]}}
   if(k===2){d=Array.from({length:n%2?n:n+1},()=>R.i(1,30));const o=d.slice().sort((a,b)=>a-b),md=o[(o.length-1)/2];
    return{q:`Calcula la <b>mediana</b> de: ${d.join(', ')}`,a:{t:'num',v:md},st:[`Ordenem: ${o.join(', ')}`,`La del mig (posició ${(o.length+1)/2}): <b>${md}</b>`]}}
@@ -59,18 +59,18 @@ add({id:'e_freq',b:'Estadística',n:'Freqüències',
 
 add({id:'e_grafic',b:'Estadística',n:'Llegir gràfics',
  th:['<b>Gràfic de barres</b>: l\'altura de cada barra és la quantitat.','<b>Gràfic lineal</b>: mostra com canvia una dada (per exemple, amb el temps).','<b>Gràfic de sectors</b>: cada tros és una part del total (el cercle sencer és el 100 %).','Llig bé el títol, els eixos i la graduació (de quant en quant va).'],
- g(R){const k=R.i(0,2);
-  if(k===0){const labs=R.sh(['pomes','peres','plàtans','taronges','raïm','maduixes']).slice(0,R.i(4,5)),vals=labs.map(()=>R.i(1,12)*2);const[i,j]=R.sh([...labs.keys()]).slice(0,2);const t=R.i(0,1);
+ g(R,L){const k=R.i(0,2);
+  if(k===0){const labs=R.sh(['pomes','peres','plàtans','taronges','raïm','maduixes']).slice(0,R.i(4,5)),vals=labs.map(()=>R.i(1,12)*2);let[i,j]=R.sh([...labs.keys()]).slice(0,2);if(L==='M'&&vals[i]<vals[j])[i,j]=[j,i];const t=R.i(0,1);
    if(t===0)return{q:`Fruita venuda en una fruiteria (kg). Quants kg més de <b>${labs[i]}</b> que de <b>${labs[j]}</b>?${vals[i]<vals[j]?' (si n\'hi ha menys, posa-ho en negatiu)':''}`,fig:M.bars(labs,vals),a:{t:'num',v:vals[i]-vals[j]},st:[`${labs[i]}: ${vals[i]} kg; ${labs[j]}: ${vals[j]} kg`,`${vals[i]} − ${vals[j]} = <b>${fmt(vals[i]-vals[j])}</b>`]};
    return{q:'Fruita venuda en una fruiteria (kg). Quants kg s\'han venut en total?',fig:M.bars(labs,vals),a:{t:'num',v:vals.reduce((a,b)=>a+b,0),u:'kg'},u:'kg',st:[`Llegim cada barra: ${vals.join(' + ')}`,`= <b>${vals.reduce((a,b)=>a+b,0)} kg</b>`]}}
   if(k===1){const labs=['dl','dt','dc','dj','dv','ds','dg'],vals=labs.map(()=>R.i(10,30));const mx=Math.max(...vals),i=vals.indexOf(mx);
    return{q:'Temperatura màxima (°C) cada dia de la setmana. Quina diferència hi ha entre el dia més calent i el més fred?',fig:M.lineG(labs,vals),a:{t:'num',v:mx-Math.min(...vals),u:'°C'},u:'°C',st:[`Màxima: ${mx} °C (${labs[i]}); mínima: ${Math.min(...vals)} °C`,`${mx} − ${Math.min(...vals)} = <b>${mx-Math.min(...vals)} °C</b>`]}}
   const pc=R.p([[50,25,25],[50,25,12.5,12.5],[25,25,50]]),labs=R.sh(['autobús','a peu','cotxe','bici']).slice(0,pc.length),N=R.i(2,10)*8,i=R.i(0,pc.length-1);
-  return{q:`Com van a l'escola els <b>${N}</b> alumnes d'un col·legi. Quants hi van en <b>${labs[i]}</b>?`,fig:M.sectors(labs,pc),a:{t:'num',v:N*pc[i]/100},st:[`El sector de ${labs[i]} és ${pc[i]===50?'la meitat':pc[i]===25?'la quarta part':'la huitena part'} del cercle (${fmt(pc[i])} %).`,`${fmt(pc[i])} % de ${N} = <b>${fmt(N*pc[i]/100)}</b>`]}}});
+  return{q:`Com van a l'escola els <b>${N}</b> alumnes d'un col·legi. Quants hi van ${labs[i]==='a peu'?'':'en '}<b>${labs[i]}</b>?`,fig:M.sectors(labs,pc),a:{t:'num',v:N*pc[i]/100},st:[`El sector de ${labs[i]} és ${pc[i]===50?'la meitat':pc[i]===25?'la quarta part':'la huitena part'} del cercle (${fmt(pc[i])} %).`,`${fmt(pc[i])} % de ${N} = <b>${fmt(N*pc[i]/100)}</b>`]}}});
 
 add({id:'e_prob',b:'Probabilitat',n:'Probabilitat',
  th:['Un experiment és <b>aleatori</b> si no podem saber el resultat abans.','Succés <b>segur</b> (sempre passa), <b>impossible</b> (mai), <b>possible</b>.','<b>Regla de Laplace</b>: probabilitat = casos favorables / casos possibles. Va de 0 (impossible) a 1 (segur).'],
- g(R,L){const r=R.i(1,8),b=R.i(1,8),v=R.i(0,6),T=r+b+v;const k=L==='M'?R.i(0,1):R.i(0,2);const bag=`<b>${r}</b> boles roges, <b>${b}</b> blaves i <b>${v}</b> verdes`;
+ g(R,L){const r=R.i(1,8),b=R.i(1,8),v=R.i(1,6),T=r+b+v;const k=L==='M'?R.i(0,1):R.i(0,2);const bag=`<b>${r}</b> ${r===1?'bola roja':'boles roges'}, <b>${b}</b> ${b===1?'blava':'blaves'} i <b>${v}</b> ${v===1?'verda':'verdes'}`;
   if(k===0){const opts=[['roja',r],['blava',b],['verda',v]];const mx=opts.reduce((a,c)=>c[1]>a[1]?c:a);if(opts.filter(o=>o[1]===mx[1]).length>1)return this.g(R,L);
    return{q:`En una bossa hi ha ${bag}. Quin color és <b>més probable</b> traure?`,a:{t:'mc',o:['roja','blava','verda'],i:['roja','blava','verda'].indexOf(mx[0])},st:[`Hi ha més boles de color ${mx[0]} (${mx[1]}).`,`És més probable traure-la <b>${mx[0]}</b>.`]}}
   if(k===1){const c=R.p([['roja',r],['blava',b]]);return{q:`En una bossa hi ha ${bag}. Quina és la probabilitat de traure una bola <b>${c[0]}</b>?`,a:{t:'frac',n:c[1],d:T},st:[`Casos favorables: ${c[1]}. Casos possibles: ${T}.`,`P = <b>${F(c[1],T)}</b>`]}}
@@ -133,6 +133,6 @@ add({id:'pr_equacio',b:'Problemes',n:'Problemes amb equacions',
 add({id:'pr_prop',b:'Problemes',n:'Problemes de proporcionalitat',
  th:['Comprova que les magnituds són directament proporcionals (el doble → el doble).','Reduïx a la unitat o fes una regla de tres.'],
  g(R){const k=R.i(0,1);
-  if(k===0){const p=R.i(2,6),g=R.i(2,5)*50,P=R.i(p+1,12);return{q:`Una recepta per a <b>${p} persones</b> porta <b>${g} g</b> de farina. Quanta farina caldrà per a <b>${P} persones</b>?`,a:{t:'num',v:M.rnd(g*P/p),tol:.01,u:'g'},u:'g',st:[`Per persona: ${g} : ${p} = ${fmt(g/p)} g`,`Per a ${P}: ${fmt(g/p)} × ${P} = <b>${fmt(M.rnd(g*P/p))} g</b>`]}}
+  if(k===0){const p=R.i(2,6),g=p*R.p([25,40,50,60,75,100]),P=R.i(p+1,12);return{q:`Una recepta per a <b>${p} persones</b> porta <b>${g} g</b> de farina. Quanta farina caldrà per a <b>${P} persones</b>?`,a:{t:'num',v:M.rnd(g*P/p),tol:.01,u:'g'},u:'g',st:[`Per persona: ${g} : ${p} = ${fmt(g/p)} g`,`Per a ${P}: ${fmt(g/p)} × ${P} = <b>${fmt(M.rnd(g*P/p))} g</b>`]}}
   const e=R.p([100,200,500,1000]),c=R.i(2,15),km=c*e/1000;return{q:`En un plànol a escala <b>1:${fmt(e*100)}</b>, dos pobles estan a <b>${c} cm</b>. Quina és la distància real en <b>km</b>?`,a:{t:'num',v:km,u:'km'},u:'km',st:[`1 cm del plànol = ${fmt(e*100)} cm reals.`,`${c} × ${fmt(e*100)} = ${fmt(c*e*100)} cm = <b>${fmt(km)} km</b>`]}}});
 })();

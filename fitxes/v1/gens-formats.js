@@ -20,7 +20,7 @@ add({id:'vf_nat',b:'Vertader o fals',n:'Vertader o fals: nombres i operacions',
   ()=>{const d=R.i(12,60),q=R.i(11,99),r=R.i(0,d-1),D=d*q+r,ok=R.ch(.5),rr=ok?r:(r+R.i(1,d-1))%d;
    return[`En la divisió ${fmt(D)} : ${d}, el residu és ${rr}.`,ok,`${d} × ${q} = ${fmt(d*q)} i ${fmt(D)} − ${fmt(d*q)} = ${r}.`]},
   ()=>{const a=R.i(2,9),ok=R.ch(.5),e=R.i(2,4),v=ok?a**e:a*e;return[`${pw(a,e)} = ${v}`,ok||a**e===a*e,`${pw(a,e)} = ${Array(e).fill(a).join(' × ')} = ${a**e}. No és ${a} × ${e}.`]},
-  ()=>{const ok=R.ch(.5),n=R.i(2,9)*1000+R.i(0,999);const x=ok?R.p([1,2,5,10]):R.p([3,7]);return[`${fmt(n)}${x===10?'0':''} és divisible per ${x}${x===10?'':''}.`,(+(String(n)+(x===10?'0':'')))%x===0,`${fmt(+(String(n)+(x===10?'0':'')))} : ${x} dóna residu ${(+(String(n)+(x===10?'0':'')))%x}.`]}])}});
+  ()=>{const ok=R.ch(.5),n=R.i(2,9)*1000+R.i(0,999);const x=ok?R.p([1,2,5,10]):R.p([3,7]);return[`${fmt(n)}${x===10?'0':''} és divisible per ${x}${x===10?'':''}.`,(+(String(n)+(x===10?'0':'')))%x===0,`${fmt(+(String(n)+(x===10?'0':'')))} : ${x} dona residu ${(+(String(n)+(x===10?'0':'')))%x}.`]}])}});
 
 add({id:'vf_divis',b:'Vertader o fals',n:'Vertader o fals: divisibilitat i potències',
  th:['a<sup>0</sup> = 1 (si a ≠ 0) i a<sup>1</sup> = a.','Un nombre és primer si només té dos divisors: 1 i ell mateix.','Si un nombre és divisible per 6, ho és per 2 i per 3; però si és divisible per 4, no té per què ser-ho per 8.'],
@@ -30,7 +30,7 @@ add({id:'vf_divis',b:'Vertader o fals',n:'Vertader o fals: divisibilitat i potè
   ()=>{const a=R.i(2,7),m=R.i(5,9),n=R.i(2,4),ok=R.ch(.5);return[`${pw(a,m)} : ${pw(a,n)} = ${pw(a,ok?m-n:Math.round(m/n))}`,ok||m-n===Math.round(m/n),`En la divisió de potències de la mateixa base es <b>resten</b> els exponents: ${pw(a,m-n)}.`]},
   ()=>{const p=R.p([23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]),c=R.p([21,27,33,39,49,51,57,63,69,77,81,87,91,93]),ok=R.ch(.5),n=ok?p:c;
    return[`${n} és un nombre primer.`,M.prime(n),M.prime(n)?`${n} només és divisible per 1 i per ${n}.`:`${n} = ${M.fstr?M.fstr(n):M.factor(n).join(' · ')}, té més divisors.`]},
-  ()=>{const a=R.i(2,12)*R.p([2,3,5]),b=R.i(2,12)*R.p([2,3,5]),g=M.gcd(a,b),ok=R.ch(.5),v=ok?g:R.p([g*2,a*b/g,1,g+1]);return[`mcd(${a}, ${b}) = ${v}`,v===g,`Els divisors comuns més gran de ${a} i ${b} és ${g}.`]},
+  ()=>{const a=R.i(2,12)*R.p([2,3,5]),b=R.i(2,12)*R.p([2,3,5]),g=M.gcd(a,b),ok=R.ch(.5),v=ok?g:R.p([g*2,a*b/g,1,g+1]);return[`mcd(${a}, ${b}) = ${v}`,v===g,`El divisor comú més gran de ${a} i ${b} és ${g}.`]},
   ()=>{const T=R.p([['Si un nombre és divisible per 6, també ho és per 3.',true,'6 = 2 · 3, així que si un nombre és múltiple de 6 també ho és de 3.'],['Si un nombre és divisible per 4, també ho és per 8.',false,'Per exemple, 12 és divisible per 4 però no per 8.'],['Tots els nombres primers són senars.',false,'El 2 és primer i és parell.'],['L\'1 és un nombre primer.',false,'L\'1 només té un divisor; els primers en tenen exactament dos.'],['Un nombre acabat en 0 és divisible per 2, per 5 i per 10.',true,'Si acaba en 0 és múltiple de 10 = 2 · 5.'],['Si la suma de les xifres és múltiple de 3, el nombre és divisible per 3.',true,'És el criteri de divisibilitat del 3.']]);return T},
   ()=>{const n=R.i(100,999)*10+R.i(0,9),s=String(n).split('').reduce((x,y)=>x+ +y,0),k=R.p([3,9]);return[`${fmt(n)} és divisible per ${k}.`,n%k===0,`Suma de xifres: ${String(n).split('').join(' + ')} = ${s}, que ${s%k===0?'sí':'no'} és múltiple de ${k}.`]}])}});
 
@@ -149,14 +149,14 @@ add({id:'z_pot01',b:'Potències',n:'Potències d\'exponent 0 i 1',
 add({id:'fl_flaix',b:'Càlcul mental',n:'Activitat flaix (càlcul ràpid)',
  th:['Són càlculs per a fer de cap, ràpid.','× 10, 100, 1.000: afig zeros o mou la coma. : 10, 100: lleva zeros o mou la coma a l\'esquerra.','Doble: × 2. Meitat: : 2. Per a sumar 99, suma 100 i resta 1.'],
  g(R,L){const pool=L==='M'||L==='P'?[
-  ()=>{const n=R.i(12,999),k=R.p([10,100,1000]);return{l:`${fmt(n)} × ${fmt(k)}`,v:n*k,s:`afegim ${String(k).length-1} zeros`}},
-  ()=>{const n=R.i(2,99)*100,k=R.p([10,100]);return{l:`${fmt(n)} : ${k}`,v:n/k,s:`llevem ${String(k).length-1} zeros`}},
+  ()=>{const n=R.i(12,999),k=R.p([10,100,1000]);return{l:`${fmt(n)} × ${fmt(k)}`,v:n*k,s:`afegim ${String(k).length-1} zero${k>10?'s':''}`}},
+  ()=>{const n=R.i(2,99)*100,k=R.p([10,100]);return{l:`${fmt(n)} : ${k}`,v:n/k,s:`llevem ${String(k).length-1} zero${k>10?'s':''}`}},
   ()=>{const n=R.i(13,499);return{l:`Doble de ${n}`,v:2*n,s:`${n} + ${n}`}},
   ()=>{const n=R.i(7,250)*2;return{l:`Meitat de ${n}`,v:n/2,s:`${n} : 2`}},
   ()=>{const n=R.i(101,899);return{l:`${n} + 99`,v:n+99,s:`${n} + 100 − 1`}},
   ()=>{const n=R.i(12,88)*2;return{l:`${n} × 5`,v:n*5,s:`${n} × 10 : 2`}},
   ()=>{const n=R.i(1,99)*10;return{l:`${fmt(1000-n)} + ? = 1.000`,v:n,s:`complementari fins a 1.000`}},
-  ()=>{const n=R.i(11,99)/10,k=R.p([10,100]);return{l:`${fmt(n)} × ${k}`,v:M.rnd(n*k),s:`movem la coma ${String(k).length-1} llocs`}}]:[
+  ()=>{const n=R.i(11,99)/10,k=R.p([10,100]);return{l:`${fmt(n)} × ${k}`,v:M.rnd(n*k),s:`movem la coma ${String(k).length-1} lloc${k>10?'s':''}`}}]:[
   ()=>{const a=R.i(2,15);return{l:`${a}<sup>2</sup>`,v:a*a,s:`${a} · ${a}`}},
   ()=>{const a=R.i(2,15);return{l:`√${a*a}`,v:a,s:`${a} · ${a} = ${a*a}`}},
   ()=>{const a=R.i(2,30);return{l:`${a}<sup>0</sup> + ${a}<sup>1</sup>`,v:1+a,s:`1 + ${a}`}},

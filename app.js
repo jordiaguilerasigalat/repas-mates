@@ -113,7 +113,7 @@ function start(kind,arg){let list=[],label='';const d=today();
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
  else if(kind==='exam'&&/^T\d$/.test(arg)){const i=+arg[1]-1,base=units().filter(u=>!u.plus&&+u.id>=i*4+1&&+u.id<=i*4+4);const pools=base.map(u=>shuf(skills(u)));const ds=[1,1,1,2,2,2,2,3,3,3];
   list=ds.map((d,j)=>{const pl=pools[j%pools.length];return{k:pl[Math.floor(j/pools.length)%pl.length],s:rseed(),d}});list=shuf(list).sort((a,b)=>a.d-b.d);label=`Examen · ${['1r','2n','3r'][i]} trimestre (unitats ${i*4+1}-${i*4+4})`}
- else if(kind==='exam'){const u=findU(arg);const ks=shuf(skills(u));const ds=[1,1,1,2,2,2,2,3,3,3];list=ds.map((d,i)=>({k:ks[i%ks.length],s:rseed(),d}));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
+ else if(kind==='exam'){const u=findU(arg);list=examList(skills(u));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
  Q={kind,arg,list,i:0,ok:0,miss:[],label,t0:Date.now(),med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
@@ -175,6 +175,12 @@ function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.le
  $('#again').textContent=Q.kind==='exam'?'Un altre examen':Q.kind==='prob'?'Un altre repte (problemes nous)':'Una altra ronda';$('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
  show('end')}
 
+/* examen d'unitat amb estructura fixa: 6 del nucli, 2 problemes, 1 de raonament i 1 de repàs */
+function examList(all){const P=/^(pr_|pg_|rv_|i_)/,Q=/^(vf_|te_)/,X=/^(fl_|s_|m_|nl_|b_|x_|n_ordtoca|f_ordtoca|f_pinta|g_pinta|g_compta)/;
+ const core=shuf(all.filter(k=>!P.test(k)&&!Q.test(k)&&!X.test(k))),prob=shuf(all.filter(k=>P.test(k))),rao=shuf(all.filter(k=>Q.test(k))),lt=shuf(all.filter(k=>X.test(k)));
+ const base=core.length?core:shuf(all),take=(a,i)=>(a.length?a:base)[i%(a.length||base.length)];
+ const L=[...[1,1,2,2,2,3].map((d,i)=>({k:take(base,i),d})),{k:take(prob,0),d:2},{k:take(prob,1),d:3},{k:take(rao,0),d:2},{k:take(lt.length?lt:base,lt.length?0:6),d:1}];
+ return L.map(x=>({k:x.k,s:rseed(),d:x.d})).sort((a,b)=>a.d-b.d)}
 /* ---------- teoria i exemples de la unitat ---------- */
 /* ---------- pàgina del tema: tot el que té a veure amb la unitat ---------- */
 const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de 800.000 val 800.000, no 8).','Arrodonir mirant una xifra que no toca: mira sempre la de just a la dreta.'],
@@ -193,7 +199,7 @@ const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de
  'Àlgebra':['Sumar termes que no són semblants (3x + 2 ≠ 5x).','No canviar el signe en passar un terme a l\'altre membre.'],
  'Estadística':['Oblidar dividir entre el nombre de dades per a fer la mitjana.','Confondre moda (la que més es repetix) i mitjana.'],
  'Probabilitat':['Posar els casos possibles dalt i els favorables baix.'],'Potències':['Fer a × n en compte de a · a · … (2³ no és 6).','Pensar que a⁰ = 0 (és 1).'],
- 'Vertader o fals':['Contestar sense comprovar-ho amb un exemple.'],"Troba l'error":['Mirar només el resultat final i no cada línia.']};
+ 'Vertader o fals':['Contestar sense comprovar-ho amb un exemple.'],'Raonament':['Calcular de seguida sense pensar primer si el resultat ha de ser gran o menut.'],"Troba l'error":['Mirar només el resultat final i no cada línia.']};
 function showResum(id){const u=findU(id);if(!u)return;const ks=skills(u);
  const hs=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
  $('#rsLabel').textContent=(u.plus?UN[S.who].plus.nom:'Unitat '+u.id)+' · Full resum';

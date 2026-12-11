@@ -98,8 +98,8 @@ add({id:'s_enters',b:'Nombres enters',n:'Marca tots els que complixen',
 const PLA='<p class="note" style="margin:6px 0 0">Pla: 1) Llig i subratlla les dades. 2) Què em pregunten? 3) Quines operacions faig? 4) Comprova que té sentit.</p>';
 add({id:'pg_compra',b:'Problemes',n:'Problema guiat: compres',
  th:['Resol per parts: cada casella és un pas del problema.'],
- g(R){const n=nm(R),a=R.i(2,R.d===3?9:5),pa=R.i(2,R.d===1?6:12)+(R.d===1?0:R.p([0,.5,.25])),b=R.i(1,3),pb=R.i(3,15),bill=R.p([20,50,100]),A=M.rnd(a*pa),T=M.rnd(A+b*pb);if(T>=bill)return this.g(R);
-  return{q:`${n} compra <b>${a} entrepans</b> a <b>${eur(pa)}</b> cada un i <b>${b} ${b>1?'sucs':'suc'}</b> a <b>${eur(pb)}</b>${b>1?' cada un':''}. Paga amb <b>${bill} €</b>.${PLA}`,a:multi([['1) Quant costen els entrepans? (€)',A,.001],['2) Quant costa tot? (€)',T,.001],['3) Quant li tornen? (€)',M.rnd(bill-T),.001]]),st:[`Entrepans: ${a} × ${fmt(pa)} = ${fmt(A)} €`,`Total: ${fmt(A)} + ${b} × ${pb} = ${fmt(T)} €`,`Canvi: ${bill} − ${fmt(T)} = <b>${fmt(M.rnd(bill-T))} €</b>`]}}});
+ g(R){const n=nm(R),a=R.i(2,R.d===3?9:5),pa=R.i(2,R.d===1?6:12)+(R.d===1?0:R.p([0,.5,.25])),b=R.i(1,3),pb=R.i(1,3)+(R.d===1?0:R.p([0,.5,.25])),bill=R.p([20,50,100]),A=M.rnd(a*pa),T=M.rnd(A+b*pb);if(T>=bill)return this.g(R);
+  return{q:`${n} compra <b>${a} entrepans</b> a <b>${eur(pa)}</b> cada un i <b>${b} ${b>1?'sucs':'suc'}</b> a <b>${eur(pb)}</b>${b>1?' cada un':''}. Paga amb <b>${bill} €</b>.${PLA}`,a:multi([['1) Quant costen els entrepans? (€)',A,.001],['2) Quant costa tot? (€)',T,.001],['3) Quant li tornen? (€)',M.rnd(bill-T),.001]]),st:[`Entrepans: ${a} × ${fmt(pa)} = ${fmt(A)} €`,`Total: ${fmt(A)} + ${b} × ${fmt(pb)} = ${fmt(T)} €`,`Canvi: ${bill} − ${fmt(T)} = <b>${fmt(M.rnd(bill-T))} €</b>`]}}});
 
 add({id:'pg_viatge',b:'Problemes',n:'Problema guiat: viatge',
  th:['Distància = velocitat × temps.'],
@@ -109,12 +109,12 @@ add({id:'pg_viatge',b:'Problemes',n:'Problema guiat: viatge',
 add({id:'pg_repartir',b:'Problemes',n:'Problema guiat: repartir',
  th:['Repartir en parts iguals és dividir. Pensa què fas amb el que sobra.'],
  g(R){const c=R.p([6,8,10,12]),g=R.i(3,R.d===3?9:6),per=R.i(4,R.d===3?15:9),tot=g*per*c+R.i(1,c-1)*(R.d===1?0:1);const caixes=Math.ceil(tot/c);
-  return{q:`Una escola té <b>${g} classes</b> de <b>${per} alumnes</b>. Cada alumne rep <b>${c} galetes</b>, i en sobren <b>${tot-g*per*c}</b>. Les galetes venen en paquets de <b>${c}</b>.${PLA}`,a:multi([['1) Quants alumnes hi ha?',g*per],['2) Quantes galetes hi ha en total?',tot],['3) Quants paquets calen (encara que un no estiga ple)?',caixes]]),st:[`${g} × ${per} = ${g*per} alumnes`,`${g*per} × ${c} + ${tot-g*per*c} = ${tot} galetes`,`${tot} : ${c} = ${Math.floor(tot/c)}${tot%c?` i en sobren ${tot%c} → cal un paquet més`:''} → <b>${caixes}</b>`]}}});
+  return{q:`Una escola té <b>${g} classes</b> de <b>${per} alumnes</b>. Cada alumne ha de rebre <b>${c} galetes</b>${tot>g*per*c?` i, a més, en volen <b>${tot-g*per*c}</b> per als mestres`:''}. Les galetes venen en paquets de <b>${c}</b>.${PLA}`,a:multi([['1) Quants alumnes hi ha?',g*per],['2) Quantes galetes calen en total?',tot],['3) Quants paquets calen (encara que un no estiga ple)?',caixes]]),st:[`${g} × ${per} = ${g*per} alumnes`,`${g*per} × ${c} + ${tot-g*per*c} = ${tot} galetes`,`${tot} : ${c} = ${Math.floor(tot/c)}${tot%c?` i en sobren ${tot%c} → cal un paquet més`:''} → <b>${caixes}</b>`]}}});
 
 add({id:'pg_fraccio',b:'Problemes',n:'Problema guiat: fraccions d\'un total',
  th:['Fracció d\'un nombre: dividix pel denominador i multiplica pel numerador.'],
  g(R){const b=R.p([3,4,5,6,8]),a=R.i(1,b-1),T=b*R.i(4,R.d===3?30:12),G=T/b*a;const c=R.p([2,3,4]),N=Math.round((T-G)/c)*c===T-G?(T-G):0;if(!N)return this.g(R);
-  return{q:`Una botiga té <b>${T} samarretes</b>. Ven ${F(a,b)} el dissabte. Les que queden les reparteix en <b>${c} prestatges</b> iguals.${PLA}`,a:multi([['1) Quantes ven el dissabte?',G],['2) Quantes en queden?',T-G],['3) Quantes en posa en cada prestatge?',(T-G)/c]]),st:[`${F(a,b)} de ${T} = ${T} : ${b} × ${a} = ${G}`,`${T} − ${G} = ${T-G}`,`${T-G} : ${c} = <b>${(T-G)/c}</b>`]}}});
+  return{q:`Una botiga té <b>${T} samarretes</b>. Ven ${F(a,b)} el dissabte. Les que queden les repartix en <b>${c} prestatges</b> iguals.${PLA}`,a:multi([['1) Quantes ven el dissabte?',G],['2) Quantes en queden?',T-G],['3) Quantes en posa en cada prestatge?',(T-G)/c]]),st:[`${F(a,b)} de ${T} = ${T} : ${b} × ${a} = ${G}`,`${T} − ${G} = ${T-G}`,`${T-G} : ${c} = <b>${(T-G)/c}</b>`]}}});
 
 add({id:'pg_percent',b:'Problemes',n:'Problema guiat: rebaixes',
  th:['Preu rebaixat = preu − descompte. Descompte = preu × % : 100.'],
@@ -124,7 +124,7 @@ add({id:'pg_percent',b:'Problemes',n:'Problema guiat: rebaixes',
 add({id:'pg_equacio',b:'Problemes',n:'Problema guiat: plantejar una equació',
  th:['1) Tria què és x. 2) Escriu l\'equació amb l\'enunciat. 3) Resol-la. 4) Comprova.'],
  g(R){const x=R.i(5,R.d===3?40:20),k=R.p([2,3,4]),s=R.i(3,R.d===3?30:12),n=nm(R);const tot=x+k*x+s;
-  return{q:`${n} té <b>x</b> cromos. La seua germana en té <b>${k} vegades</b> més i a més en té <b>${s}</b> de regal. Entre les dos en tenen <b>${tot}</b>.${PLA}`,a:multi([[`1) Si x = 10, quants cromos tindria la germana?`,k*10+s],['2) Quant val el coeficient de x en l\'equació (x + '+k+'x + '+s+' = '+tot+' → ?·x + '+s+' = '+tot+')?',1+k],[`3) Quants cromos té ${n} (x)?`,x]]),st:[`Germana: ${k}x + ${s}. Si x = 10: ${k*10+s}.`,`x + ${k}x + ${s} = ${tot} → ${1+k}x + ${s} = ${tot}`,`${1+k}x = ${tot-s} → x = <b>${x}</b>`]}}});
+  return{q:`${n} té <b>x</b> cromos. La seua germana en té <b>${['','','el doble','el triple','el quàdruple','el quíntuple','el séxtuple'][k]||k+' vegades els de '+n}</b> i, a més, <b>${s}</b> de regal. Entre ${n} i la seua germana en tenen <b>${tot}</b>.${PLA}`,a:multi([[`1) Si x = 10, quants cromos tindria la germana?`,k*10+s],['2) Quant val el coeficient de x en l\'equació (x + '+k+'x + '+s+' = '+tot+' → ?·x + '+s+' = '+tot+')?',1+k],[`3) Quants cromos té ${n} (x)?`,x]]),st:[`Germana: ${k}x + ${s}. Si x = 10: ${k*10+s}.`,`x + ${k}x + ${s} = ${tot} → ${1+k}x + ${s} = ${tot}`,`${1+k}x = ${tot-s} → x = <b>${x}</b>`]}}});
 
 /* ================= 5. problemes a cada unitat i dades que sobren o falten ================= */
 add({id:'pr_dades',b:'Problemes',n:'Dades que sobren o que falten',
@@ -217,11 +217,11 @@ const two=n=>String(n).padStart(2,'0');
 add({id:'r_llegir',b:'Temps',n:'Quina hora és? (rellotge de busques)',
  th:['L\'agulla curta marca les hores i la llarga els minuts. Cada número de l\'esfera són 5 minuts.'],
  g(R){const h=R.i(1,12),m=R.d===1?R.p([0,15,30,45]):R.d===2?R.i(0,11)*5:R.i(0,59);
-  return{q:'Quina hora marca el rellotge?',fig:M.clockSVG(h,m),a:multi([['Hores',h],['Minuts',m]]),st:[`L'agulla curta està ${m>=30?'passada de les':'a les'} ${h} → ${h} h`,`L'agulla llarga: ${m} minuts${m%5===0&&m?' ('+m/5+' números × 5)':''}`,`<b>${h}:${two(m)}</b>`]}}});
+  return{q:'Quina hora marca el rellotge?',fig:M.clockSVG(h,m),a:multi([['Hores',h],['Minuts',m]]),st:[`L'agulla curta està ${m>=30?(h===1?'passada de la':'passada de les'):(h===1?'a la':'a les')} ${h} → ${h} h`,`L'agulla llarga: ${m} minuts${m%5===0&&m?' ('+m/5+' números × 5)':''}`,`<b>${h}:${two(m)}</b>`]}}});
 
 add({id:'r_posar',b:'Temps',n:'Posa l\'hora en el rellotge',
  th:['Primer l\'agulla llarga (minuts): cada número són 5 minuts. Després la curta (hores).'],
- g(R){const h=R.i(1,12),m=R.d===1?R.p([0,30]):R.i(0,11)*5;const txt=m===0?`les ${h} en punt`:m===30?`les ${h} i mitja`:m===15?`les ${h} i quart`:m===45?`tres quarts per a les ${h%12+1}`:`les ${h}:${two(m)}`;
+ g(R){const h=R.i(1,12),m=R.d===1?R.p([0,30]):R.i(0,11)*5;const hh=x=>x===1?'la una':`les ${x}`;const txt=m===0?`${hh(h)} en punt`:m===30?`${hh(h)} i mitja`:m===15?`${hh(h)} i quart`:m===45?`tres quarts per a ${hh(h%12+1)}`:`${h===1?'la':'les'} ${h}:${two(m)}`;
   return{q:`Posa les agulles a <b>${txt}</b>.`,a:{t:'clock',h,m,ans:{h:h%12,m}},st:[`Minuts: ${m} → l'agulla llarga al ${m?m/5:12}.`,`Hores: l'agulla curta al ${h}${m?' (una mica passada)':''}.`]}}});
 
 add({id:'r_durada',b:'Temps',n:'Quant de temps ha passat?',
@@ -235,7 +235,7 @@ add({id:'r_calendari',b:'Temps',n:'El calendari',
  g(R){const T=R.i(0,1);
   if(T===0){const w=R.i(0,6),n=R.i(R.d===1?2:8,R.d===3?60:20),r=(w+n)%7;return{q:`Hui és <b>${DIES[w]}</b>. Quin dia de la setmana serà d'ací <b>${n} dies</b>?`,a:mc(R,DIES[r],[[DIES[(r+1)%7],'Compta bé: comença a comptar des de demà.'],[DIES[(r+6)%7],'T\'has quedat un dia curt.'],[DIES[w],`Només torna al ${DIES[w]} si el nombre de dies és múltiple de 7.`]]),st:[`${n} : 7 = ${Math.floor(n/7)} setmanes i ${n%7} dies`,`${DIES[w]} + ${n%7} dies → <b>${DIES[r]}</b>`]}}
   const mi=R.i(0,10),[mn,md]=MESOS[mi],d1=R.i(1,md),d2=R.i(1,R.d===1?Math.min(md,15):MESOS[mi+1][1]),dif=md-d1+d2;
-  return{q:`Hui és el <b>${d1} de ${mn}</b> i l'excursió és el <b>${d2} de ${MESOS[mi+1][0]}</b>. Quants dies falten?`,a:{t:'num',v:dif},st:[`${mn} té ${md} dies: del ${d1} al ${md} hi ha ${md-d1} dies`,`Més ${d2} dies de ${MESOS[mi+1][0]}: ${md-d1} + ${d2} = <b>${dif}</b>`]}}});
+  return{q:`Hui és el <b>${d1} ${/^[aeiouàèéíòóú]/.test(mn)?'d\'':'de '}${mn}</b> i l'excursió és el <b>${d2} ${/^[aeiouàèéíòóú]/.test(MESOS[mi+1][0])?'d\'':'de '}${MESOS[mi+1][0]}</b>. Quants dies falten?`,a:{t:'num',v:dif},st:[`${mn} té ${md} dies: del ${d1} al ${md} hi ha ${md-d1} dies`,`Més ${d2} dies ${/^[aeiouàèéíòóú]/.test(MESOS[mi+1][0])?'d\'':'de '}${MESOS[mi+1][0]}: ${md-d1} + ${d2} = <b>${dif}</b>`]}}});
 
 /* ================= 11. cossos geomètrics ================= */
 add({id:'c_elements',b:'Geometria',n:'Cares, arestes i vèrtexs',
@@ -290,8 +290,8 @@ add({id:'t_figures',b:'Àlgebra',n:'Patrons amb figures',
 add({id:'i_enunciat',b:'Problemes',n:'Quin enunciat va amb esta operació?',
  th:['Sumar: ajuntar o afegir. Restar: llevar, comparar o quant falta. Multiplicar: grups iguals. Dividir: repartir en parts iguals o fer grups.'],
  g(R){const a=R.i(3,9),b=R.i(3,9),N=a*b,op=R.i(0,3),n=nm(R);
-  const S=[[`${N} + ${a}`,`${n} té ${N} cromos i li'n regalen ${a}. Quants en té ara?`],[`${N} − ${a}`,`${n} té ${N} cromos i en perd ${a}. Quants li'n queden?`],[`${a} × ${b}`,`${n} compra ${a} paquets de ${b} cromos. Quants cromos té?`],[`${N} : ${a}`,`${n} reparteix ${N} cromos entre ${a} amics a parts iguals. Quants en dona a cada un?`]];
-  const wy=['Este enunciat ajunta: és una suma.','Este enunciat lleva: és una resta.','Este enunciat parla de grups iguals: és una multiplicació.','Este enunciat reparteix: és una divisió.'];
+  const S=[[`${N} + ${a}`,`${n} té ${N} cromos i li'n regalen ${a}. Quants en té ara?`],[`${N} − ${a}`,`${n} té ${N} cromos i en perd ${a}. Quants li'n queden?`],[`${a} × ${b}`,`${n} compra ${a} paquets de ${b} cromos. Quants cromos té?`],[`${N} : ${a}`,`${n} repartix ${N} cromos entre ${a} amics a parts iguals. Quants en dona a cada un?`]];
+  const wy=['Este enunciat ajunta: és una suma.','Este enunciat lleva: és una resta.','Este enunciat parla de grups iguals: és una multiplicació.','Este enunciat repartix: és una divisió.'];
   return{q:`Quin enunciat es resol amb l'operació <b>${S[op][0]}</b>?`,a:mc(R,S[op][1],S.map((s,i)=>[s[1],wy[i]]).filter((s,i)=>i!==op)),st:[wy[op].replace('Este enunciat','L\'enunciat correcte')]}}});
 
 add({id:'i_pregunta',b:'Problemes',n:'Quina pregunta respon esta operació?',

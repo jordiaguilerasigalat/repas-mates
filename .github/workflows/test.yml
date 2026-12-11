@@ -9,3 +9,4 @@ jobs:
         with:
           node-version: 20
       - run: node tests/check.js
+      - run: node tests/contingut.js

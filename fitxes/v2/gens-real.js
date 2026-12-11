@@ -17,7 +17,7 @@ add({id:'rv_taula',b:'Problemes',n:'Problemes amb taules (la carta, la botiga…
 
 add({id:'rv_grafic',b:'Problemes',n:'Problemes amb gràfics',
  th:['Llig el títol i què indica cada eix.','Mira bé l\'escala: cada línia pot valer 2, 5, 10…','Per a «quants més», resta; per a «en total», suma.'],
- g(R,L){const ctx=R.p([['Llibres llegits per la classe',['Gen','Febr','Març','Abr','Maig'],'llibres'],['Visitants del museu (centenars)',['Dl','Dm','Dc','Dj','Dv'],'centenars'],['Litres de pluja',['Gen','Febr','Març','Abr','Maig'],'L'],['Punts de l\'equip',['P1','P2','P3','P4','P5'],'punts']]);
+ g(R,L){const ctx=R.p([['Llibres llegits per la classe',['gen.','febr.','març','abr.','maig'],'llibres'],['Visitants del museu (centenars)',['Dl','Dm','Dc','Dj','Dv'],'centenars'],['Litres de pluja',['gen.','febr.','març','abr.','maig'],'litres'],['Punts de l\'equip',['P1','P2','P3','P4','P5'],'punts']]);
   const st=R.d===1?2:5,vals=ctx[1].map(()=>st*R.i(1,R.d===1?10:12));const t=R.i(0,R.d===1?1:3),mx=Math.max(...vals),i=vals.indexOf(mx),mn=Math.min(...vals),j=vals.indexOf(mn);
   const fig=M.bars(ctx[1],vals,{step:st});const sum=vals.reduce((a,b)=>a+b,0);
   if(t===0)return{q:`${ctx[0]}. Quants ${ctx[2]} més hi ha a <b>${ctx[1][i]}</b> que a <b>${ctx[1][j]}</b>?`,fig,a:{t:'num',v:mx-mn},st:[`${ctx[1][i]}: ${mx}; ${ctx[1][j]}: ${mn}.`,`${mx} − ${mn} = <b>${mx-mn}</b>`]};
