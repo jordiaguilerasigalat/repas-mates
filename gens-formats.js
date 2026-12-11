@@ -41,7 +41,7 @@ add({id:'vf_enters',b:'Vertader o fals',n:'Vertader o fals: nombres enters',
   ()=>{const a=R.i(2,9),b=R.i(2,9),ok=R.ch(.5);return[`(−${a}) · (−${b}) = ${ok?a*b:'−'+a*b}`,ok,`Menys per menys és més: (−${a}) · (−${b}) = +${a*b}.`,a*b]},
   ()=>{const a=R.i(2,5),e=R.p([2,3,4]),ok=R.ch(.5),v=(-a)**e;return[`(−${a})<sup>${e}</sup> = ${ok?sg(v):sg(-v)}`,ok,`(−${a})<sup>${e}</sup> = ${Array(e).fill('(−'+a+')').join(' · ')} = ${sg(v)}. Exponent ${e%2?'senar → negatiu':'parell → positiu'}.`,v]},
   ()=>{const a=R.i(2,9);return[`−${a}<sup>2</sup> = (−${a})<sup>2</sup>`,false,`−${a}<sup>2</sup> = −${a*a}, però (−${a})<sup>2</sup> = +${a*a}.`]},
-  ()=>{const a=R.i(3,20),b=R.i(3,20),ok=R.ch(.5),v=ok?a-b:b-a;return[`−${a} + ${b} = ${sg(v)}`,ok||a===b,`−${a} + ${b} = ${sg(b-a)}.`,b-a]},
+  ()=>{const a=R.i(3,20),b=R.i(3,20),ok=R.ch(.5),v=ok?b-a:a-b;return[`−${a} + ${b} = ${sg(v)}`,ok||a===b,`−${a} + ${b} = ${sg(b-a)}.`,b-a]},
   ()=>{const a=R.i(2,30),ok=R.ch(.5);return[`El valor absolut de −${a} és ${ok?a:'−'+a}.`,ok,`|−${a}| = ${a}: el valor absolut és la distància al 0 i sempre és positiu.`,a]},
   ()=>{const a=R.i(2,9),b=R.i(2,9),ok=R.ch(.5);return[`${a} − (−${b}) = ${ok?a+b:a-b}`,ok||b===0,`Restar un negatiu és sumar: ${a} − (−${b}) = ${a} + ${b} = ${a+b}.`,a+b]}])}});
 
@@ -100,7 +100,7 @@ add({id:'te_comb',b:'Troba l\'error',n:'Troba l\'error: operacions combinades',
 add({id:'te_frac',b:'Troba l\'error',n:'Troba l\'error: suma de fraccions',
  th:['Per a sumar fraccions cal el mateix denominador, i llavors només se sumen els numeradors.','Quan amplifiques, multiplica numerador <b>i</b> denominador pel mateix nombre.'],
  g(R,L){if(L==='M'){const b=R.i(4,12),a=R.i(1,b-2),c=R.i(1,b-a-1),e=R.i(0,1);
-   const l1=e===0?`${F(a,b)} + ${F(c,b)} = ${F(a+c,b+b)}`:`${F(a,b)} + ${F(c,b)} = ${F(a+c,b)}`;const l2=e===0?`El resultat és ${F(a+c,2*b)}, menys que ${F(a,b)}.`:`${F(a+c,b)} és més gran que ${F(a,b)} perquè té més numerador.`;
+   const l1=e===0?`${F(a,b)} + ${F(c,b)} = ${F(a+c,b+b)}`:`${F(a,b)} + ${F(c,b)} = ${F(a+c,b)}`;const l2=e===0?`En sumar, el resultat ha de ser més gran que ${F(a,b)}.`:`${F(a+c,b)} és més gran que ${F(a,b)} perquè té més numerador.`;
    if(e===1){const l3=`Per tant, ${F(a,b)} + ${F(c,b)} = ${F(a+c+1,b)}`;return{q:teQ('Suma les fraccions:',[l1,l2,l3]),a:teA(3,2),st:[`A la línia 3 el resultat no coincidix: ${a} + ${c} = ${a+c}.`,`Correcte: <b>${F(a+c,b)}</b>.`]}}
    return{q:teQ('Suma les fraccions:',[l1,l2]),a:teA(2,0),st:['A la línia 1 s\'han sumat també els denominadors.',`Amb el mateix denominador: ${F(a,b)} + ${F(c,b)} = <b>${F(a+c,b)}</b>.`]}}
   let b=R.p([2,3,4,6]),d=R.p([3,4,5,6,8,9,10]);if(b===d)d=b*2;const a=R.i(1,b),c=R.i(1,d),m=M.lcm(b,d),e=R.i(0,2);

@@ -134,5 +134,5 @@ add({id:'pr_prop',b:'Problemes',n:'Problemes de proporcionalitat',
  th:['Comprova que les magnituds són directament proporcionals (el doble → el doble).','Reduïx a la unitat o fes una regla de tres.'],
  g(R){const k=R.i(0,1);
   if(k===0){const p=R.i(2,6),g=R.i(2,5)*50,P=R.i(p+1,12);return{q:`Una recepta per a <b>${p} persones</b> porta <b>${g} g</b> de farina. Quanta farina caldrà per a <b>${P} persones</b>?`,a:{t:'num',v:M.rnd(g*P/p),tol:.01,u:'g'},u:'g',st:[`Per persona: ${g} : ${p} = ${fmt(g/p)} g`,`Per a ${P}: ${fmt(g/p)} × ${P} = <b>${fmt(M.rnd(g*P/p))} g</b>`]}}
-  const e=R.p([100,200,500,1000]),c=R.i(2,15),km=c*e/100000;return{q:`En un plànol a escala <b>1:${fmt(e*100)}</b>, dos pobles estan a <b>${c} cm</b>. Quina és la distància real en <b>km</b>?`,a:{t:'num',v:km,u:'km'},u:'km',st:[`1 cm del plànol = ${fmt(e*100)} cm reals.`,`${c} × ${fmt(e*100)} = ${fmt(c*e*100)} cm = <b>${fmt(km)} km</b>`]}}});
+  const e=R.p([100,200,500,1000]),c=R.i(2,15),km=c*e/1000;return{q:`En un plànol a escala <b>1:${fmt(e*100)}</b>, dos pobles estan a <b>${c} cm</b>. Quina és la distància real en <b>km</b>?`,a:{t:'num',v:km,u:'km'},u:'km',st:[`1 cm del plànol = ${fmt(e*100)} cm reals.`,`${c} × ${fmt(e*100)} = ${fmt(c*e*100)} cm = <b>${fmt(km)} km</b>`]}}});
 })();
