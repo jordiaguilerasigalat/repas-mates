@@ -64,7 +64,7 @@ add({id:'fn_quadrant',b:'Funcions',n:'Quadrants del pla',
 
 add({id:'fn_grafica',b:'Funcions',n:'Interpretar gràfiques',
  th:['En una gràfica, l\'eix horitzontal sol ser el temps (x) i el vertical la magnitud que canvia (y).','Per a llegir un valor: busca el punt sobre l\'eix X, puja fins a la línia i mira a l\'eix Y.','<b>Creixent</b>: puja; <b>decreixent</b>: baixa; <b>constant</b>: plana.'],
- g(R){const labs=['0','1','2','3','4','5','6'],v=[0];for(let i=1;i<7;i++)v.push(Math.max(0,v[i-1]+(i===1?R.p([5,10,15]):R.p([0,5,10,10,-5]))));
+ g(R){const labs=['0','1','2','3','4','5','6'],v=[0];for(let i=1;i<7;i++)v.push(Math.max(0,v[i-1]+(i===1?R.p([5,10,15]):R.p([0,5,10,10,15]))));
   const k=R.i(0,1);if(k===0){const i=R.i(1,6);return{q:`La gràfica mostra els km que recorre un ciclista cada hora. Quants km porta recorreguts a les <b>${i} h</b>?`,fig:M.lineG(labs,v),a:{t:'num',v:v[i],u:'km'},u:'km',st:[`Busquem ${i} en l'eix horitzontal i mirem l'altura del punt: <b>${v[i]} km</b>.`]}}
   let i=R.i(1,6);const d=v[i]-v[i-1],o=['creixent','decreixent','constant'],t=d>0?0:d<0?1:2;
   return{q:`La gràfica mostra els km d'un ciclista. Entre les hores <b>${i-1}</b> i <b>${i}</b>, com és la gràfica?`,fig:M.lineG(labs,v),a:{t:'mc',o,i:t},st:[`Passa de ${v[i-1]} a ${v[i]} km → <b>${o[t]}</b>${t===2?' (està parat)':''}.`]}}});

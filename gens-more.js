@@ -37,7 +37,7 @@ add({id:'d_descompon',b:'Decimals',n:'Descomposició de decimals',
 add({id:'m_adequada',b:'Mesura',n:'Tria la unitat adequada',
  th:['Coses llargues (carreteres): km. Habitacions, persones: m o cm. Coses menudes: cm o mm.','Líquids: L, dL, cL, mL. Pes: kg, g; camions: tones.'],
  g(R,L){const T=R.p([['L\'altura d\'una porta','m',['km','mm','L']],['La distància entre València i Alacant','km',['m','cm','kg']],['El gruix d\'una moneda','mm',['m','km','L']],['L\'aigua d\'una piscina','L',['mL','kg','m']],['Una cullerada de xarop','mL',['L','kg','km']],['El pes d\'un elefant','kg',['g','mg','L']],['El pes d\'una formiga','mg',['kg','t','L']],['La llargària d\'un llapis','cm',['km','L','kg']],['El pes d\'un camió carregat','t',['g','mg','cm']]]);
-  return{q:`Quina unitat és la més adequada per a mesurar: <b>${T[0].toLowerCase()}</b>?`,a:M.mc(R,T[1],T[2]),st:[`Pensa la grandària real de la cosa.`,`La més adequada és <b>${T[1]}</b>.`]}}});
+  return{q:`Quina unitat és la més adequada per a mesurar: <b>${T[0][0].toLowerCase()+T[0].slice(1)}</b>?`,a:M.mc(R,T[1],T[2]),st:[`Pensa la grandària real de la cosa.`,`La més adequada és <b>${T[1]}</b>.`]}}});
 
 add({id:'m_ordmesures',b:'Mesura',n:'Ordena mesures',
  th:['Per a comparar mesures, passa-les totes a la mateixa unitat.'],
@@ -60,7 +60,7 @@ add({id:'e_taulafreq',b:'Estadística',n:'Completa la taula de freqüències',
  g(R,L){const cats=R.sh(['futbol','bàsquet','natació','tenis','handbol']).slice(0,4);const f=cats.map(()=>R.i(2,12));const tot=f.reduce((a,b)=>a+b,0);const k=R.i(0,3);
   if(L==='M'||R.ch(.5)){const tab=`<table style="border-collapse:collapse;margin:8px 0">${cats.map((c,i)=>`<tr><td style="border:1px solid var(--line);padding:4px 10px">${c}</td><td style="border:1px solid var(--line);padding:4px 10px;text-align:right">${i===k?'?':f[i]}</td></tr>`).join('')}<tr><td style="border:1px solid var(--line);padding:4px 10px"><b>Total</b></td><td style="border:1px solid var(--line);padding:4px 10px;text-align:right"><b>${tot}</b></td></tr></table>`;
    return{q:`Esport preferit de la classe:${tab}Quina és la freqüència de <b>${cats[k]}</b>?`,a:{t:'num',v:f[k]},st:[`Total − la resta: ${tot} − ${f.filter((x,i)=>i!==k).join(' − ')}`,`= <b>${f[k]}</b>`]}}
-  const v=M.rnd(f[k]/tot*100,1);return{q:`Esport preferit: ${cats.map((c,i)=>c+' '+f[i]).join(', ')}. Quin <b>percentatge</b> preferix ${cats[k]}? (arrodonit a les dècimes)`,a:{t:'num',v,u:'%',tol:.051},u:'%',st:[`Total: ${tot}. Relativa: ${f[k]} : ${tot} = ${fmt(M.rnd(f[k]/tot,3))}`,`× 100 = <b>${fmt(v)} %</b>`]}}});
+  const v=Math.round(f[k]/tot*1000)/10;return{q:`Esport preferit: ${cats.map((c,i)=>c+' '+f[i]).join(', ')}. Quin <b>percentatge</b> preferix ${cats[k]}? (arrodonit a les dècimes)`,a:{t:'num',v,u:'%',tol:.051},u:'%',st:[`Total: ${tot}. Relativa: ${f[k]} : ${tot} = ${fmt(M.rnd(f[k]/tot,3))}`,`× 100 = <b>${fmt(v)} %</b>`]}}});
 
 /* ---------- triangles (Emma 8) ---------- */
 add({id:'g_isosceles',b:'Geometria',n:'Angles del triangle isòsceles',
@@ -72,8 +72,8 @@ add({id:'g_notables',b:'Geometria',n:'Rectes i punts notables',
  th:['Mediatrius → <b>circumcentre</b> (centre de la circumferència circumscrita).','Bisectrius → <b>incentre</b> (centre de la inscrita).','Mitjanes → <b>baricentre</b>. Altures → <b>ortocentre</b>.'],
  g(R,L){const T=R.p([['mediatrius','circumcentre'],['bisectrius','incentre'],['mitjanes','baricentre'],['altures','ortocentre']]);const inv=R.ch(.5);
   const all=['circumcentre','incentre','baricentre','ortocentre'],rs=['mediatrius','bisectrius','mitjanes','altures'];
-  if(inv)return{q:`Com es diu el punt on es tallen les <b>${T[0]}</b> d'un triangle?`,a:M.mc(R,T[1],all.filter(x=>x!==T[1])),st:[`Les ${T[0]} es tallen en el <b>${T[1]}</b>.`]};
-  return{q:`El <b>${T[1]}</b> és el punt on es tallen les…`,a:M.mc(R,T[0],rs.filter(x=>x!==T[0])),st:[`El ${T[1]} és la intersecció de les <b>${T[0]}</b>.`]}}});
+  if(inv)return{q:`Com es diu el punt on es tallen les <b>${T[0]}</b> d'un triangle?`,a:M.mc(R,T[1],all.filter(x=>x!==T[1])),st:[`Les ${T[0]} es tallen en ${/^[aeiou]/.test(T[1])?'l\'':'el '}<b>${T[1]}</b>.`]};
+  return{q:`${/^[aeiou]/.test(T[1])?'L\'':'El '}<b>${T[1]}</b> és el punt on es tallen les…`,a:M.mc(R,T[0],rs.filter(x=>x!==T[0])),st:[`${/^[aeiou]/.test(T[1])?'L\'':'El '}${T[1]} és la intersecció de les <b>${T[0]}</b>.`]}}});
 
 add({id:'pr_pitag',b:'Problemes',n:'Problemes amb Pitàgores',
  th:['Fes un dibuix i busca el triangle rectangle.','La hipotenusa és el costat oposat a l\'angle recte (el més llarg).','h² = c₁² + c₂²'],

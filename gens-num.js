@@ -26,8 +26,8 @@ add({id:'n_llegir',b:'Nombres',n:'Llegir i escriure nombres grans',
   return{q:`Com es llig <b>${fmt(n)}</b>?`,a:mc(R,M.words(n),[M.words(n+R.p([1,10,100])*1000),M.words(n+R.i(1,9)*100),M.words(big?n+1e6:n+1e5)]),st:[`Separa en grups de tres: ${fmt(n)}.`,`Es llig: <b>${M.words(n)}</b>.`]}}});
 
 add({id:'n_arrod',b:'Nombres',n:'Aproximacions',
- th:['Per a aproximar a una xifra, mira la <b>xifra de la dreta</b>.','Si és 0, 1, 2, 3 o 4 → es queda igual i la resta es fan zeros.','Si és 5, 6, 7, 8 o 9 → la xifra puja 1.','Exemple: 347.812 a milers → mira el 8 → 348.000.'],
- g(R,L){const k=R.d===1?R.p([1,2,3]):R.d===3?R.p([4,5,6]):R.p(L==='M'?[1,2,3,4,5]:[2,3,4,5,6]),nm=['','desenes','centenes','milers','desenes de miler','centenes de miler','milions'][k];
+ th:['Per a aproximar a una xifra, mira la <b>xifra de la dreta</b>.','Si és 0, 1, 2, 3 o 4 → es queda igual i la resta es fan zeros.','Si és 5, 6, 7, 8 o 9 → la xifra puja 1.','Exemple: 347.812 a les unitats de miler → mira el 8 → 348.000.'],
+ g(R,L){const k=R.d===1?R.p([1,2,3]):R.d===3?R.p([4,5,6]):R.p(L==='M'?[1,2,3,4,5]:[2,3,4,5,6]),nm=['','desenes','centenes','unitats de miler','desenes de miler','centenes de miler','unitats de milió'][k];
   const n=R.i(10**(k+1),10**(k+3)-1),r=Math.round(n/10**k)*10**k,s=String(n),nx=+s[s.length-k];
   return{q:`Aproxima <b>${fmt(n)}</b> a les <b>${nm}</b>.`,a:{t:'num',v:r},st:[`La xifra de les ${nm} és ${s[s.length-1-k]}. Mirem la de la seua dreta: <b>${nx}</b>.`,nx>=5?`Com que ${nx} ≥ 5, la xifra puja una unitat.`:`Com que ${nx} < 5, la xifra es queda igual.`,`Resultat: <b>${fmt(r)}</b>.`]}}});
 
@@ -84,7 +84,7 @@ add({id:'o_comb',b:'Operacions',n:'Operacions combinades',
 add({id:'o_estima',b:'Operacions',n:'Estimacions',
  th:['Per a estimar, arrodonix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10.000.','L\'estimació servix per a comprovar si un resultat té sentit.'],
  g(R){const a=R.i(11,99)*10+R.p([-2,-1,1,2]),b=R.i(11,49)+R.p([-1,1]),ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,e=ra*rb;
-  return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[[fmt(e*10),'Compta els zeros: n\'has posat un de més.'],[fmt(e/10),'Compta els zeros: te n\'has deixat un.'],[fmt(ra+rb),'Has sumat els nombres, però l\'operació és una multiplicació.']]),st:[`Arredonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
+  return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[[fmt(e*10),'Compta els zeros: n\'has posat un de més.'],[fmt(e/10),'Compta els zeros: te n\'has deixat un.'],[fmt(ra+rb),'Has sumat els nombres, però l\'operació és una multiplicació.']]),st:[`Arrodonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
 
 add({id:'o_div',b:'Operacions',n:'Divisions',
  th:['Dividend = divisor × quocient + residu. El residu sempre és menor que el divisor.','Amb divisor de dos xifres: agafa al dividend les xifres que calguen, estima quantes vegades hi cap (prova amb les primeres xifres) i comprova.','Prova: divisor × quocient + residu ha de donar el dividend.'],
@@ -103,7 +103,7 @@ add({id:'c_mental',b:'Càlcul mental',n:'Càlcul mental',
   else if(k===5){const a=R.i(12,99);q=`${a} × 4`;v=a*4;st=[`×4 = doble del doble: ${a*2} → <b>${v}</b>`]}
   else if(k===6){const a=R.i(12,99)*5;q=`${a} : 5`;v=a/5;st=[`:5 = :10 i el doble: ${fmt(a/10)} × 2 = <b>${v}</b>`]}
   else if(k===7){const a=R.i(6,60)*4;q=`${a} : 4`;v=a/4;st=[`:4 = meitat de la meitat: ${a/2} → <b>${v}</b>`]}
-  else if(k===8){const a=R.i(3,999)/R.p([1,10,100]),f=R.p([10,100,1000]),mul=R.ch(.5);v=mul?a*f:a/f;q=`${fmt(a)} ${mul?'×':':'} ${fmt(f)}`;st=[`${mul?'Multiplicar':'Dividir'} per ${fmt(f)}: la coma es mou ${String(f).length-1} llocs a la ${mul?'dreta':'esquerra'} → <b>${fmt(v)}</b>`]}
+  else if(k===8){const a=R.i(3,999)/R.p([1,10,100]),f=R.p([10,100,1000]),mul=R.ch(.5);v=mul?a*f:a/f;q=`${fmt(a)} ${mul?'×':':'} ${fmt(f)}`;st=[`${mul?'Multiplicar':'Dividir'} per ${fmt(f)}: la coma es mou ${String(f).length-1} ${f===10?'lloc':'llocs'} ${mul?'a la dreta':'a l\'esquerra'} → <b>${fmt(v)}</b>`]}
   else{const a=R.i(2,9)*R.p([10,100]),b=R.i(2,9)*R.p([1,10,100]);q=`${fmt(a)} × ${fmt(b)}`;v=a*b;st=[`Multiplica les xifres sense zeros i afig tots els zeros al final: <b>${fmt(v)}</b>`]}
   return{q:`Calcula de cap: <b>${q}</b>`,a:{t:'num',v},st}}});
 
@@ -144,7 +144,7 @@ add({id:'n_mcm',b:'Divisibilitat',n:'Mínim comú múltiple (mcm)',
   return{q:`Calcula el <b>mcm(${a}, ${b})</b>`,a:{t:'num',v:l},st:[`${a} = ${M.fstr(a)}`,`${b} = ${M.fstr(b)}`,`Comuns i no comuns amb el major exponent: mcm = ${M.fstr(l)} = <b>${l}</b>`]}}});
 
 add({id:'n_xifra',b:'Divisibilitat',n:'Xifra perquè siga divisible',
- th:['Per 2: l\'última xifra parell. Per 3: la suma de xifres, múltiple de 3. Per 5: acaba en 0 o 5. Per 9: la suma de xifres, múltiple de 9. Per 10: acaba en 0.'],
+ th:['Per 2: l\'última xifra parell. Per 3: la suma de xifres, múltiple de 3. Per 5: acaba en 0 o 5. Per 9: la suma de xifres, múltiple de 9. Per 10: acaba en 0. Per 11: (suma de les xifres de lloc senar) − (suma de les de lloc parell) és 0 o múltiple de 11.'],
  g(R){const k=R.p([3,9,3,9]);let a,b,c,ok;do{a=R.i(1,9);b=R.i(0,9);c=R.i(0,9);ok=[];for(let x=0;x<10;x++)if((a+b+c+x)%k===0)ok.push(x)}while(ok.length!==1&&k===9||!ok.length);
   const x=ok[0],w=[0,1,2,3,4,5,6,7,8,9].filter(y=>!ok.includes(y));
   return{q:`Quina xifra pot anar en el buit perquè <b>${a}${b}□${c}</b> siga divisible per ${k}?`,a:mc(R,String(x),R.sh(w).slice(0,3).map(String)),st:[`Divisible per ${k}: la suma de les xifres ha de ser múltiple de ${k}.`,`${a} + ${b} + ${c} = ${a+b+c}. Si afegim ${x}: ${a+b+c+x}, que és múltiple de ${k} → <b>${x}</b>${ok.length>1?` (també valdrien ${ok.slice(1).join(', ')})`:''}.`]}}});
@@ -169,8 +169,8 @@ add({id:'z_mult',b:'Nombres enters',n:'Multiplicació i divisió d\'enters',
   return{q:`Calcula: <b>${sg(a)} · ${sg(b)}</b>`,a:{t:'num',v:a*b},st:[`Signe: ${a<0?'−':'+'} · ${b<0?'−':'+'} = ${sgn(a,b)}`,`${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(a*b)} → <b>${fmt(a*b)}</b>`]}}});
 
 add({id:'z_pot',b:'Nombres enters',n:'Potències i arrels d\'enters',
- th:['Base negativa i exponent <b>parell</b> → resultat positiu: (−2)<sup>4</sup> = 16.','Base negativa i exponent <b>senar</b> → resultat negatiu: (−2)<sup>3</sup> = −8.','Compte: −2<sup>4</sup> = −16 (el signe no està dins de la potència).','Arrel quadrada d\'un positiu: dos resultats, √49 = ±7. Un negatiu no té arrel quadrada entera.'],
- g(R){if(R.ch(.4)){const k=R.i(2,15),neg=R.ch(.25),v=k*k;return{q:`Quina és l'arrel quadrada de <b>${neg?fmt(-v):fmt(v)}</b>?`,a:mc(R,neg?'No en té':`±${k}`,neg?[`±${k}`,`−${k}`,`${k}`]:[`${k}`,`−${k}`,'No en té']),st:neg?[`Cap nombre multiplicat per ell mateix dona un negatiu: <b>no en té</b>.`]:[`${k} · ${k} = ${v} i (−${k}) · (−${k}) = ${v} → <b>±${k}</b>`]}}
+ th:['Base negativa i exponent <b>parell</b> → resultat positiu: (−2)<sup>4</sup> = 16.','Base negativa i exponent <b>senar</b> → resultat negatiu: (−2)<sup>3</sup> = −8.','Compte: −2<sup>4</sup> = −16 (el signe no està dins de la potència).','Un nombre positiu té dos arrels quadrades: les de 49 són 7 i −7 (±7), perquè 7 · 7 = 49 i (−7) · (−7) = 49. El símbol √49 indica la positiva: √49 = 7. Un nombre negatiu no té arrel quadrada.'],
+ g(R){if(R.ch(.4)){const k=R.i(2,15),neg=R.ch(.25),v=k*k;return{q:`Quines són les arrels quadrades de <b>${neg?fmt(-v):fmt(v)}</b>?`,a:mc(R,neg?'No en té':`±${k}`,neg?[`±${k}`,`−${k}`,`${k}`]:[`${k}`,`−${k}`,'No en té']),st:neg?[`Cap nombre multiplicat per ell mateix dona un negatiu: <b>no en té</b>.`]:[`${k} · ${k} = ${v} i (−${k}) · (−${k}) = ${v} → <b>±${k}</b>`]}}
   const b=R.ni(-6,6),e=R.i(2,b*b>16?3:5),v=b**e;return{q:`Calcula: <b>${sg(b)}<sup>${e}</sup></b>`,a:{t:'num',v},st:[`${Array(e).fill(sg(b)).join(' · ')}`,b<0?`Base negativa, exponent ${e%2?'senar → negatiu':'parell → positiu'}: <b>${fmt(v)}</b>`:`= <b>${fmt(v)}</b>`]}}});
 
 add({id:'z_comb',b:'Nombres enters',n:'Operacions combinades amb enters',

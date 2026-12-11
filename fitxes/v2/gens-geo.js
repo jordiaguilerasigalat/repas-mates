@@ -79,7 +79,7 @@ add({id:'g_quadri',b:'Geometria',n:'Quadrilàters i polígons',
  g(R){if(R.ch(.5)){const n=R.i(3,10),nm=['','','','triangle','quadrilàter','pentàgon','hexàgon','heptàgon','octàgon','enneàgon','decàgon'];
    const pts=Array.from({length:n},(_,i)=>[Math.cos(i*2*Math.PI/n-Math.PI/2),Math.sin(i*2*Math.PI/n-Math.PI/2)]);
    return{q:'Com es diu este polígon?',fig:M.poly(pts,[],{sc:80}),a:mc(R,nm[n],[nm[n<10?n+1:n-1],nm[n>3?n-1:n+2],nm[n<9?n+2:n-2]]),st:[`Té ${n} costats → <b>${nm[n]}</b>.`]}}
-  const c=R.p([['quadrat','Té 4 costats iguals i 4 angles rectes.'],['rectangle','Té 4 angles rectes i els costats iguals dos a dos.'],['rombe','Té 4 costats iguals però els angles no són rectes.'],['romboide','Té els costats paral·lels i iguals dos a dos, sense angles rectes.'],['trapezi','Només té dos costats paral·lels.']]);
+  const c=R.p([['quadrat','Té 4 costats iguals i 4 angles rectes.'],['rectangle','Té 4 angles rectes i els costats iguals dos a dos.'],['rombe','Té 4 costats iguals però els angles no són rectes.'],['romboide','Té els costats paral·lels i iguals dos a dos, sense angles rectes i no tots els costats iguals.'],['trapezi','Només té dos costats paral·lels.']]);
   return{q:`Quin quadrilàter és? <i>${c[1]}</i>`,a:mc(R,c[0],['quadrat','rectangle','rombe','romboide','trapezi'].filter(x=>x!==c[0])),st:[`<b>${c[0]}</b>: ${c[1].toLowerCase()}`]}}});
 
 add({id:'g_circ',b:'Geometria',n:'Circumferència i cercle',

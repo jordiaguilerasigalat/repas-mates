@@ -59,18 +59,18 @@ add({id:'f_suma',b:'Fraccions',n:'Suma i resta de fraccions',
   const m=same?b:lcm(b,d),A=a*m/b,C=c*m/d,N=sub?A-C:A+C,op=sub?'−':'+',[sn,sd]=S(N,m);
   const st=same?[`Mateix denominador: ${a} ${op} ${c} = ${N} → ${F(N,m)}`]:[`mcm(${b}, ${d}) = ${m}`,`${F(a,b)} = ${F(A,m)} i ${F(c,d)} = ${F(C,m)}`,`${F(A,m)} ${op} ${F(C,m)} = ${F(N,m)}`];
   if(sn!==N)st.push(`Simplificant: <b>${F(sn,sd)}</b>`);
-  return{q:`Calcula: ${F(a,b)} ${op} ${F(c,d)}`,a:{t:'frac',n:N,d:m},st}}});
+  const irr=L!=='M'&&L!=='P';return{q:`Calcula: ${F(a,b)} ${op} ${F(c,d)}${irr?' (dona el resultat simplificat)':''}`,a:irr?{t:'frac',n:sn,d:sd,irr:true}:{t:'frac',n:N,d:m},st}}});
 
 add({id:'f_mult',b:'Fraccions',n:'Multiplicació i divisió de fraccions',
  th:['<b>Multiplicar</b>: numerador per numerador i denominador per denominador: 2/3 · 4/5 = 8/15.','<b>Dividir</b>: multiplica en creu: 2/3 : 4/5 = (2·5)/(3·4) = 10/12 = 5/6.','Un natural és una fracció amb denominador 1: 3 · 2/7 = 6/7.'],
- g(R){const a=R.i(1,9),b=R.i(2,9),c=R.i(1,9),d=R.i(2,9),div=R.ch(.5);const N=div?a*d:a*c,D=div?b*c:b*d,[sn,sd]=S(N,D);
-  return{q:`Calcula: ${F(a,b)} ${div?':':'·'} ${F(c,d)}`,a:{t:'frac',n:N,d:D},st:[div?`Multipliquem en creu: (${a} · ${d}) / (${b} · ${c}) = ${F(N,D)}`:`Numeradors: ${a} · ${c} = ${N}; denominadors: ${b} · ${d} = ${D} → ${F(N,D)}`,...(sn!==N?[`Simplificant: <b>${F(sn,sd)}</b>`]:[])]}}});
+ g(R){const[a,b]=M.cp(R,1,9,2,9),[c,d]=M.cp(R,1,9,2,9),div=R.ch(.5);const N=div?a*d:a*c,D=div?b*c:b*d,[sn,sd]=S(N,D);
+  return{q:`Calcula: ${F(a,b)} ${div?':':'·'} ${F(c,d)} (dona el resultat simplificat)`,a:{t:'frac',n:sn,d:sd,irr:true},st:[div?`Multipliquem en creu: (${a} · ${d}) / (${b} · ${c}) = ${F(N,D)}`:`Numeradors: ${a} · ${c} = ${N}; denominadors: ${b} · ${d} = ${D} → ${F(N,D)}`,...(sn!==N?[`Simplificant: <b>${F(sn,sd)}</b>`]:[])]}}});
 
 add({id:'f_comb',b:'Fraccions',n:'Operacions combinades amb fraccions',
  th:['Mateix ordre que amb naturals: parèntesis, multiplicacions i divisions, sumes i restes.','Simplifica en cada pas per a treballar amb nombres més menuts.'],
- g(R){const a=R.i(1,5),b=R.i(2,6),c=R.i(1,5),d=R.i(2,6),e=R.i(1,5),f=R.i(2,6);
+ g(R){const[a,b]=M.cp(R,1,5,2,6),[c,d]=M.cp(R,1,5,2,6),[e,f]=M.cp(R,1,5,2,6);
   const pN=c*e,pD=d*f,m=lcm(b,pD),N=a*m/b+pN*m/pD,[sn,sd]=S(N,m);
-  return{q:`Calcula: ${F(a,b)} + ${F(c,d)} · ${F(e,f)}`,a:{t:'frac',n:N,d:m},st:[`Primer la multiplicació: ${F(c,d)} · ${F(e,f)} = ${F(pN,pD)}`,`Denominador comú ${m}: ${F(a*m/b,m)} + ${F(pN*m/pD,m)} = ${F(N,m)}`,...(sn!==N?[`Simplificant: <b>${F(sn,sd)}</b>`]:[])]}}});
+  return{q:`Calcula: ${F(a,b)} + ${F(c,d)} · ${F(e,f)} (dona el resultat simplificat)`,a:{t:'frac',n:sn,d:sd,irr:true},st:[`Primer la multiplicació: ${F(c,d)} · ${F(e,f)} = ${F(pN,pD)}`,`Denominador comú ${m}: ${F(a*m/b,m)} + ${F(pN*m/pD,m)} = ${F(N,m)}`,...(sn!==N?[`Simplificant: <b>${F(sn,sd)}</b>`]:[])]}}});
 
 add({id:'f_recta',b:'Fraccions',n:'Fraccions en la recta numèrica',
  th:['Dividix cada unitat en tantes parts com diu el denominador.','Compta tantes parts com diu el numerador des del 0.','Si la fracció és negativa, compta cap a l\'esquerra.'],
@@ -97,7 +97,7 @@ add({id:'d_arrod',b:'Decimals',n:'Aproximar decimals',
 add({id:'d_frac',b:'Decimals',n:'Fraccions decimals i decimals',
  th:['Fracció decimal: el denominador és 10, 100, 1.000…','37/100 = 0,37 (tants decimals com zeros té el denominador).','0,5 = 1/2; 0,25 = 1/4; 0,75 = 3/4; 0,2 = 1/5.'],
  g(R){const d=R.p([10,100,1000]),n=R.i(1,d*3-1);if(n%10===0)return this.g(R);const v=n/d;
-  if(R.ch(.5))return{q:`Escriu en forma decimal: ${F(n,d)}`,a:{t:'num',v},st:[`El denominador ${fmt(d)} té ${String(d).length-1} zeros → ${String(d).length-1} decimals: <b>${fmt(v)}</b>.`]};
+  if(R.ch(.5))return{q:`Escriu en forma decimal: ${F(n,d)}`,a:{t:'num',v},st:[`El denominador ${fmt(d)} té ${String(d).length-1} ${d===10?'zero':'zeros'} → ${String(d).length-1} ${d===10?'decimal':'decimals'}: <b>${fmt(v)}</b>.`]};
   return{q:`Escriu <b>${fmt(v)}</b> com a fracció decimal.`,a:{t:'frac',n,d},st:[`${fmt(v)} té ${String(d).length-1} decimals → denominador ${fmt(d)}: <b>${F(n,d)}</b>.`]}}});
 
 add({id:'d_classif',b:'Decimals',n:'Fracció a decimal i classificació',
@@ -123,13 +123,13 @@ add({id:'d_div',b:'Decimals',n:'Divisió de decimals',
   return{q:`Calcula: <b>${fmt(D)} : ${fmt(d)}</b>`,a:{t:'num',v:q},st:[`Multipliquem els dos per ${fmt(10**k)}: ${fmt(M.rnd(D*10**k))} : ${fmt(M.rnd(d*10**k))}`,`= <b>${q}</b>`]}}});
 
 add({id:'d_estima',b:'Decimals',n:'Estimacions amb decimals',
- th:['Arredonix a les unitats (o desenes) i calcula de cap.','19,8 × 5,1 ≈ 20 × 5 = 100.'],
+ th:['Arrodonix a les unitats (o desenes) i calcula de cap.','19,8 × 5,1 ≈ 20 × 5 = 100.'],
  g(R){const a=R.i(2,30)+R.p([-.2,-.1,.1,.2,.3]),b=R.i(2,9)+R.p([-.1,.1,.2]),e=Math.round(a)*Math.round(b);
   return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${fmt(b)}</b>?`,a:mc(R,fmt(e),[[fmt(e*10),'Mira on va la coma: el resultat és 10 vegades massa gran.'],[fmt(e/10),'Mira on va la coma: el resultat és 10 vegades massa menut.'],[fmt(Math.round(a)+Math.round(b)),'Has sumat, però l\'operació és una multiplicació.']]),st:[`${fmt(a)} ≈ ${Math.round(a)} i ${fmt(b)} ≈ ${Math.round(b)}`,`${Math.round(a)} × ${Math.round(b)} = <b>${e}</b> (exacte: ${fmt(M.rnd(a*b))}).`]}}});
 
 /* ----- percentatges i proporcionalitat ----- */
 add({id:'p_percent',b:'Percentatges',n:'Percentatges',
- th:['Un percentatge és una fracció de denominador 100: 25 % = 25/100.','Per a calcular el % d\'una quantitat: multiplica per el % i dividix entre 100. 30 % de 80 = 80 × 30 : 100 = 24.','Fàcils: 50 % = la meitat; 25 % = la quarta part; 10 % = dividir entre 10; 75 % = tres quartes parts.'],
+ th:['Un percentatge és una fracció de denominador 100: 25 % = 25/100.','Per a calcular el % d\'una quantitat: multiplica pel % i dividix entre 100. 30 % de 80 = 80 × 30 : 100 = 24.','Fàcils: 50 % = la meitat; 25 % = la quarta part; 10 % = dividir entre 10; 75 % = tres quartes parts.'],
  g(R,L){const p=R.p(R.d===1?[10,25,50]:L==='M'&&R.d===2?[10,20,25,50,75,5]:[5,12,15,16,30,35,40,60,65,80,95]),N=R.i(2,L==='M'?40:90)*(100/M.gcd(p,100));const v=N*p/100;
   if((L!=='M'&&R.d>1&&R.ch(.35))||(R.d===3&&R.ch(.5))){return{q:`El ${p} % d'un nombre és <b>${fmt(v)}</b>. Quin és el nombre?`,a:{t:'num',v:N},st:[`L'1 % és ${fmt(v)} : ${p} = ${fmt(v/p)}.`,`El 100 % és ${fmt(v/p)} × 100 = <b>${fmt(N)}</b>.`]}}
   return{q:`Calcula el <b>${p} %</b> de <b>${fmt(N)}</b>`,a:{t:'num',v},st:[`${fmt(N)} × ${p} : 100`,`= ${fmt(N*p)} : 100 = <b>${fmt(v)}</b>`]}}});
@@ -146,8 +146,10 @@ add({id:'p_prop',b:'Proporcionalitat',n:'Raó i proporció',
 
 add({id:'p_directa',b:'Proporcionalitat',n:'Regla de tres directa',
  th:['Dos magnituds són <b>directament proporcionals</b> si quan una es multiplica per 2, 3… l\'altra també.','Regla de tres: si 3 kg costen 6 €, 7 kg costen x → x = 7 · 6 / 3 = 14 €.','També per reducció a la unitat: 1 kg costa 6 : 3 = 2 €, 7 kg costen 14 €.'],
- g(R){const c=R.p([['kg de pomes','€'],['litres de gasolina','€'],['entrades','€'],['hores de treball','€'],['minuts','km recorreguts'],['paquets','galetes']]);const u=R.i(2,12),a=R.i(2,9);let b;do b=R.i(2,15);while(b===a);
-  return{q:`Si <b>${a} ${c[0]}</b> són <b>${fmt(a*u)} ${c[1]}</b>, quant seran <b>${b} ${c[0]}</b>?`,a:{t:'num',v:b*u},st:[`Reducció a la unitat: 1 → ${fmt(a*u)} : ${a} = ${u} ${c[1]}`,`${b} × ${u} = <b>${fmt(b*u)} ${c[1]}</b>`]}}});
+ g(R){const k=R.i(0,5),a=R.i(2,9);let b;do b=R.i(2,15);while(b===a);
+  const C=[[1,3,(x,y)=>`Si <b>${a} kg</b> de pomes costen <b>${fmt(x)} €</b>, quant costaran <b>${b} kg</b>?`,'€','kg'],[1,2,(x)=>`Si <b>${a} litres</b> de gasolina costen <b>${fmt(x)} €</b>, quant costaran <b>${b} litres</b>?`,'€','litre'],[5,9,(x)=>`Si <b>${a} entrades</b> de cine costen <b>${fmt(x)} €</b>, quant costaran <b>${b} entrades</b>?`,'€','entrada'],[8,15,(x)=>`Per <b>${a} hores</b> de treball cobres <b>${fmt(x)} €</b>. Quant cobraràs per <b>${b} hores</b>?`,'€','hora'],[60,110,(x)=>`Un cotxe fa <b>${fmt(x)} km</b> en <b>${a} hores</b>. Quants km farà en <b>${b} hores</b> a la mateixa velocitat?`,'km','hora'],[6,12,(x)=>`Si <b>${a} paquets</b> porten <b>${fmt(x)} galetes</b>, quantes galetes porten <b>${b} paquets</b>?`,'galetes','paquet']][k];
+  const u=R.i(C[0],C[1]);
+  return{q:C[2](a*u),a:{t:'num',v:b*u,u:C[3]},u:C[3],st:[`Reducció a la unitat: ${fmt(a*u)} : ${a} = ${u} ${C[3]} per ${C[4]}`,`${b} × ${u} = <b>${fmt(b*u)} ${C[3]}</b>`]}}});
 
 add({id:'p_repart',b:'Proporcionalitat',n:'Repartiments proporcionals',
  th:['Per a repartir una quantitat de manera directament proporcional a uns nombres: suma els nombres, dividix la quantitat entre la suma i multiplica per cada un.','Repartir 120 € proporcionalment a 2 i 4 → 120 : 6 = 20 → 40 € i 80 €.'],
