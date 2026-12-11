@@ -26,8 +26,8 @@ add({id:'n_llegir',b:'Nombres',n:'Llegir i escriure nombres grans',
   return{q:`Com es llig <b>${fmt(n)}</b>?`,a:mc(R,M.words(n),[M.words(n+R.p([1,10,100])*1000),M.words(n+R.i(1,9)*100),M.words(big?n+1e6:n+1e5)]),st:[`Separa en grups de tres: ${fmt(n)}.`,`Es llig: <b>${M.words(n)}</b>.`]}}});
 
 add({id:'n_arrod',b:'Nombres',n:'Aproximacions',
- th:['Per a aproximar a una xifra, mira la <b>xifra de la dreta</b>.','Si és 0, 1, 2, 3 o 4 → es queda igual i la resta es fan zeros.','Si és 5, 6, 7, 8 o 9 → la xifra puja 1.','Exemple: 347.812 a milers → mira el 8 → 348.000.'],
- g(R,L){const k=R.d===1?R.p([1,2,3]):R.d===3?R.p([4,5,6]):R.p(L==='M'?[1,2,3,4,5]:[2,3,4,5,6]),nm=['','desenes','centenes','milers','desenes de miler','centenes de miler','milions'][k];
+ th:['Per a aproximar a una xifra, mira la <b>xifra de la dreta</b>.','Si és 0, 1, 2, 3 o 4 → es queda igual i la resta es fan zeros.','Si és 5, 6, 7, 8 o 9 → la xifra puja 1.','Exemple: 347.812 a les unitats de miler → mira el 8 → 348.000.'],
+ g(R,L){const k=R.d===1?R.p([1,2,3]):R.d===3?R.p([4,5,6]):R.p(L==='M'?[1,2,3,4,5]:[2,3,4,5,6]),nm=['','desenes','centenes','unitats de miler','desenes de miler','centenes de miler','unitats de milió'][k];
   const n=R.i(10**(k+1),10**(k+3)-1),r=Math.round(n/10**k)*10**k,s=String(n),nx=+s[s.length-k];
   return{q:`Aproxima <b>${fmt(n)}</b> a les <b>${nm}</b>.`,a:{t:'num',v:r},st:[`La xifra de les ${nm} és ${s[s.length-1-k]}. Mirem la de la seua dreta: <b>${nx}</b>.`,nx>=5?`Com que ${nx} ≥ 5, la xifra puja una unitat.`:`Com que ${nx} < 5, la xifra es queda igual.`,`Resultat: <b>${fmt(r)}</b>.`]}}});
 
@@ -84,7 +84,7 @@ add({id:'o_comb',b:'Operacions',n:'Operacions combinades',
 add({id:'o_estima',b:'Operacions',n:'Estimacions',
  th:['Per a estimar, arrodonix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10.000.','L\'estimació servix per a comprovar si un resultat té sentit.'],
  g(R){const a=R.i(11,99)*10+R.p([-2,-1,1,2]),b=R.i(11,49)+R.p([-1,1]),ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,e=ra*rb;
-  return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[fmt(e*10),fmt(e/10),fmt(ra+rb)]),st:[`Arredonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
+  return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[fmt(e*10),fmt(e/10),fmt(ra+rb)]),st:[`Arrodonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
 
 add({id:'o_div',b:'Operacions',n:'Divisions',
  th:['Dividend = divisor × quocient + residu. El residu sempre és menor que el divisor.','Amb divisor de dos xifres: agafa al dividend les xifres que calguen, estima quantes vegades hi cap (prova amb les primeres xifres) i comprova.','Prova: divisor × quocient + residu ha de donar el dividend.'],

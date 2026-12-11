@@ -17,7 +17,7 @@ M.rng=function(seed){let a=seed>>>0;
  return R};
 
 /* ---------- nombres ---------- */
-const rnd=v=>Math.round(v*1e9)/1e9;M.rnd=rnd;
+const rnd=v=>Math.round(v*1e9)/1e9;M.rnd=(v,d)=>typeof d==="number"&&d>=0&&d<=9?rnd(Math.round(v*10**d)/10**d):rnd(v);
 M.fmt=function(n,dec){n=rnd(n);if(dec!=null)n=Number(n.toFixed(dec));
  const neg=n<0;n=Math.abs(n);let s=dec!=null?n.toFixed(dec):String(n);
  if(s.includes('e'))s=n.toFixed(10).replace(/0+$/,'').replace(/\.$/,'');
@@ -36,6 +36,7 @@ M.prime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;r
 M.factor=n=>{const f=[];for(let p=2;n>1;p++){let e=0;while(n%p===0){n/=p;e++}if(e)f.push([p,e])}return f};
 M.fstr=n=>M.factor(n).map(([p,e])=>e>1?`${p}<sup>${e}</sup>`:p).join(' · ');
 M.F=(n,d)=>{if(d===1)return M.fmt(n);const num=typeof n==='number'&&typeof d==='number',neg=num&&n*d<0,ab=x=>typeof x==='number'?Math.abs(x):x;return `${neg?'−':''}<span class="fr"><span>${ab(n)}</span><span>${ab(d)}</span></span>`};
+M.cp=(R,a0,a1,b0,b1)=>{let a,b,k=0;do{a=R.i(a0,a1);b=R.i(b0,b1)}while(gcd(a,b)!==1&&++k<50);return[a,b]};  // fracció irreductible a l'atzar
 M.simp=(n,d)=>{const g=gcd(n,d)||1;let a=n/g,b=d/g;if(b<0){a=-a;b=-b}return[a,b]};
 M.romans=n=>{const t=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
  const parts=[];for(const[v,s]of t)while(n>=v){parts.push([v,s]);n-=v}return parts};

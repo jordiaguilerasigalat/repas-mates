@@ -63,7 +63,7 @@ add({id:'pb_simula',b:'Probabilitat',n:'Simulació: llança i observa',
  th:['La <b>freqüència relativa</b> d\'un resultat és les vegades que ix dividit entre el total de llançaments.','Com més llançaments fem, més s\'acosta la freqüència relativa a la probabilitat (<b>llei dels grans nombres</b>).','Un dau just: cada cara ix al voltant d\'1 de cada 6 vegades (≈ 0,17).'],
  g(R,L){const t=R.i(0,2);
   if(t===0){const o=['≈ 0,5 (la meitat de les vegades)','≈ 0,25','≈ 0,1','≈ 0,9'];return{q:'Fes almenys <b>200 llançaments</b> amb el simulador de la moneda. Cap a quin valor s\'acosta la freqüència relativa de <b>cara</b>?',a:simA(mc(R,o[0],o.slice(1)),{t:'sim',kind:'moneda',faces:['cara','creu']}),st:['Mira la columna de freqüència relativa de cara.','Com més llançaments, més s\'acosta a <b>0,5</b>: la moneda té dos cares igual de probables.']}}
-  if(t===1){const f=R.i(1,6);const o=['≈ 0,17 (1 de cada 6)','≈ 0,5','≈ 0,6','≈ 0,02'];return{q:`Fes almenys <b>300 llançaments</b> amb el simulador del dau. Cap a quin valor s'acosta la freqüència relativa de traure un <b>${f}</b>?`,a:simA(mc(R,o[0],o.slice(1)),{t:'sim',kind:'dau',faces:['1','2','3','4','5','6']}),st:[`Divideix les vegades que ha eixit el ${f} entre el total de llançaments.`,'S\'acosta a 1/6 ≈ <b>0,17</b>: el dau té 6 cares igual de probables.']}}
+  if(t===1){const f=R.i(1,6);const o=['≈ 0,17 (1 de cada 6)','≈ 0,5','≈ 0,6','≈ 0,02'];return{q:`Fes almenys <b>300 llançaments</b> amb el simulador del dau. Cap a quin valor s'acosta la freqüència relativa de traure un <b>${f}</b>?`,a:simA(mc(R,o[0],o.slice(1)),{t:'sim',kind:'dau',faces:['1','2','3','4','5','6']}),st:[`Dividix les vegades que ha eixit el ${f} entre el total de llançaments.`,'S\'acosta a 1/6 ≈ <b>0,17</b>: el dau té 6 cares igual de probables.']}}
   const bias=R.i(1,6);return{q:'Este dau podria estar <b>trucat</b>. Fes almenys <b>300 llançaments</b> amb el simulador. Quina cara ix més sovint?',a:simA(mc(R,String(bias),[1,2,3,4,5,6].filter(x=>x!==bias).map(String)),{t:'sim',kind:'dau',faces:['1','2','3','4','5','6'],bias}),st:['Amb pocs llançaments pot eixir qualsevol cosa; amb molts, la cara trucada destaca.',`La cara que ix molt més que 1/6 de les vegades és el <b>${bias}</b>.`]}}});
 
 add({id:'pb_recompte',b:'Probabilitat',n:'Comptar combinacions (regla del producte)',
@@ -272,7 +272,7 @@ add({id:'g_cardinal',b:'Geometria',n:'Orientació: punts cardinals',
 const SUP=n=>`10<sup>${n}</sup>`;
 add({id:'n_cientifica',b:'Potències',n:'Notació científica',
  th:['Un nombre en <b>notació científica</b> és a × 10<sup>n</sup>, amb 1 ≤ a &lt; 10.','Nombres grans: n positiu (quantes posicions es mou la coma cap a l\'esquerra). 340.000 = 3,4 × 10<sup>5</sup>.','Nombres menuts: n negatiu. 0,0072 = 7,2 × 10<sup>−3</sup>.'],
- g(R,L){const big=R.ch(.55);const a=RN(R.i(11,99)/10,1),n=big?R.i(3,R.d===1?6:9):-R.i(2,R.d===1?4:6);const v=RN(a*10**n,12);
+ g(R,L){const big=R.ch(.55);const a=RN(R.i(11,99)/10,1),n=big?R.i(3,R.d===1?6:9):-R.i(2,R.d===1?4:5);const v=Number(String(a)+'e'+n);
   if(R.ch(.5))return{q:`Escriu <b>${fmt(v)}</b> en notació científica: a × 10<sup>n</sup>.`,a:{t:'multi',f:[{l:'a =',v:a},{l:'n =',v:n}]},st:[`Mou la coma fins que quede una sola xifra no nul·la a l'esquerra: ${fmt(a)}.`,`L'has moguda ${Math.abs(n)} posicions cap a ${big?'l\'esquerra (nombre gran → n positiu)':'la dreta (nombre menut → n negatiu)'}.`,`<b>${fmt(a)} × ${SUP(n)}</b>`]};
   return{q:`Escriu en forma decimal: <b>${fmt(a)} × ${SUP(n)}</b>`,a:{t:'num',v},st:[n>0?`Multiplicar per ${SUP(n)}: la coma es mou ${n} llocs a la dreta.`:`Multiplicar per ${SUP(n)}: la coma es mou ${-n} llocs a l'esquerra.`,`<b>${fmt(v)}</b>`]}}});
 
@@ -389,7 +389,7 @@ add({id:'cp_recepta',b:'Competència',n:'Adaptar una recepta',
  th:['Si la recepta és per a 4 persones i en sou 6, multiplica cada ingredient per 6/4 = 1,5.','Primer calcula quant correspon a una persona i després multiplica.'],
  g(R,L){const ing=[['farina','g',R.p([200,250,300])],['llet','mL',R.p([400,500,600])],['ous','',R.p([2,4])],['sucre','g',R.p([80,100,120])]];const n0=4,n1=R.p(L==='M'?[2,8,12]:[2,6,8,10]);const i=R.i(0,3);const v=RN(ing[i][2]*n1/n0,2);
   const tb=tbl(['Ingredient','Quantitat'],ing.map(x=>[x[0],x[2]+(x[1]?' '+x[1]:'')]));
-  return{q:`Recepta de creps per a <b>${n0} persones</b>:${tb}Quina quantitat de <b>${ing[i][0]}</b> cal per a <b>${n1} persones</b>?`,a:{t:'num',v,u:ing[i][1]},st:[`Per a 1 persona: ${ing[i][2]} : ${n0} = ${fmt(ing[i][2]/n0)}${ing[i][1]?' '+ing[i][1]:''}.`,`Per a ${n1}: ${fmt(ing[i][2]/n0)} × ${n1} = <b>${fmt(v)}${ing[i][1]?' '+ing[i][1]:''}</b>.`]}}});
+  return{q:`Recepta de creps per a <b>${n0} persones</b>:${tb}Quina quantitat ${i===2?'d\'':'de '}<b>${ing[i][0]}</b> cal per a <b>${n1} persones</b>?`,a:{t:'num',v,u:ing[i][1]},st:[`Per a 1 persona: ${ing[i][2]} : ${n0} = ${fmt(ing[i][2]/n0)}${ing[i][1]?' '+ing[i][1]:''}.`,`Per a ${n1}: ${fmt(ing[i][2]/n0)} × ${n1} = <b>${fmt(v)}${ing[i][1]?' '+ing[i][1]:''}</b>.`]}}});
 
 add({id:'cp_planol',b:'Competència',n:'Plànol de casa a escala',
  th:['Escala 1:100 vol dir que 1 cm del plànol són 100 cm (1 m) de la realitat.','Passa les mesures del plànol a metres i després calcula l\'àrea (llarg × ample).'],

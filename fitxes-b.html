@@ -61,6 +61,7 @@ svg.fig.sm{max-height:110px}
 .ft{font-size:11px;color:var(--mute);margin-top:8px;text-align:right}
 @media print{body{background:#fff}.bar,.backF{display:none!important}.pages{padding:0}.page{box-shadow:none;margin:0;width:auto;padding:0;page-break-after:always;border-radius:0}@page{size:A4;margin:12mm}}
 </style>
+<script defer src="visites.js"></script>
 </head>
 <body data-who="Marc">
 <div class="bar">
@@ -70,6 +71,8 @@ svg.fig.sm{max-height:110px}
  <select id="which" aria-label="Fitxa"></select>
  <label><input type="checkbox" id="sol" checked> Solucionari</label>
  <button class="btn" id="print">Imprimix</button>
+ <button class="btn" id="resp">✍️ Respon en pantalla</button>
+ <button class="btn" id="scB">✏️ Borrador</button>
  <a id="toA" href="fitxes.html">Sèrie A</a>
  <a href="index.html">Torna a la web</a>
 </div>
@@ -85,12 +88,13 @@ svg.fig.sm{max-height:110px}
 <script src="fitxes/v2/gens-extra.js"></script><script src="fitxes/v2/gens-formats.js"></script><script src="fitxes/v2/gens-real.js"></script><script src="fitxes/v2/gens-geo2.js"></script><script src="fitxes/v2/gens-2eso.js"></script><script src="fitxes/v2/gens-more.js"></script>
 <script src="fitxes/v2/unitats.js"></script>
 <script src="fitxes/v2/widgets.js"></script>
+<script src="respon.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
 const NFX=20,NEX=8;
 try{const st=JSON.parse(localStorage.getItem('repas-mates-v1'));for(const x of (st&&st.extra)||[])if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b]}catch(e){}
-let who='Marc',U0='',F0='';try{const q=new URLSearchParams(location.search);if(UN[q.get('a')])who=q.get('a');U0=q.get('u')||'';F0=q.get('f')||''}catch(e){}
+let who='Marc',U0='',F0='';const FX=window.FX_={};let RM=false;try{RM=localStorage.getItem('repas-mates-fxresp')==='1'}catch(e){}try{const q=new URLSearchParams(location.search);if(q.get('r'))RM=q.get('r')==='1';if(UN[q.get('a')])who=q.get('a');U0=q.get('u')||'';F0=q.get('f')||''}catch(e){}
 const unitsOf=w=>{const b=UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L}));
  const tri=[[1,4],[5,8],[9,12]].map(([a,z],i)=>{const ps=b.filter(u=>+u.id>=a&&+u.id<=z);return{id:'T'+(i+1),n:`Repàs del ${['1r','2n','3r'][i]} trimestre (unitats ${a}-${z})`,gs:ps.flatMap(u=>u.gs),parts:ps.map(u=>u.gs),L:UN[w].L,tri:1}});
  return b.concat(tri,UN[w].plus.u.map(([id,n,gs])=>({id,n,gs,L:UN[w].plus.L,plus:1})))};
@@ -118,27 +122,29 @@ function ansBox(p){const a=p.a,u=p.u||a.u||'';
   case'paint':return M.gridSVG(a,[]);
   case'order':return`<div class="opts">${a.items.map(o=>`<span>${o}</span>`).join('')}</div><div><span class="blank" style="width:80%"></span></div>`;
   default:return`<div><span class="blank"></span>${u?` <b>${u}</b>`:''}</div>`}}
-function page(w,u,n){const f=fitxa(w,u,n);const dots='●'.repeat(f.lvl)+'○'.repeat(3-f.lvl);
+function page(w,u,n){const f=fitxa(w,u,n);FX[n]=f;const dots='●'.repeat(f.lvl)+'○'.repeat(3-f.lvl);
  return`<section class="page"><div class="hd"><div><h2>${u.tri?u.n:lab(u)+' · '+u.n}</h2><p>Sèrie B · Fitxa ${n} de ${NFX} · ${UN[w].curs} · dificultat <span class="dots">${dots}</span></p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span></div></div>
- <ol class="ex">${f.ex.map(({g,p})=>{const fig=p.proto!=null?W.proto(p.proto):p.fig||'';const big=g.startsWith('pr_')||['o_mult','o_div','o_comb','z_comb','f_comb','a_eq','o_multzeros','d_div','d_mult'].includes(g);
-  return`<li><span class="kind">${G[g].n.replace(/ (tocant|toca)$/,"")}</span><div class="qq">${p.q}</div>${fig}${ansBox(p)}${p.a.t==='angle'||['rect','line','point'].includes(p.a.t)?'':`<div class="work ${big?'big':''}"></div>`}</li>`}).join('')}</ol>
+ <ol class="ex">${f.ex.map(({g,p},i)=>{const fig=p.proto!=null?W.proto(p.proto):p.fig||'';const big=g.startsWith('pr_')||['o_mult','o_div','o_comb','z_comb','f_comb','a_eq','o_multzeros','d_div','d_mult'].includes(g);
+  return`<li><span class="kind">${G[g].n.replace(/ (tocant|toca)$/,"")}</span><div class="qq">${p.q}</div>${fig}${RM?RESP.slot(n,i):ansBox(p)+(p.a.t==='angle'||['rect','line','point'].includes(p.a.t)?'':`<div class="work ${big?'big':''}"></div>`)}</li>`}).join('')}</ol>${RM?RESP.foot(n):''}
  <p class="ft">Repàs de mates · Sèrie B · ${w}</p></section>`}
 function solPage(w,u,ns){return`<section class="page sol"><div class="hd"><div><h2>Solucionari · ${u.tri?u.n:lab(u)+' · '+u.n}</h2><p>${UN[w].curs}</p></div></div>
  ${ns.map(n=>{const f=fitxa(w,u,n);return`<div class="fx"><h3>Fitxa B${n}</h3><ol>${f.ex.map(({p})=>`<li><b>${M.show(p.a)}</b>${p.st&&p.st.length>1?`<div class="st">${p.st.slice(-2).join(' · ')}</div>`:''}</li>`).join('')}</ol></div>`}).join('')}</section>`}
 function render(){document.body.dataset.who=who;const us=unitsOf(who);const uid=$('#unit').value||us[0].id;const u=us.find(x=>x.id===uid)||us[0];
  const wh=$('#which').value||'all';const ns=wh==='all'?Array.from({length:NFX},(_,i)=>i+1):[+wh];
  $('#nums').innerHTML=Array.from({length:NFX},(_,i)=>`<button data-n="${i+1}" class="${wh==String(i+1)?'on':''}">${i+1}</button>`).join('')+`<button class="all ${wh==='all'?'on':''}" data-n="all">Totes</button>`;
- $('#toA').href=`fitxes.html?a=${encodeURIComponent(who)}&u=${uid}${wh!=='all'?'&f='+wh:''}`;$('#out').innerHTML=ns.map(n=>page(who,u,n)).join('')+($('#sol').checked?solPage(who,u,ns):'')}
+ $('#toA').href=`fitxes.html?a=${encodeURIComponent(who)}&u=${uid}${wh!=='all'?'&f='+wh:''}`;$('#out').innerHTML=ns.map(n=>page(who,u,n)).join('')+(!RM&&$('#sol').checked?solPage(who,u,ns):'');$('#resp').textContent=RM?'🖨️ Torna al mode imprimir':'✍️ Respon en pantalla';if(RM)RESP.mount($('#out'),FX,'B|'+who+'|'+u.id,render)}
 function fillSel(){$('#who').innerHTML=Object.keys(UN).map(w=>`<option ${w===who?'selected':''}>${w}</option>`).join('');
  $('#unit').innerHTML=unitsOf(who).map(u=>`<option value="${u.id}">${u.tri?u.n:(u.plus?'Avançat '+u.id.slice(1):'Unitat '+u.id)+': '+u.n}</option>`).join('');
  $('#which').innerHTML=`<option value="all">Totes (${NFX} fitxes)</option>`+Array.from({length:NFX},(_,i)=>`<option value="${i+1}">Fitxa ${i+1}</option>`).join('')}
 $('#who').onchange=e=>{who=e.target.value;fillSel();render()};$('#unit').onchange=render;$('#which').onchange=render;$('#sol').onchange=render;
 $('#print').onclick=()=>window.print();
+$('#resp').onclick=()=>{RM=!RM;try{localStorage.setItem('repas-mates-fxresp',RM?'1':'0')}catch(e){}render()};$('#scB').onclick=()=>Borrador.toggle();
 $('#nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#which').value=b.dataset.n;render();window.scrollTo(0,0)};
 fillSel();if(U0&&unitsOf(who).some(u=>u.id===U0))$('#unit').value=U0;$('#which').value=F0&&+F0>=1&&+F0<=NFX?F0:(U0?'1':'all');render();
 }
 </script>
 <button class="backF" id="backF" aria-label="Torna a la pàgina anterior">← Torna</button>
 <script>document.getElementById('backF').onclick=()=>{if(history.length>1&&document.referrer)history.back();else location.href='index.html'}</script>
+<script src="borrador.js"></script>
 </body>
 </html>

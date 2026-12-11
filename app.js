@@ -1,5 +1,7 @@
 // Unitats sense fitxes impreses (només a la web): pensament computacional i proves de competència
 const NOFX=new Set(['PC','CP']);
+// Fitxes de classe en PDF per unitat (alumne:unitat → carpeta).
+const CLASSE={'Marc:1':'fitxes-classe/5e-u1-nombres-naturals','Marc:2':'fitxes-classe/5e-u2-multiplicacio-potencies','Marc:3':'fitxes-classe/5e-u3-divisio-multiples-divisors','Marc:4':'fitxes-classe/5e-u4-figures-geometriques','Marc:5':'fitxes-classe/5e-u5-fraccions-comparacio','Marc:6':'fitxes-classe/5e-u6-fraccions-suma-resta','Marc:7':'fitxes-classe/5e-u7-nombres-decimals','Marc:8':'fitxes-classe/5e-u8-operacions-decimals','Marc:9':'fitxes-classe/5e-u9-unitats-mesura','Marc:10':'fitxes-classe/5e-u10-arees','Marc:11':'fitxes-classe/5e-u11-sistema-sexagesimal','Marc:12':'fitxes-classe/5e-u12-probabilitat-estadistica','Emma:12':'fitxes-classe/1eso-u12-estadistica-probabilitat','Emma:11':'fitxes-classe/1eso-u11-funcions','Emma:10':'fitxes-classe/1eso-u10-perimetres-arees','Emma:9':'fitxes-classe/1eso-u9-quadrilaters-circumferencia','Emma:8':'fitxes-classe/1eso-u8-triangles','Emma:7':'fitxes-classe/1eso-u7-rectes-angles','Emma:6':'fitxes-classe/1eso-u6-proporcionalitat','Emma:5':'fitxes-classe/1eso-u5-algebra','Emma:4':'fitxes-classe/1eso-u4-decimals','Emma:2':'fitxes-classe/1eso-u2-enters','Emma:1':'fitxes-classe/1eso-u1-divisibilitat','Emma:3':'fitxes-classe/1eso-u3-fraccions'};
 // Aplicació: perfils, unitats, sessions amb repetició espaiada, errades, teoria, informe.
 {
 const $=s=>document.querySelector(s);
@@ -12,7 +14,11 @@ if(!S||!S.p)S={who:'Marc',plus:{},unit:{},p:{}};
 /* perfils extra (a banda de Marc i Emma): usen les unitats del curs triat */
 S.extra=S.extra||[];const BASES=Object.keys(UN);for(const x of S.extra)if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b];if(!UN[S.who])S.who=BASES[0];
 for(const w of Object.keys(UN))S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},S.p[w]||{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let lastReal=S.who;
+/* «Visitant» no guarda res: el seu progrés només viu mentre la pestanya està oberta */
+const save=()=>{try{let o=S;if(S.who!=='Visitant')lastReal=S.who;if(S.p.Visitant||S.who==='Visitant'){o=Object.assign({},S,{p:Object.assign({},S.p),who:lastReal});delete o.p.Visitant}localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const triat=()=>{try{return sessionStorage.getItem('rm-who')==='1'}catch(e){return false}};
+if(window.SEG)SEG.qui(()=>triat()?S.who:'');
 const P=()=>S.p[S.who];
 const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const GAP=[1,1,2,4,7,15,30];const GOAL=5;const weekNo=()=>Math.floor((today()+3)/7);
@@ -41,7 +47,7 @@ const gen=(k,seed,d)=>{const g=gOf(k);const R=M.rng(seed);R.d=d||dOf(k);return g
 
 /* ---------- capçalera i inici ---------- */
 function renderHead(){document.body.dataset.who=S.who;const ex=S.extra.some(x=>x.n===S.who);document.body.style.setProperty('--c',ex?'#7a3fb8':'');document.body.style.setProperty('--band',ex?'#6a34a3':'');if(!ex){document.body.style.removeProperty('--c');document.body.style.removeProperty('--band')}
- $('#who').innerHTML=Object.keys(UN).map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${esc(w)}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')+`<button class="chip" id="addWho" title="Afig una altra persona">+ Un altre</button>`;
+ $('#who').innerHTML=Object.keys(UN).filter(w=>w!=='Visitant'||S.who==='Visitant').map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${esc(w)}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')+`<button class="chip" id="addWho" title="Entra com a visitant">+ Visitant</button>`;
  $("#sub").textContent=UN[S.who].curs;
  $('#plus').checked=!!S.plus[S.who];$('#plusTxt').textContent=`Mostra també el nivell avançat (${UN[S.who].plus.nom.split('· ')[1]})`}
 function nextAction(){const p=P();if(p.saved)return['resume','Continua on ho vas deixar',`${p.saved.label} · exercici ${p.saved.i+1} de ${p.saved.list.length}`];
@@ -67,19 +73,21 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAct
 function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborrar tot el progrés de ${esc(S.who)}?</span><button class="btn sm" id="resetYes">Sí, esborra</button><button class="btn alt sm" id="resetNo">No</button>${S.extra.some(x=>x.n===S.who)?`<button class="btn alt sm" id="delWho">Esborra el perfil de ${esc(S.who)}</button>`:''}`:`<button class="btn alt sm" id="resetBtn">Esborra el progrés de ${esc(S.who)}</button>`}
 let VIEW='home',VARG=null,NAV=[],BACKING=false;
 function show(v,arg){if(!BACKING&&(v!==VIEW||arg!==VARG)){if(VIEW!=='end'&&!(VIEW==='quiz'&&v==='end')){NAV.push({v:VIEW,a:VARG});try{history.pushState({n:NAV.length},'')}catch(e){}}}
+ if(window.visita&&v!=='home'&&(v!==VIEW||arg!==VARG))visita('mates/'+v+((v==='unit'||v==='resum')&&arg?'/'+arg:''));
  if(v==='home')NAV=[];VIEW=v;VARG=arg??null;
- for(const s of['home','quiz','end','unit','report','resum'])$('#'+s).hidden=s!==v;document.body.classList.toggle('v-quiz',v==='quiz');if(v!=='quiz')scReset();$('#backF').hidden=v==='home';window.scrollTo(0,0)}
+ for(const s of['home','quiz','end','unit','report','resum','qz'])$('#'+s).hidden=s!==v;if(v!=='qz'&&window.QZ){QZ.stop();document.body.classList.remove('qzp')}document.body.classList.toggle('v-quiz',v==='quiz');if(v!=='quiz')scReset();$('#backF').hidden=v==='home';window.scrollTo(0,0)}
 /* tornar arrere: botó flotant i botó del navegador */
 function goBack(){if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){askLeave();return}
- let t=NAV.pop();while(t&&(t.v==='quiz'||t.v==='end'))t=NAV.pop();if(!t)t={v:'home'};
- BACKING=true;try{if(t.v==='unit'&&findU(t.a))showUnit(t.a);else if(t.v==='resum'&&findU(t.a))showResum(t.a);else if(t.v==='report')renderReport();else{renderHome();show('home')}}finally{BACKING=false}}
+ if(VIEW==='qz'&&VARG&&window.QZ){BACKING=true;try{QZ.home()}finally{BACKING=false}return}
+ let t=NAV.pop();while(t&&(t.v==='quiz'||t.v==='end'||(t.v==='qz'&&(t.a||VIEW==='qz'))))t=NAV.pop();if(!t)t={v:'home'};
+ BACKING=true;try{if(t.v==='unit'&&findU(t.a))showUnit(t.a);else if(t.v==='resum'&&findU(t.a))showResum(t.a);else if(t.v==='report')renderReport();else if(t.v==='qz'&&window.QZ)QZ.home();else{renderHome();show('home')}}finally{BACKING=false}}
 window.addEventListener('popstate',()=>{if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){try{history.pushState({},'')}catch(e){}askLeave();return}goBack()});
 function askLeave(){$('#leave').hidden=false;$('#leave').scrollIntoView({block:'nearest'})}
 /* guardar la sessió a mitges */
 function saveSession(){if(!Q)return;if(Q.kind==='prob'&&Q.done&&Q.i===Q.list.length-1&&!ladderNext())return;const i=Q.done?Q.i+1:Q.i;if(i>=Q.list.length)return;
  P().saved={kind:Q.kind,arg:Q.arg,label:Q.label,list:Q.list,i,ok:Q.ok,miss:Q.miss,med0:[...Q.med0],when:Date.now()};save()}
 function resumeSession(){const sv=P().saved;if(!sv)return;delete P().saved;save();
- Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],label:sv.label,med0:new Set(sv.med0||[])};show('quiz');renderQ()}
+ Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],label:sv.label,t0:Date.now(),med0:new Set(sv.med0||[])};show('quiz');renderQ()}
 function leaveQuiz(keep){if(keep)saveSession();if(Q)Q.asked=true;$('#leave').hidden=true;goBack()}
 /* còpia del progrés en un fitxer */
 function exportData(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');const d=new Date();
@@ -108,10 +116,10 @@ function start(kind,arg){let list=[],label='';const d=today();
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
  else if(kind==='exam'&&/^T\d$/.test(arg)){const i=+arg[1]-1,base=units().filter(u=>!u.plus&&+u.id>=i*4+1&&+u.id<=i*4+4);const pools=base.map(u=>shuf(skills(u)));const ds=[1,1,1,2,2,2,2,3,3,3];
   list=ds.map((d,j)=>{const pl=pools[j%pools.length];return{k:pl[Math.floor(j/pools.length)%pl.length],s:rseed(),d}});list=shuf(list).sort((a,b)=>a.d-b.d);label=`Examen · ${['1r','2n','3r'][i]} trimestre (unitats ${i*4+1}-${i*4+4})`}
- else if(kind==='exam'){const u=findU(arg);const ks=shuf(skills(u));const ds=[1,1,1,2,2,2,2,3,3,3];list=ds.map((d,i)=>({k:ks[i%ks.length],s:rseed(),d}));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
+ else if(kind==='exam'){const u=findU(arg);list=examList(skills(u));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
- Q={kind,arg,list,i:0,ok:0,miss:[],label,med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
+ Q={kind,arg,list,i:0,ok:0,miss:[],label,t0:Date.now(),med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
 function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!$('#scratch').hidden)setTimeout(scOpen,0);if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
  if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
  $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'');
@@ -149,7 +157,7 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  const bad=v=>v!=null&&String(v).trim()&&isNaN(M.parse(v));const gv=Q.w.get();
  if((Q.pb.a.t==='num'&&bad(gv))||(Q.pb.a.t==='multi'&&gv.some(bad))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800.000 o 3,5).</b>';return}
  Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);it.r=ok;
- record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb});
+ record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb,g:givenTxt(pb.a,gv)});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');setTimeout(()=>beep(ok),0);
  fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
@@ -157,11 +165,12 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';
  if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}
  n.focus()}
-function finish(){const p=P(),d=new Date();if(Q.kind==='daily')p.dd=today();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
+function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.length,segons:(Date.now()-(Q.t0||Date.now()))/1000,errades:Q.miss.map(({it,pb,g})=>({p:gOf(it.k).n+': '+pb.q,r:g==null?'':String(g),c:M.show(pb.a)}))})}catch(e){}
+ const p=P(),d=new Date(),rid=Date.now();if(Q.kind==='daily')p.dd=today();p.log.push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
  const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();const r=Q.ok/Q.list.length;
  $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
  const lastIt=Q.list[Q.list.length-1],won=Q.kind==='prob'&&lastIt.r&&lastIt.d===3;if(Q.kind==='prob')$('#eScore').textContent=won?'🏆 Repte superat!':`Has arribat al nivell ${NIV[Math.max(...Q.list.map(x=>x.d))]}`;
- if(Q.kind==='exam'){const nota=Math.round(Q.ok/Q.list.length*100)/10;(p.ex=p.ex||[]).push({d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
+ if(Q.kind==='exam'){const nota=Math.round(Q.ok/Q.list.length*100)/10;(p.ex=p.ex||[]).push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
   $('#eScore').innerHTML=`Nota: ${M.fmt(nota)}<small style="font-size:.45em"> / 10</small>`}
  const extra=[];if(w0<GOAL&&weekN(p)>=GOAL)extra.push('Objectiu de la setmana aconseguit! 🎉');
  const nm=units().filter(u=>mastery(u)>=.8&&!Q.med0.has(u.id));if(nm.length)extra.push('Nova medalla 🏅: '+nm.map(u=>u.n).join(', '));
@@ -169,6 +178,12 @@ function finish(){const p=P(),d=new Date();if(Q.kind==='daily')p.dd=today();p.lo
  $('#again').textContent=Q.kind==='exam'?'Un altre examen':Q.kind==='prob'?'Un altre repte (problemes nous)':'Una altra ronda';$('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
  show('end')}
 
+/* examen d'unitat amb estructura fixa: 6 del nucli, 2 problemes, 1 de raonament i 1 de repàs */
+function examList(all){const P=/^(pr_|pg_|rv_|i_)/,Q=/^(vf_|te_)/,X=/^(fl_|s_|m_|nl_|b_|x_|n_ordtoca|f_ordtoca|f_pinta|g_pinta|g_compta)/;
+ const core=shuf(all.filter(k=>!P.test(k)&&!Q.test(k)&&!X.test(k))),prob=shuf(all.filter(k=>P.test(k))),rao=shuf(all.filter(k=>Q.test(k))),lt=shuf(all.filter(k=>X.test(k)));
+ const base=core.length?core:shuf(all),take=(a,i)=>(a.length?a:base)[i%(a.length||base.length)];
+ const L=[...[1,1,2,2,2,3].map((d,i)=>({k:take(base,i),d})),{k:take(prob,0),d:2},{k:take(prob,1),d:3},{k:take(rao,0),d:2},{k:take(lt.length?lt:base,lt.length?0:6),d:1}];
+ return L.map(x=>({k:x.k,s:rseed(),d:x.d})).sort((a,b)=>a.d-b.d)}
 /* ---------- teoria i exemples de la unitat ---------- */
 /* ---------- pàgina del tema: tot el que té a veure amb la unitat ---------- */
 const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de 800.000 val 800.000, no 8).','Arrodonir mirant una xifra que no toca: mira sempre la de just a la dreta.'],
@@ -187,7 +202,7 @@ const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de
  'Àlgebra':['Sumar termes que no són semblants (3x + 2 ≠ 5x).','No canviar el signe en passar un terme a l\'altre membre.'],
  'Estadística':['Oblidar dividir entre el nombre de dades per a fer la mitjana.','Confondre moda (la que més es repetix) i mitjana.'],
  'Probabilitat':['Posar els casos possibles dalt i els favorables baix.'],'Potències':['Fer a × n en compte de a · a · … (2³ no és 6).','Pensar que a⁰ = 0 (és 1).'],
- 'Vertader o fals':['Contestar sense comprovar-ho amb un exemple.'],"Troba l'error":['Mirar només el resultat final i no cada línia.']};
+ 'Vertader o fals':['Contestar sense comprovar-ho amb un exemple.'],'Raonament':['Calcular de seguida sense pensar primer si el resultat ha de ser gran o menut.'],"Troba l'error":['Mirar només el resultat final i no cada línia.']};
 function showResum(id){const u=findU(id);if(!u)return;const ks=skills(u);
  const hs=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
  $('#rsLabel').textContent=(u.plus?UN[S.who].plus.nom:'Unitat '+u.id)+' · Full resum';
@@ -222,7 +237,9 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  const bs=[...new Set(ks.map(k=>gOf(k).b))].filter(b=>TIPS[b]);
  if(bs.length)h+=`<p class="note" style="margin-top:12px">Compte amb estes errades típiques:</p><ul class="th">${bs.flatMap(b=>TIPS[b]).slice(0,8).map(t=>`<li>${t}</li>`).join('')}</ul>`;
  $('#uInfo').innerHTML=h;
- if(NOFX.has(u.id))$('#uFx').innerHTML='';else $('#uFx').innerHTML=`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20.</p><p class="note" style="margin:4px 0"><b>Sèrie A</b></p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div><p class="note" style="margin:10px 0 4px"><b>Sèrie B</b> · amb els tipus d'exercici nous (pintar, ordenar, taules, gràfiques…)</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes-b.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa B${i+1}</a>`).join('')}</div>`;
+ $('#uFx').innerHTML=NOFX.has(u.id)?'':`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20. També les pots <b>fer en pantalla</b>: obri una fitxa i prem «✍️ Respon en pantalla» (amb borrador i nota).</p><p class="note" style="margin:4px 0"><b>Sèrie A</b></p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div><p class="note" style="margin:10px 0 4px"><b>Sèrie B</b> · amb els tipus d'exercici nous (pintar, ordenar, taules, gràfiques…)</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes-b.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa B${i+1}</a>`).join('')}</div>`;
+ const FC=CLASSE[S.who+':'+u.id];if(FC){let R={};try{R=((JSON.parse(localStorage.getItem('repas-mates-classe'))||{})[S.who]||{})[FC]||{}}catch(e){}const fx=t=>[1,2,3,4].slice(0,t==='M'?2:4).map(i=>{const r=R[t+i];return`<a href="classe.html?u=${encodeURIComponent(FC)}&f=${t}${i}">✏️ Fitxa ${t}${i}${r&&r.best!=null?` · nota ${M.fmt(Math.round(r.best*10)/10)}`:''}</a>`}).join('');
+ $('#uFx').innerHTML=`<h3 class="usec" id="uFxC">Fitxes de classe</h3><p class="note" style="margin:0 0 6px"><b>Fes-les ací mateix</b>: toca una fitxa, escriu les respostes (tens el borrador per a fer els càlculs) i prem «Corregeix». També les pots imprimir en PDF.</p>${[['E','exercicis','Exercicis'],['P','problemes','Problemes'],['M','mixtes','Mixtes']].map(([k,f,t])=>`<p class="note" style="margin:8px 0 4px"><b>${t}</b></p><div class="fxn" style="display:flex;flex-wrap:wrap">${fx(k)}<a href="${FC}/${f}.pdf" target="_blank" rel="noopener">🖨️ PDF</a><a href="${FC}/solucions-${f}.pdf" target="_blank" rel="noopener">🖨️ Solucions</a></div>`).join('')}`+$('#uFx').innerHTML}
  $('#uSkills').innerHTML=`<h3 class="usec" id="uTeo">Teoria i tipus d'exercici</h3><p class="note">Tria el tipus d'exercici que vols practicar. Cada un té la teoria i un exemple resolt.</p>`+ks.map(k=>{const g=gOf(k),s=st(k);const lv=s?(s.b>=3?'<span class="badge m">dominat</span>':`<span class="badge">${s.ok}/${s.n}</span>`):'<span class="badge">nou</span>';return`<div class="skill" data-k="${k}"><h3>${esc(g.n)} ${lv}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="ex" hidden></div><div class="row" style="margin-top:10px"><button class="btn alt sm" data-ex="${k}">Exemple resolt</button><button class="btn sm" data-sk="${k}">Practica això</button></div></div>`}).join('');
  show('unit',id)}
@@ -231,6 +248,11 @@ function example(k){const box=document.querySelector(`.skill[data-k="${k}"] .ex`
  document.querySelector(`[data-ex="${k}"]`).textContent='Un altre exemple'}
 
 /* ---------- informe ---------- */
+/* esborrar un registre de l'informe (p. ex. una prova del pare): log, exàmens i partides del Quinzet. Els que es van fer junts (mateix id) s'esborren junts. */
+const delBtn=(who,k,i)=>`<button class="btn alt sm rdel" data-rdel="${esc(who)}|${k}|${i}" title="Esborra este registre">🗑</button>`;
+function delRec(who,k,i){const p=S.p[who];if(!p)return;const L={log:p.log,ex:p.ex||[],qz:(p.qz&&p.qz.hist)||[]};const it=L[k][i];if(!it)return;L[k].splice(i,1);
+ if(it.id)for(const x in L){const j=L[x].findIndex(e=>e.id===it.id);if(j>=0)L[x].splice(j,1)}
+ if(p.qz&&window.QZ)QZ.recalc(p.qz);save()}
 function renderReport(){const cur=S.who;let h='';
  for(const who of Object.keys(UN)){S.who=who;const p=P();
   h+=`<h2>${who} · ${UN[who].curs}</h2><p>${p.n} exercicis, ${p.n?Math.round(p.ok/p.n*100):0}% d'encerts · ${streak()} dies seguits · ${weekN(p)} de ${GOAL} sessions esta setmana · ${p.err.length} errades pendents.</p>`;
@@ -240,8 +262,9 @@ function renderReport(){const cur=S.who;let h='';
   h+='</table>';
   const weak=allSkills().filter(k=>st(k)&&st(k).n>=3&&st(k).ok/st(k).n<.6).sort((a,b)=>st(a).ok/st(a).n-st(b).ok/st(b).n).slice(0,8);
   h+=`<h3>On costa més</h3>${weak.length?`<table><tr><th>Tipus d'exercici</th><th>Encerts</th></tr>${weak.map(k=>`<tr><td>${esc(gOf(k).n)}</td><td class="n">${st(k).ok}/${st(k).n}</td></tr>`).join('')}</table>`:'<p class="note">Encara no hi ha prou dades o ho porta tot bé.</p>'}`;
-  const ex=(p.ex||[]).slice(-10).reverse();h+=`<h3>Exàmens d'unitat</h3>${ex.length?`<table><tr><th>Data</th><th>Unitat</th><th>Nota</th></tr>${ex.map(e=>`<tr><td>${e.d}</td><td>${esc(e.t)}</td><td class="n"><b style="color:${e.nota>=5?'var(--ok)':'var(--bad)'}">${M.fmt(e.nota)}</b></td></tr>`).join('')}</table>`:'<p class="note">Encara no ha fet cap examen.</p>'}`;
-  h+=`<h3>Últimes sessions</h3>${p.log.length?`<table>${p.log.slice(-8).reverse().map(l=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td></tr>`).join('')}</table>`:'<p class="note">Cap sessió encara.</p>'}`}
+  const ex=(p.ex||[]).map((e,i)=>[e,i]).slice(-10).reverse();h+=`<h3>Exàmens d'unitat</h3>${ex.length?`<table><tr><th>Data</th><th>Unitat</th><th>Nota</th><th></th></tr>${ex.map(([e,i])=>`<tr><td>${e.d}</td><td>${esc(e.t)}</td><td class="n"><b style="color:${e.nota>=5?'var(--ok)':'var(--bad)'}">${M.fmt(e.nota)}</b></td><td>${delBtn(who,'ex',i)}</td></tr>`).join('')}</table>`:'<p class="note">Encara no ha fet cap examen.</p>'}`;
+  if(window.QZ)h+=QZ.report(p,who,delBtn);
+  h+=`<h3>Últimes sessions</h3>${p.log.length?`<table>${p.log.map((l,i)=>[l,i]).slice(-15).reverse().map(([l,i])=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td><td>${delBtn(who,'log',i)}</td></tr>`).join('')}</table>`:'<p class="note">Cap sessió encara.</p>'}`}
  S.who=cur;$('#repOut').innerHTML=h;show('report')}
 
 /* 15. opcions: lletra gran, alt contrast, sons */
@@ -252,7 +275,7 @@ let AC=null;function beep(ok){if(!(S.opt&&S.opt.snd))return;try{AC=AC||new (wind
 /* paper de borrador: dibuixar amb el ratolí, el dit o el llapis */
 const SC={tool:'pen',col:'#1d2033',ctx:null,key:null,w:0,h:0,g:(()=>{try{return JSON.parse(localStorage.getItem('mates-scg'))}catch(_){return null}})()};
 function scLayout(){const el=$('#scratch');if(el.hidden)return;const vw=document.documentElement.clientWidth,a=document.querySelector('.abar'),ab=a&&getComputedStyle(a).display!=='none'?a.getBoundingClientRect().height:0,vh=innerHeight-ab;let g=SC.g?{...SC.g}:null,dock=null;
- if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.42,220));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
+ if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.48,240));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
  g.w=Math.max(220,Math.min(g.w,vw-8));g.h=Math.max(180,Math.min(g.h,vh-8));g.x=Math.max(0,Math.min(g.x,vw-g.w));g.y=Math.max(0,Math.min(g.y,vh-g.h));SC.cur=g;
  Object.assign(el.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});const b=document.body;b.classList.toggle('sc-dr',dock==='r');b.classList.toggle('sc-db',dock==='b');b.style.setProperty('--scw',(g.w+14)+'px');b.style.setProperty('--sch',(g.h+20)+'px');$('#scDock').hidden=!SC.g;scSize()}
 function scSize(){const c=$('#scCanvas'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(W===c.width&&H===c.height)return;
@@ -280,10 +303,12 @@ function modal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;const i=
 function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
 /* 12. qui eres? (cada vegada que s'obri, si no s'ha demanat recordar-ho) */
 const COL={Marc:'#2e7d32',Emma:'#0f7f86'};
-function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">+ Un altre<small>afig un nom</small></button></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="whoKeep"> Recorda-ho en este aparell</label>`)}
+function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).filter(w=>w!=='Visitant').map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">Visitant<small>prova-la sense guardar res</small></button></div><p style="text-align:center;margin:10px 0 0"><button class="btn alt" id="segPare">Sóc el pare</button></p>`)}
+/* canviar de perfil: Marc i Emma demanen el PIN (una vegada per pestanya) */
+function posaQui(n){const fes=()=>{S.who=n;save();try{sessionStorage.setItem('rm-who','1')}catch(x){}closeModal();renderHome();show('home');if(window.SEG)SEG.perfil(n)};if(window.SEG)SEG.porta(n,fes);else fes()}
 /* 13. PIN de pares: protegix l'informe, esborrar el progrés i recuperar còpies */
 let pinOK=false;
-function withPin(fn){if(pinOK)return fn();
+function withPin(fn){if(window.SEG&&SEG.connectat)return SEG.pare(fn);if(pinOK)return fn();
  if(!S.pin){modal(`<h2>PIN de pares</h2><p>Crea un PIN de 4 xifres. Es demanarà per a obrir l'informe i per a esborrar el progrés.</p><input class="pin" id="pin1" inputmode="numeric" maxlength="4" autocomplete="off"><p>Pista per si l'oblides (opcional):</p><input id="pinHint" style="width:100%;padding:8px;border-radius:10px;border:2px solid var(--line)"><div class="row" style="margin-top:14px"><button class="btn" id="pinSet">Guarda el PIN</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg"></p>`);PINFN=fn;return}
  modal(`<h2>PIN de pares</h2><input class="pin" id="pin2" inputmode="numeric" maxlength="4" autocomplete="off"><div class="row" style="margin-top:14px"><button class="btn" id="pinGo">Entra</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg">${S.pinHint?'Pista: '+esc(S.pinHint):''}</p>`);PINFN=fn}
 let PINFN=null;
@@ -292,7 +317,7 @@ function syncBar(){if(!Q||VIEW!=='quiz')return;const m=$('#abMain'),hb=$('#abHel
  if(Q.done){m.disabled=false;m.textContent=$('#next').textContent}else if(Q.w&&Q.w.auto){m.disabled=true;m.textContent='Tria una opció'}else{m.disabled=false;m.textContent='Comprova'}}
 new MutationObserver(()=>syncBar()).observe(document.getElementById('quiz'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 /* 11. dreceres de teclat (ordinador) */
-document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Enter'){const b=$('#pinGo')||$('#pinSet');if(b){e.preventDefault();b.click()}}if(e.key==='Escape')closeModal();return}
+document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Enter'){const b=$('#pinGo')||$('#pinSet');if(b){e.preventDefault();b.click()}}if(e.key==='Escape'&&!$('#mbox .who2')&&!$('#visitOk'))closeModal();return}
  if(VIEW!=='quiz'||!Q||e.ctrlKey||e.metaKey||e.altKey)return;const typing=/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  if(Q.done&&(e.key==='Enter'||e.key===' ')&&!typing){e.preventDefault();$('#next').click();return}
  if(Q.done&&e.key==='Enter'&&typing){e.preventDefault();$('#next').click();return}
@@ -303,9 +328,10 @@ document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Ente
 /* ---------- esdeveniments ---------- */
 $('#impF').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],[data-tu],[data-go],[data-pick]');if(!t)return;
+ if(t.dataset.rdel){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Esborra?';t.classList.remove('alt');return}const[w,k,i]=t.dataset.rdel.split('|');delRec(w,k,+i);const y=scrollY;renderReport();scrollTo(0,y);return}
  if(t.dataset.go){e.preventDefault();const el=document.getElementById(t.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});return}
- if(t.dataset.pick){S.who=t.dataset.pick;S.keepWho=$('#whoKeep').checked;save();closeModal();renderHome();show('home');return}
- if(t.dataset.w){S.who=t.dataset.w;save();renderHome();show('home');return}
+ if(t.dataset.pick){posaQui(t.dataset.pick);return}
+ if(t.dataset.w){if(t.dataset.w!==S.who)posaQui(t.dataset.w);return}
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
  if(t.dataset.xu){start('exam',t.dataset.xu);return}
  if(t.dataset.eu){start('err',t.dataset.eu);return}
@@ -317,15 +343,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'pinSet':{const v=$('#pin1').value.trim();if(!/^\d{4}$/.test(v)){$('#pinMsg').textContent='Han de ser 4 xifres.';break}S.pin=v;S.pinHint=$('#pinHint').value.trim();save();pinOK=true;closeModal();if(PINFN)PINFN();break}
   case'pinGo':{if($('#pin2').value.trim()===S.pin){pinOK=true;closeModal();if(PINFN)PINFN()}else{$('#pinMsg').textContent='PIN incorrecte.'+(S.pinHint?' Pista: '+S.pinHint:'');$('#pin2').value=''}break}
   case'pinCancel':closeModal();break;
-  case'addWho':modal(`<h2>Afig una persona</h2><p>Nom:</p><input id="nwName" maxlength="20" style="width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);font:inherit"><p>Curs:</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${BASES.map(b=>`<option value="${b}">${UN[b].curs} (com ${b})</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="nwOk">Afig</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="nwMsg"></p>`);break;
-  case'nwOk':{const n=$('#nwName').value.trim().replace(/[<>"&]/g,''),b=$('#nwBase').value;if(!n){$('#nwMsg').textContent='Escriu un nom.';break}if(UN[n]){$('#nwMsg').textContent='Ja hi ha algú amb este nom.';break}
-   S.extra.push({n,b});UN[n]=UN[b];S.p[n]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};S.who=n;save();closeModal();renderHome();show('home');break}
+  case'addWho':modal(`<h2>Visitant</h2><p>Pots provar la web lliurement. No es guarda el progrés.</p><p>Quin curs vols provar?</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${BASES.map(b=>`<option value="${b}">${UN[b].curs}</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="visitOk">Comença</button><button class="btn alt" id="visitBack">Torna</button></div>`);break;
+  case'visitBack':askWho();break;
+  case'segPare':if(window.SEG)SEG.panell();break;
+  case'visitOk':{const b=$('#nwBase').value;UN.Visitant=Object.assign({},UN[b],{curs:UN[b].curs+' · visitant'});S.p.Visitant={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};posaQui('Visitant');break}
   case'delWho':{const n=S.who;S.extra=S.extra.filter(x=>x.n!==n);delete S.p[n];delete UN[n];S.who=BASES[0];save();renderHome();show('home');break}
   case'scratchBtn':case'abScratch':$('#scratch').hidden?scOpen():scHide();break;
   case'rsPrint':window.print();break;case'rsBack':goBack();break;
   case'abBack':goBack();break;case'abHelp':helpStep();break;case'abMain':if(Q&&Q.done)$('#next').click();else submit();break;
   case'goNext':{const a=t.dataset.act;if(a==='resume')resumeSession();else start(a);break}
-  case'goDaily':start('daily');break;case'goErr':start('err');break;case'goProb':start('prob');break;
+  case'goDaily':start('daily');break;case'goQz':if(window.QZ)QZ.home();break;case'goErr':start('err');break;case'goProb':start('prob');break;
   case'next':if(Q.kind==='prob'&&Q.i===Q.list.length-1&&!ladderNext()){finish();break}Q.i++;if(Q.i<Q.list.length)renderQ();else finish();break;
   case'helpBtn':helpStep();break;
   case'quit':case'backF':case'uBack':case'repBack':goBack();break;
@@ -339,17 +366,23 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'repPrint':case'uPrint':window.print();break;
   case'resetBtn':withPin(()=>resetUI(true));break;case'resetNo':resetUI(false);break;
   case'resetYes':S.p[S.who]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};save();renderHome();break;
-  case'updGo':location.reload();break}});
+  case'updGo':recarrega();break}});
 document.addEventListener('change',e=>{if(e.target.id==='plus'){S.plus[S.who]=e.target.checked;save();renderHome()}
  if(e.target.id==='unitSel'){S.unit[S.who]=e.target.value;save();renderHome()}});
 document.addEventListener('keydown',e=>{if(!$('#quiz').hidden&&Q&&Q.done&&e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#next').click()}
  if(!$('#quiz').hidden&&Q&&!Q.done&&Q.w&&Q.w.auto&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}});
 
-applyOpt();renderHome();show('home');if(!S.keepWho)askWho();
+if(window.QZ)QZ.init({get S(){return S},P,save,show,today,UN,withPin,modal,closeModal,back:goBack,hideBack:h=>{$('#backF').hidden=h;document.body.classList.toggle('qzp',h)}});
+applyOpt();renderHome();show('home');if(!triat()&&location.hash!=='#prova')askWho();
 const APPV=document.querySelector('meta[name=app-version]').content;
 {const u=document.querySelector('meta[name=app-updated]');const d=u&&u.content?new Date(u.content):null;if(d&&!isNaN(d)){const f=new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);$('#updAt').textContent='Última actualització: '+f.replace(',',' a les')}}
-async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV)$('#upd').hidden=false}catch(e){}}
-if(location.protocol.startsWith('http')){setTimeout(checkV,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV()})}
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* versió nova: a l'inici (sense res a mitges) es recarrega sola; en un exercici, avís amb botó «Actualitza» */
+const quiet=()=>VIEW==='home'&&$('#modal').hidden&&!document.querySelector('.seg-ov')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+let RL=false;const recarrega=()=>{if(RL)return;RL=true;location.reload()};
+async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV){if(quiet())recarrega();else $('#upd').hidden=false}}catch(e){}}
+let SWR=null;
+if(location.protocol.startsWith('http')){setTimeout(checkV,3000);const torna=()=>{if(document.hidden)return;checkV();if(SWR)SWR.update().catch(()=>{})};document.addEventListener('visibilitychange',torna);addEventListener('pageshow',e=>{if(e.persisted)torna()});setInterval(torna,30*60e3)}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{SWR=r}).catch(()=>{});
+ const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)checkV()})}
 window.dbg={get Q(){return Q},start,allSkills,submit};
 }

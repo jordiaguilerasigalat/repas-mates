@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitxes de classe · Repàs de mates</title>
+<style>
+:root{--ink:#1d2033;--mute:#5d6280;--line:#e4e6ef;--soft:#f2f5fb;--ok:#1d8a4e;--okbg:#e6f5ec;--bad:#c62828;--badbg:#fdecec;--c:#1e6b34;color-scheme:light}
+body[data-who=Emma]{--c:#0f7f86}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:#f6f8fc;font-size:17px}
+main{max-width:860px;margin:0 auto;padding:16px 14px 110px}
+h1{font-size:1.35rem;margin:6px 0 4px;color:var(--c)}
+h2{font-size:1.1rem;margin:22px 0 4px}
+h2.part{border-top:2px solid var(--line);padding-top:14px;margin-top:28px;color:var(--c)}
+.rut{font-style:italic;color:var(--mute);margin:0 0 8px;font-size:.95rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.card.ok{border-color:var(--ok);background:var(--okbg)}
+.card.ko{border-color:var(--bad);background:var(--badbg)}
+.q{line-height:1.9}
+.num{font-weight:800;color:var(--c);margin-right:6px}
+.fields{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:8px}
+.fld{display:inline-flex;align-items:center;gap:6px}
+.fld label{color:var(--mute);font-size:.95rem}
+input.n{width:92px;font:inherit;font-size:1.05rem;padding:6px 8px;border:2px solid var(--line);border-radius:9px;text-align:center}
+.fin{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.fin input{width:64px;padding:3px 6px}
+.fin i{display:block;width:70px;border-top:2px solid var(--ink)}
+select{font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:9px;background:#fff}
+.fld.ok input,.fld.ok select{border-color:var(--ok);background:var(--okbg)}
+.fld.ko input,.fld.ko select{border-color:var(--bad);background:var(--badbg)}
+.mk{font-weight:900}.fld.ok .mk{color:var(--ok)}.fld.ko .mk{color:var(--bad)}
+.sol{display:none;margin-top:8px;padding:8px 10px;border-left:4px solid var(--c);background:var(--soft);border-radius:6px;line-height:1.8}
+.sol .st{display:block}
+.show .sol{display:block}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.05;margin:0 2px}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+svg{max-width:100%;height:auto;vertical-align:middle}
+rect.pt{cursor:pointer}
+.btn{border:0;border-radius:12px;background:var(--c);color:#fff;font:inherit;font-weight:800;padding:10px 16px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--c);border:2px solid var(--c)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;z-index:5}
+.score{font-weight:900;font-size:1.1rem}
+.btn .mb{display:none}
+@media(max-width:600px){.bar{gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.bar .btn{padding:8px 11px;font-size:15px;border-radius:10px}.btn .dk{display:none}.btn .mb{display:inline}.bar .score{flex-basis:100%;text-align:center}.bar .score:empty{display:none}main{padding-bottom:130px}}
+.list a{display:flex;justify-content:space-between;text-decoration:none;color:inherit}
+.list b{color:var(--c)}
+.tag{font-size:.9rem;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media print{.bar,.noprint{display:none}}
+.scratch{position:fixed;left:0;top:0;width:400px;height:400px;z-index:70;background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.stool .grip{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 10px;border-radius:10px;background:#eef1f8;white-space:nowrap}.stool .grip:active{background:#dde3f2}
+.rz{position:absolute;bottom:0;width:30px;height:30px;touch-action:none;z-index:2}.rz.r{right:0;cursor:nwse-resize;background:linear-gradient(135deg,transparent 55%,#8f98b8 55%)}.rz.l{left:0;cursor:nesw-resize;background:linear-gradient(225deg,transparent 55%,#8f98b8 55%)}
+body.sc-dr main,body.sc-dr .bar{padding-right:var(--scw)}body.sc-db main{padding-bottom:var(--sch)!important}.scratch.drag{opacity:.92}
+.scratch[hidden]{display:none}.stool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:2px solid #e4e6ef;color:#1d2033}
+.sb{min-height:40px;min-width:40px;padding:4px 10px;border-radius:10px;border:2px solid #dfe3ee;background:#f2f5fb;color:#1d2033;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}.sb.on{border-color:#1d2033}.sb i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}
+#scClose{margin-left:auto}#scCanvas{flex:1;width:100%;touch-action:none;cursor:crosshair;background:#fff;background-image:linear-gradient(#dfe7f5 1px,transparent 1px),linear-gradient(90deg,#dfe7f5 1px,transparent 1px);background-size:24px 24px;border-radius:0}
+@media print{.scratch{display:none!important}}
+@media(max-width:700px){.stool{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 8px}.stool::-webkit-scrollbar{display:none}.stool>*{flex:none}.stool #scClose{order:-1}}
+</style>
+</head>
+<body>
+<main id="app"><p>Carregant…</p></main>
+<div class="bar" id="bar" hidden></div>
+<div class="scratch" id="scratch" hidden><div class="stool"><b class="grip" id="scGrip" title="Arrossega per a moure">✥ Borrador</b><button type="button" class="sb on" data-tool="pen" style="--k:#1d2033">Llapis</button><button type="button" class="sb" data-col="#1d2033" aria-label="Negre"><i style="background:#1d2033"></i></button><button type="button" class="sb" data-col="#1f5fbf" aria-label="Blau"><i style="background:#1f5fbf"></i></button><button type="button" class="sb" data-col="#cc0000" aria-label="Roig"><i style="background:#cc0000"></i></button><button type="button" class="sb" data-col="#1d8a4e" aria-label="Verd"><i style="background:#1d8a4e"></i></button><button type="button" class="sb" data-tool="eraser">Goma</button><button type="button" class="sb" id="scClear">Esborra-ho tot</button><button type="button" class="sb" id="scDock" title="Torna-la al seu lloc">⇥ Al costat</button><button type="button" class="sb" id="scClose">Tanca ✕</button></div><canvas id="scCanvas"></canvas><span class="rz l" data-rz="l" title="Canvia la mida"></span><span class="rz r" data-rz="r" title="Canvia la mida"></span></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const P=new URLSearchParams(location.search);
+const dir=(P.get('u')||'').replace(/[^a-z0-9\-\/]/gi,'');
+const fid=P.get('f');
+let who='Emma';try{who=JSON.parse(localStorage.getItem('repas-mates-v1')).who||who}catch(e){}
+document.body.dataset.who=who;
+const KEY='repas-mates-classe';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const store=load();const me=(store[who]=store[who]||{});const mine=(me[dir]=me[dir]||{});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(store));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=x=>(Math.round(x*10)/10).toString().replace('.',',');
+if(!dir){$('#app').innerHTML='<p>Falta la unitat.</p>';return}
+const sc=document.createElement('script');sc.src=dir+'/data.js';sc.onload=start;sc.onerror=()=>{$('#app').innerHTML='<p>No s\'han pogut carregar les fitxes.</p>'};document.head.appendChild(sc);
+
+function start(){const D=window.FCDATA;if(!fid)return list(D);const F=D.fitxes.find(x=>x.id===fid);if(!F)return list(D);sheet(D,F)}
+
+function list(D){
+ const g={exercicis:'Exercicis',problemes:'Problemes',mixtes:'Mixtes'};
+ let h=`<div class="top"><h1>Unitat ${D.num}: ${esc(D.nom)} · fitxes de classe</h1><a class="btn alt" href="index.html" style="text-decoration:none">← Torna</a></div><p class="rut">Tria una fitxa per a fer-la ací. Quan acabes, prem «Corregeix».</p>`;
+ for(const t of Object.keys(g)){h+=`<h2>${g[t]}</h2>`;for(const f of D.fitxes.filter(x=>x.tipus===t)){const r=mine[f.id];
+  h+=`<div class="card list"><a href="classe.html?u=${encodeURIComponent(dir)}&f=${f.id}"><span>${esc(f.titol)}</span><span class="tag">${r&&r.best!=null?`millor nota: <b>${fmt(r.best)}</b>`:(r&&r.ans?'a mitges':'nova')}</span></a></div>`}}
+ $('#app').innerHTML=h}
+
+function fieldHTML(f,id){
+ const lab=f.l?`<label>${f.l}</label>`:'';
+ let inp;
+ if(f.t==='frac'||f.t==='fracv'||f.t==='feq')inp=`<span class="fin"><input class="n" data-p="n" inputmode="numeric" aria-label="numerador"><i></i><input class="n" data-p="d" inputmode="numeric" aria-label="denominador"></span>`;
+ else if(f.t==='sel')inp=`<select><option value="">—</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+ else inp=`<input class="n" ${f.t==='num'?'inputmode="decimal"':''} ${f.t==='list'?'style="width:220px" placeholder="separa amb comes"':''}>`;
+ return `<span class="fld" data-id="${id}">${lab}${inp}<span class="mk"></span></span>`}
+
+function sheet(D,F){
+ let h=`<div class="top"><h1>${esc(F.titol)}</h1><a class="btn alt noprint" href="classe.html?u=${encodeURIComponent(dir)}" style="text-decoration:none">Totes les fitxes</a></div>`;
+ const all=[];
+ F.parts.forEach((p,pi)=>{if(p.t)h+=`<h2 class="${pi?'part':''}">${esc(p.t)}</h2>`;
+  p.secs.forEach((s,si)=>{h+=`<h2>${si+1}. ${s.t}</h2>${s.r?`<p class="rut">${s.r}</p>`:''}`;
+   s.items.forEach((it,ii)=>{const key=`${pi}.${si}.${ii}`;all.push([key,it]);
+    h+=`<div class="card" data-k="${key}"><div class="q"><span class="num">${ii+1}.</span>${it.q}</div><div class="fields">${it.f.map((f,fi)=>fieldHTML(f,key+'.'+fi)).join('')}</div><div class="sol"><b>Solució:</b> ${it.s}</div></div>`})})});
+ $('#app').innerHTML=h;
+ const bar=$('#bar');bar.hidden=false;
+ bar.innerHTML=`<span class="score" id="sc"></span><button class="btn alt" id="scBtn" aria-label="Borrador">✏️<span class="dk"> Borrador</span></button><button class="btn" id="chk">Corregeix</button><button class="btn alt" id="solAll"><span class="dk">Mostra totes les solucions</span><span class="mb">Solucions</span></button><button class="btn alt" id="clr"><span class="dk">Torna a començar</span><span class="mb">↺ Esborra</span></button><a class="btn alt" href="index.html" style="text-decoration:none">← Torna</a>`;
+ const st=mine[F.id]=mine[F.id]||{};
+ // restaura respostes i pintats
+ const A=st.ans||{};
+ document.querySelectorAll('.fld').forEach(el=>{const v=A[el.dataset.id];if(v==null)return;const ins=el.querySelectorAll('input,select');if(ins.length===2){ins[0].value=v[0]||'';ins[1].value=v[1]||''}else ins[0].value=v});
+ const PT=st.pt||{};
+ document.querySelectorAll('.card').forEach(c=>{const rs=c.querySelectorAll('rect.pt');(PT[c.dataset.k]||[]).forEach(i=>{if(rs[i])rs[i].setAttribute('fill','#d9534f')})});
+ const persist=()=>{const a={};document.querySelectorAll('.fld').forEach(el=>{const ins=el.querySelectorAll('input,select');a[el.dataset.id]=ins.length===2?[ins[0].value,ins[1].value]:ins[0].value});st.ans=a;
+  const pt={};document.querySelectorAll('.card').forEach(c=>{const on=[...c.querySelectorAll('rect.pt')].map((r,i)=>r.getAttribute('fill')==='#d9534f'?i:-1).filter(i=>i>=0);if(on.length)pt[c.dataset.k]=on});st.pt=pt;save()};
+ $('#app').addEventListener('input',persist);$('#app').addEventListener('change',persist);
+ $('#app').addEventListener('click',e=>{const r=e.target.closest('rect.pt');if(!r)return;r.setAttribute('fill',r.getAttribute('fill')==='#d9534f'?'white':'#d9534f');persist()});
+ $('#scBtn').onclick=()=>{$('#scratch').hidden?scOpen():scHide()};
+ const showScore=()=>{if(st.last!=null)$('#sc').innerHTML=`Nota: ${fmt(st.last)}${st.best!=null?` · millor: ${fmt(st.best)}`:''}`};showScore();
+ $('#chk').onclick=()=>{let ok=0,n=0;
+  for(const [key,it] of all){const card=document.querySelector(`.card[data-k="${key}"]`);let good=0;
+   it.f.forEach((f,fi)=>{const el=card.querySelector(`.fld[data-id="${key}.${fi}"]`);const r=check(f,el);n++;if(r)ok++,good++;el.classList.toggle('ok',r);el.classList.toggle('ko',!r);el.querySelector('.mk').textContent=r?'✓':'✗'});
+   card.classList.toggle('ok',good===it.f.length);card.classList.toggle('ko',good<it.f.length);card.classList.toggle('show',good<it.f.length)}
+  const nota=n?ok/n*10:0;st.last=nota;st.best=Math.max(st.best||0,nota);st.date=new Date().toISOString();save();showScore();
+  $('#sc').innerHTML=`${ok} de ${n} respostes bé · Nota: ${fmt(nota)}`;
+  const first=document.querySelector('.card.ko');if(first)first.scrollIntoView({behavior:'smooth',block:'center'})};
+ $('#solAll').onclick=()=>document.querySelectorAll('.card').forEach(c=>c.classList.add('show'));
+ $('#clr').onclick=()=>{if(!confirm('Vols esborrar les respostes d\'esta fitxa?'))return;st.ans={};st.pt={};save();location.reload()};
+}
+
+/* paper de borrador (el mateix que a la resta de la web) */
+/* paper de borrador: dibuixar amb el ratolí, el dit o el llapis */
+const SC={tool:'pen',col:'#1d2033',ctx:null,key:null,w:0,h:0,g:(()=>{try{return JSON.parse(localStorage.getItem('mates-scg'))}catch(_){return null}})()};
+function scLayout(){const el=$('#scratch');if(el.hidden)return;const vw=document.documentElement.clientWidth,a=document.querySelector('#bar'),ab=a&&getComputedStyle(a).display!=='none'?a.getBoundingClientRect().height:0,vh=innerHeight-ab;let g=SC.g?{...SC.g}:null,dock=null;
+ if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.48,240));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
+ g.w=Math.max(220,Math.min(g.w,vw-8));g.h=Math.max(180,Math.min(g.h,vh-8));g.x=Math.max(0,Math.min(g.x,vw-g.w));g.y=Math.max(0,Math.min(g.y,vh-g.h));SC.cur=g;
+ Object.assign(el.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});const b=document.body;b.classList.toggle('sc-dr',dock==='r');b.classList.toggle('sc-db',dock==='b');b.style.setProperty('--scw',(g.w+14)+'px');b.style.setProperty('--sch',(g.h+20)+'px');$('#scDock').hidden=!SC.g;scSize()}
+function scSize(){const c=$('#scCanvas'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(W===c.width&&H===c.height)return;
+ const old=c.width?c.toDataURL():null;c.width=W;c.height=H;SC.ctx=c.getContext('2d');SC.ctx.lineCap='round';SC.ctx.lineJoin='round';if(old){const im=new Image();im.onload=()=>SC.ctx.drawImage(im,0,0);im.src=old}}
+function scOpen(){$('#scratch').hidden=false;document.body.classList.add('sc-open');scLayout()}
+function scReset(){SC.key=null;scHide()}
+function scHide(){$('#scratch').hidden=true;document.body.classList.remove('sc-open','sc-dr','sc-db')}
+(function(){const c=$('#scCanvas');let on=false,last=null;const pt=e=>{const r=c.getBoundingClientRect(),dpr=c.width/r.width;return[(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr]};
+ c.addEventListener('pointerdown',e=>{scSize();on=true;last=pt(e);try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();draw(e)});
+ const draw=e=>{if(!on)return;const p=pt(e),x=SC.ctx,dpr=window.devicePixelRatio||1;x.globalCompositeOperation=SC.tool==='eraser'?'destination-out':'source-over';x.strokeStyle=SC.col;x.lineWidth=(SC.tool==='eraser'?26:3)*dpr*(e.pointerType==='pen'&&e.pressure?(.6+e.pressure):1);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0]+.01,p[1]);x.stroke();last=p};
+ c.addEventListener('pointermove',draw);const up=()=>on=false;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ $('#scratch').addEventListener('click',e=>{const b=e.target.closest('.sb');if(!b)return;
+  if(b.dataset.tool){SC.tool=b.dataset.tool}if(b.dataset.col){SC.col=b.dataset.col;SC.tool='pen'}
+  document.querySelectorAll('#scratch [data-tool]').forEach(x=>x.classList.toggle('on',x.dataset.tool===SC.tool));
+  if(b.id==='scClear'&&SC.ctx){SC.ctx.globalCompositeOperation='source-over';SC.ctx.clearRect(0,0,c.width,c.height)}
+  if(b.id==='scClose')scHide();if(b.id==='scDock'){SC.g=null;localStorage.removeItem('mates-scg');scLayout()}});
+ {let st=null;const el=$('#scratch');const down=(e,m)=>{st={m,px:e.clientX,py:e.clientY,g:{...SC.cur}};try{e.target.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('drag');e.preventDefault()};
+  $('#scGrip').addEventListener('pointerdown',e=>down(e,'mv'));el.querySelectorAll('.rz').forEach(r=>r.addEventListener('pointerdown',e=>down(e,r.dataset.rz)));
+  const mv=e=>{if(!st)return;const dx=e.clientX-st.px,dy=e.clientY-st.py,g={...st.g};if(st.m==='mv'){g.x+=dx;g.y+=dy}else if(st.m==='r'){g.w+=dx;g.h+=dy}else{g.x+=dx;g.w-=dx;g.h+=dy;if(g.w<220){g.x-=220-g.w;g.w=220}}SC.g=g;scLayout()};
+  const up=()=>{if(!st)return;st=null;el.classList.remove('drag');try{localStorage.setItem('mates-scg',JSON.stringify(SC.cur))}catch(_){}};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+ window.addEventListener('resize',()=>{if(!$('#scratch').hidden)scLayout()})})();
+const numv=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–—]/g,'-').replace(',', '.');if(s===''||isNaN(+s))return null;return +s};
+function check(f,el){
+ const ins=el.querySelectorAll('input,select');
+ if(f.t==='frac'||f.t==='fracv'||f.t==='feq'){const a=numv(ins[0].value),b=numv(ins[1].value);if(a==null||b==null||b===0)return false;
+  const [x,y]=String(f.v).split('/').map(Number);
+  if(f.t==='frac')return a===x&&b===y;
+  const same=Math.abs(a*y-b*x)<1e-9;if(f.t==='fracv')return same;return same&&!(a===x&&b===y)}
+ if(f.t==='sel')return ins[0].value===String(f.v);
+ if(f.t==='num'){const a=numv(ins[0].value);return a!=null&&Math.abs(a-Number(f.v))<1e-6}
+ if(f.t==='list'){const a=ins[0].value.split(/[;,]|\s+i\s+|\s+/).map(numv).filter(x=>x!=null).sort((p,q)=>p-q);const b=f.v.map(Number).sort((p,q)=>p-q);return a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<1e-9)}
+ const nt=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/·/g,'');return nt(ins[0].value)===nt(f.v)}
+})();
+</script>
+</body>
+</html>
