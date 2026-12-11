@@ -278,7 +278,7 @@ add({id:'k_triangle',b:'Geometria',n:'Quins triangles es poden construir?',
 add({id:'t_terme',b:'Àlgebra',n:'Terme general d\'una sèrie',
  th:['Si la sèrie suma sempre d, el terme general és a<sub>n</sub> = d·n + (primer terme − d).','Comprova-ho amb n = 1 i n = 2.'],
  g(R){const d=R.i(2,R.d===3?9:6),a1=R.ni(R.d===1?1:-5,9),c=a1-d,ser=[1,2,3,4].map(n=>d*n+c),ex=n=>`${d}n${c?(c>0?' + '+c:' − '+(-c)):''}`;
-  return{q:`Quin és el terme general de la sèrie <b>${ser.map(fmt).join(', ')}, …</b>?`,a:mc(R,ex(),[[`n + ${d}`,`Amb n + ${d}, el primer terme seria ${1+d}. La sèrie suma ${d} cada vegada: va amb ${d}n.`],[`${d}n`,`Amb ${d}n, el primer terme seria ${d}, no ${fmt(a1)}.`],[`${a1}n + ${d}`,'Has canviat el paper del primer terme i de la diferència.'],[`${d}n + ${a1}`,`Amb n = 1 donaria ${d+a1}, no ${fmt(a1)}.`]]),st:[`Cada terme suma ${d} → ${d}n`,`n = 1: ${d} · 1 = ${d}; per a obtindre ${fmt(a1)} cal ${c>=0?'sumar':'restar'} ${Math.abs(c)}`,`a<sub>n</sub> = <b>${ex()}</b>`]}}});
+  return{q:`Quin és el terme general de la sèrie <b>${ser.map(x=>fmt(x)).join(', ')}, …</b>?`,a:mc(R,ex(),[[`n + ${d}`,`Amb n + ${d}, el primer terme seria ${1+d}. La sèrie suma ${d} cada vegada: va amb ${d}n.`],[`${d}n`,`Amb ${d}n, el primer terme seria ${d}, no ${fmt(a1)}.`],[`${a1}n + ${d}`,'Has canviat el paper del primer terme i de la diferència.'],[`${d}n + ${a1}`,`Amb n = 1 donaria ${d+a1}, no ${fmt(a1)}.`]]),st:[`Cada terme suma ${d} → ${d}n`,`n = 1: ${d} · 1 = ${d}; per a obtindre ${fmt(a1)} cal ${c>=0?'sumar':'restar'} ${Math.abs(c)}`,`a<sub>n</sub> = <b>${ex()}</b>`]}}});
 
 add({id:'t_figures',b:'Àlgebra',n:'Patrons amb figures',
  th:['Mira quant creix d\'una figura a la següent i busca la regla.'],
