@@ -164,11 +164,11 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}
  n.focus()}
 function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.length,segons:(Date.now()-(Q.t0||Date.now()))/1000,errades:Q.miss.map(({it,pb,g})=>({p:gOf(it.k).n+': '+pb.q,r:g==null?'':String(g),c:M.show(pb.a)}))})}catch(e){}
- const p=P(),d=new Date();if(Q.kind==='daily')p.dd=today();p.log.push({d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
+ const p=P(),d=new Date(),rid=Date.now();if(Q.kind==='daily')p.dd=today();p.log.push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
  const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();const r=Q.ok/Q.list.length;
  $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
  const lastIt=Q.list[Q.list.length-1],won=Q.kind==='prob'&&lastIt.r&&lastIt.d===3;if(Q.kind==='prob')$('#eScore').textContent=won?'🏆 Repte superat!':`Has arribat al nivell ${NIV[Math.max(...Q.list.map(x=>x.d))]}`;
- if(Q.kind==='exam'){const nota=Math.round(Q.ok/Q.list.length*100)/10;(p.ex=p.ex||[]).push({d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
+ if(Q.kind==='exam'){const nota=Math.round(Q.ok/Q.list.length*100)/10;(p.ex=p.ex||[]).push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
   $('#eScore').innerHTML=`Nota: ${M.fmt(nota)}<small style="font-size:.45em"> / 10</small>`}
  const extra=[];if(w0<GOAL&&weekN(p)>=GOAL)extra.push('Objectiu de la setmana aconseguit! 🎉');
  const nm=units().filter(u=>mastery(u)>=.8&&!Q.med0.has(u.id));if(nm.length)extra.push('Nova medalla 🏅: '+nm.map(u=>u.n).join(', '));
@@ -246,6 +246,11 @@ function example(k){const box=document.querySelector(`.skill[data-k="${k}"] .ex`
  document.querySelector(`[data-ex="${k}"]`).textContent='Un altre exemple'}
 
 /* ---------- informe ---------- */
+/* esborrar un registre de l'informe (p. ex. una prova del pare): log, exàmens i partides del Quinzet. Els que es van fer junts (mateix id) s'esborren junts. */
+const delBtn=(who,k,i)=>`<button class="btn alt sm rdel" data-rdel="${esc(who)}|${k}|${i}" title="Esborra este registre">🗑</button>`;
+function delRec(who,k,i){const p=S.p[who];if(!p)return;const L={log:p.log,ex:p.ex||[],qz:(p.qz&&p.qz.hist)||[]};const it=L[k][i];if(!it)return;L[k].splice(i,1);
+ if(it.id)for(const x in L){const j=L[x].findIndex(e=>e.id===it.id);if(j>=0)L[x].splice(j,1)}
+ if(p.qz&&window.QZ)QZ.recalc(p.qz);save()}
 function renderReport(){const cur=S.who;let h='';
  for(const who of Object.keys(UN)){S.who=who;const p=P();
   h+=`<h2>${who} · ${UN[who].curs}</h2><p>${p.n} exercicis, ${p.n?Math.round(p.ok/p.n*100):0}% d'encerts · ${streak()} dies seguits · ${weekN(p)} de ${GOAL} sessions esta setmana · ${p.err.length} errades pendents.</p>`;
@@ -255,9 +260,9 @@ function renderReport(){const cur=S.who;let h='';
   h+='</table>';
   const weak=allSkills().filter(k=>st(k)&&st(k).n>=3&&st(k).ok/st(k).n<.6).sort((a,b)=>st(a).ok/st(a).n-st(b).ok/st(b).n).slice(0,8);
   h+=`<h3>On costa més</h3>${weak.length?`<table><tr><th>Tipus d'exercici</th><th>Encerts</th></tr>${weak.map(k=>`<tr><td>${esc(gOf(k).n)}</td><td class="n">${st(k).ok}/${st(k).n}</td></tr>`).join('')}</table>`:'<p class="note">Encara no hi ha prou dades o ho porta tot bé.</p>'}`;
-  const ex=(p.ex||[]).slice(-10).reverse();h+=`<h3>Exàmens d'unitat</h3>${ex.length?`<table><tr><th>Data</th><th>Unitat</th><th>Nota</th></tr>${ex.map(e=>`<tr><td>${e.d}</td><td>${esc(e.t)}</td><td class="n"><b style="color:${e.nota>=5?'var(--ok)':'var(--bad)'}">${M.fmt(e.nota)}</b></td></tr>`).join('')}</table>`:'<p class="note">Encara no ha fet cap examen.</p>'}`;
-  if(window.QZ)h+=QZ.report(p);
-  h+=`<h3>Últimes sessions</h3>${p.log.length?`<table>${p.log.slice(-8).reverse().map(l=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td></tr>`).join('')}</table>`:'<p class="note">Cap sessió encara.</p>'}`}
+  const ex=(p.ex||[]).map((e,i)=>[e,i]).slice(-10).reverse();h+=`<h3>Exàmens d'unitat</h3>${ex.length?`<table><tr><th>Data</th><th>Unitat</th><th>Nota</th><th></th></tr>${ex.map(([e,i])=>`<tr><td>${e.d}</td><td>${esc(e.t)}</td><td class="n"><b style="color:${e.nota>=5?'var(--ok)':'var(--bad)'}">${M.fmt(e.nota)}</b></td><td>${delBtn(who,'ex',i)}</td></tr>`).join('')}</table>`:'<p class="note">Encara no ha fet cap examen.</p>'}`;
+  if(window.QZ)h+=QZ.report(p,who,delBtn);
+  h+=`<h3>Últimes sessions</h3>${p.log.length?`<table>${p.log.map((l,i)=>[l,i]).slice(-15).reverse().map(([l,i])=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td><td>${delBtn(who,'log',i)}</td></tr>`).join('')}</table>`:'<p class="note">Cap sessió encara.</p>'}`}
  S.who=cur;$('#repOut').innerHTML=h;show('report')}
 
 /* 15. opcions: lletra gran, alt contrast, sons */
@@ -321,6 +326,7 @@ document.addEventListener('keydown',e=>{if(!$('#modal').hidden){if(e.key==='Ente
 /* ---------- esdeveniments ---------- */
 $('#impF').addEventListener('change',e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''});
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],[data-tu],[data-go],[data-pick]');if(!t)return;
+ if(t.dataset.rdel){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Esborra?';t.classList.remove('alt');return}const[w,k,i]=t.dataset.rdel.split('|');delRec(w,k,+i);const y=scrollY;renderReport();scrollTo(0,y);return}
  if(t.dataset.go){e.preventDefault();const el=document.getElementById(t.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});return}
  if(t.dataset.pick){posaQui(t.dataset.pick);return}
  if(t.dataset.w){if(t.dataset.w!==S.who)posaQui(t.dataset.w);return}

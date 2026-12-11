@@ -147,8 +147,8 @@ function end(){const g=P;if(!g||!g.t0)return;const secs=Math.min(g.t||1e9,(perfo
   btn=sup&&cur&&!q.fi?`<button class="btn" data-qzn="${q.niv}">Juga el nivell ${q.niv}</button>`:`<button class="btn" data-qzn="${g.k}">${sup?'Torna a jugar-lo':'Torna-ho a provar'}</button>`}
  else{const k=lkey(g);if(g.ok&&(q.recL[k]==null||pm>q.recL[k])){rec=q.recL[k]!=null;q.recL[k]=pm}
   msg=g.ok===n&&n?'Totes bé! 🎉':g.ok>=n*.8?'Molt bé!':'Bé! Mira a baix les que has fallat.';btn=`<button class="btn" id="qzAgain">Una altra</button>`}
- q.hist.push({d:dt(),m:g.mode,t:g.label,ok:g.ok,ko:g.ko,s:Math.round(secs),sup});if(q.hist.length>60)q.hist.shift();
- p.log.push({d:dt(),t:'Quinzet · '+g.label,ok:g.ok,n});if(p.log.length>80)p.log.shift();
+ const rid=Date.now();q.hist.push({id:rid,d:dt(),m:g.mode,t:g.label,ok:g.ok,ko:g.ko,s:Math.round(secs),sup,rk:g.mode==='joc'?g.set+'-'+g.k:'L'+lkey(g),pm});if(q.hist.length>60)q.hist.shift();
+ p.log.push({id:rid,d:dt(),t:'Quinzet · '+g.label,ok:g.ok,n});if(p.log.length>80)p.log.shift();
  const d=C.today();if(n&&!p.days.includes(d)){p.days.push(d);if(p.days.length>400)p.days.shift()}C.save();
  if(window.SEG&&n)try{SEG.sessio({tema:'Quinzet · '+g.label+(g.mode==='joc'?` · objectiu ${g.goal} en ${min(g.t)} · ${sup?'superat':'no superat'}`:''),ok:g.ok,n,segons:secs,errades:g.miss.map(m=>({p:m.q,r:m.r,c:m.c}))})}catch(e){}
  C.show('qz','res');C.hideBack(false);
@@ -176,9 +176,13 @@ function saveSettings(def){const S=C.S;S.qzCfg=S.qzCfg||{};if(def)delete S.qzCfg
  const q=st();if(q.fi&&q.volta<cfg().track.length)delete q.fi;C.save();C.closeModal();home()}
 
 /* informe per a pares (dins de renderReport, amb S.who ja canviat) */
-function report(p){const q=p.qz;if(!q||!q.hist.length)return'<h3>Quinzet</h3><p class="note">Encara no ha jugat al Quinzet.</p>';const c=cfg(),V=c.track.length;
+function report(p,who,del){const q=p.qz;del=del||(()=>'');if(!q||!q.hist.length)return'<h3>Quinzet</h3><p class="note">Encara no ha jugat al Quinzet.</p>';const c=cfg(),V=c.track.length;
  return`<h3>Quinzet</h3><p>${q.fi?'Ha superat tot el Quinzet 🏆':`Va pel nivell ${q.niv} (${NIVS[q.niv-1].n})${V>1?`, volta ${Math.min(q.volta,V)} de ${V}`:''}`} · dificultat: ${TRNOM[c.dif]}${c.neg?' · amb negatius':''}${c.dec?' · amb decimals':''} · objectius: ${c.g.join(', ')} en ${min(c.t)}.</p>
- <table><tr><th>Data</th><th>Partida</th><th>Bé</th><th>Mal</th><th>Temps</th></tr>${q.hist.slice(-8).reverse().map(x=>`<tr><td>${x.d}</td><td>${esc(x.t)}${x.sup?' ✓':''}</td><td class="n">${x.ok}</td><td class="n">${x.ko}</td><td class="n">${clock(x.s)}</td></tr>`).join('')}</table>`}
+ <table><tr><th>Data</th><th>Partida</th><th>Bé</th><th>Mal</th><th>Temps</th><th></th></tr>${q.hist.map((x,i)=>[x,i]).slice(-10).reverse().map(([x,i])=>`<tr><td>${x.d}</td><td>${esc(x.t)}${x.sup?' ✓':''}</td><td class="n">${x.ok}</td><td class="n">${x.ko}</td><td class="n">${clock(x.s)}</td><td>${del(who,'qz',i)}</td></tr>`).join('')}</table>`}
+/* rècords tornats a calcular després d'esborrar partides (només les que porten clau) */
+function recalc(q){const R={},RL={},legacy=q.hist.some(h=>!h.rk);
+ for(const h of q.hist){if(!h.rk)continue;if(h.rk[0]==='L'){if(h.pm!=null){const k=h.rk.slice(1);RL[k]=Math.max(RL[k]||0,h.pm)}}else R[h.rk]=Math.max(R[h.rk]||0,h.ok)}
+ if(legacy){Object.assign(q.rec,R);Object.assign(q.recL,RL)}else{q.rec=R;q.recL=RL}}
 
 function bind(){
  document.addEventListener('click',e=>{if(!C)return;const t=e.target.closest('[data-qzn],[data-qzk],#qzCfg,#qzFree,#qzStop,#qzHome,#qzAgain,#qzcSave,#qzcDef,#qzcX,#qzcReset');if(!t)return;
@@ -195,6 +199,6 @@ function bind(){
   else if(e.key==='Escape'){e.preventDefault();stop();C.back()}})}
 
 window.QZ={op,NIVS,DEF,SETS,TRACK,SIG,fmt,
- init(ctx){C=ctx;bind()},home,stop,report,
+ init(ctx){C=ctx;bind()},home,stop,report,recalc,
  playing:()=>!!P};
 })();
