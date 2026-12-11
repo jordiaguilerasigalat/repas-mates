@@ -21,12 +21,15 @@ for(const g of M.G){if(ids.has(g.id))fail('id repetit',g.id);ids.add(g.id);
 for(const w in UNITATS)for(const u of[...UNITATS[w].u,...UNITATS[w].plus.u])for(const g of u[2])if(!ids.has(g))fail('unitats.js:',w,u[0],'no existeix',g);
 // les fitxes congelades (fitxes/v1 = sèrie A, fitxes/v2 = sèrie B) no poden canviar
 for(const V of['v1','v2']){const crypto=require('crypto');for(const l of fs.readFileSync(path.join(d,'fitxes',V+'.sha256'),'utf8').trim().split('\n')){const[h,f]=l.split(/\s+/);const got=crypto.createHash('sha256').update(fs.readFileSync(path.join(d,'fitxes',V,f))).digest('hex');if(got!==h){console.log('ERROR fitxes/'+V+'/'+f+' ha canviat: les fitxes impreses ja no eixirien iguals');bad++}}}
-// Quinzet: operacions de cap (enteres, sense 0 ni 1, divisions exactes, resultats no massa grans)
-{const LIM={1:{s:100,m:81},2:{s:100,m:900},3:{s:1000,m:810},4:{s:1000,m:8100}};
- for(const o of['s','r','m','d'])for(let t=1;t<=4;t++)for(let i=0;i<3000;i++){const R=M.rng(i*31+t*7+o.charCodeAt(0)).r;const x=QZ.op(o,t,R);
-  const v=o==='s'?x.a+x.b:o==='r'?x.a-x.b:o==='m'?x.a*x.b:x.a/x.b;
-  if(v!==x.res||!Number.isInteger(x.res)||x.res<1||x.a<2||x.b<2){fail('quinzet',o,t,x.q,x.res);break}
-  const big=o==='s'||o==='r'?LIM[t].s:LIM[t].m;if((o==='s'||o==='m')&&x.res>big||(o==='r'||o==='d')&&x.a>big){fail('quinzet massa gran',o,t,x.q);break}
-  if(o==='d'&&t===1&&(x.b>9||x.res>9)){fail('quinzet divisió fora de taula',x.q);break}}
+// Quinzet: es recalcula cada operació a partir del text; enteres o amb 1-2 decimals; sense negatius ni decimals si no s'activen
+{const ev=q=>{const e=q.replace(/(\d+)% de (\d+)/,'($1/100*$2)').replace(/√(\d+)/,'Math.sqrt($1)').replace(/(\d+)²/,'($1**2)').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/(\d),(\d)/g,'$1.$2');return eval(e)};
+ for(const set of Object.keys(QZ.SETS))for(const O of[{},{neg:1,dec:1}])for(const o of['s','r','m','d'])for(let i=0;i<3000;i++){const R=M.rng(i*31+o.charCodeAt(0)+set.length*7).r;const x=QZ.op(o,set,R,O);
+  let v;try{v=ev(x.q)}catch(e){fail('quinzet no es pot llegir',set,x.q);break}
+  if(Math.abs(v-x.res)>1e-9||x.ans!==QZ.fmt(x.res)||/undefined|NaN/.test(x.q)){fail('quinzet resultat',set,o,x.q,x.res,x.ans);break}
+  if(Math.abs(x.res*100-Math.round(x.res*100))>1e-6||Math.abs(x.res)>10000){fail('quinzet massa difícil',set,x.q,x.res);break}
+  if(!O.neg&&(x.res<0||/\(−|^−/.test(x.q))){fail('quinzet negatius sense activar',set,x.q);break}
+  if(!O.dec&&(!Number.isInteger(x.res)||/\d,\d/.test(x.q))){fail('quinzet decimals sense activar',set,x.q);break}
+  if(/(^|[ (−])[01] [×÷]|[×÷] \(?−?[01]\)?$/.test(x.q)){fail('quinzet × o ÷ per 0 o 1',set,x.q);break}
+  if(set==='Q'&&(o==='s'&&x.res>20||o==='r'&&+x.q.split(' ')[0]>20||(o==='m'||o==='d')&&x.res>(o==='m'?120:12))){fail('quinzet clàssic massa gran',x.q);break}}
  if(QZ.NIVS.length!==6)fail('quinzet: han de ser 6 nivells')}
 console.log(`${M.G.length} generadors, ${N} casos per nivell: ${bad?bad+' errors':'tot correcte'}`);process.exit(bad?1:0);
