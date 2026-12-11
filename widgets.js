@@ -86,7 +86,7 @@ W.paint=function(h,a){const C=a.C||30,o=8;const fx=new Set((a.fix||[]).map(c=>c[
 /* ordenar tocant: toca els elements en l'ordre que demana l'enunciat */
 W.order=function(h,a){const pick=[];
  const draw=()=>{h.querySelector('.osrc').innerHTML=a.items.map((t,i)=>`<button type="button" class="ochip" data-i="${i}" ${pick.includes(i)?'disabled':''}>${t}</button>`).join('');
-  h.querySelector('.odst').innerHTML=pick.length?pick.map((i,k)=>`<button type="button" class="ochip on" data-k="${k}">${a.items[i]}</button>`).join(`<span class="olt">${a.sep||'&lt;'}</span>`):'<span class="note">Toca els nombres en ordre…</span>'};
+  h.querySelector('.odst').innerHTML=pick.length?pick.map((i,k)=>`<button type="button" class="ochip on" data-k="${k}">${a.items[i]}</button>`).join(`<span class="olt">${a.sep||'&lt;'}</span>`):'<span class="note">Toca’ls en ordre…</span>'};
  h.innerHTML=`<div class="ans ord"><div class="osrc"></div><div class="odst"></div></div><p class="wtip">Toca'ls en ordre. Si t'equivoques, toca un dels de baix per a llevar-lo.</p>`;draw();
  h.querySelector('.osrc').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||h.dataset.lock)return;pick.push(+b.dataset.i);draw()};
  h.querySelector('.odst').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||h.dataset.lock)return;pick.splice(+b.dataset.k,1);draw()};
