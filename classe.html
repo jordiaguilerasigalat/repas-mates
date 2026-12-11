@@ -41,6 +41,8 @@ rect.pt{cursor:pointer}
 .btn.alt{background:#fff;color:var(--c);border:2px solid var(--c)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;z-index:5}
 .score{font-weight:900;font-size:1.1rem}
+.btn .mb{display:none}
+@media(max-width:600px){.bar{gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.bar .btn{padding:8px 11px;font-size:15px;border-radius:10px}.btn .dk{display:none}.btn .mb{display:inline}.bar .score{flex-basis:100%;text-align:center}.bar .score:empty{display:none}main{padding-bottom:130px}}
 .list a{display:flex;justify-content:space-between;text-decoration:none;color:inherit}
 .list b{color:var(--c)}
 .tag{font-size:.9rem;color:var(--mute)}
@@ -54,6 +56,7 @@ body.sc-dr main,body.sc-dr .bar{padding-right:var(--scw)}body.sc-db main{padding
 .sb{min-height:40px;min-width:40px;padding:4px 10px;border-radius:10px;border:2px solid #dfe3ee;background:#f2f5fb;color:#1d2033;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}.sb.on{border-color:#1d2033}.sb i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}
 #scClose{margin-left:auto}#scCanvas{flex:1;width:100%;touch-action:none;cursor:crosshair;background:#fff;background-image:linear-gradient(#dfe7f5 1px,transparent 1px),linear-gradient(90deg,#dfe7f5 1px,transparent 1px);background-size:24px 24px;border-radius:0}
 @media print{.scratch{display:none!important}}
+@media(max-width:700px){.stool{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 8px}.stool::-webkit-scrollbar{display:none}.stool>*{flex:none}.stool #scClose{order:-1}}
 </style>
 </head>
 <body>
@@ -103,7 +106,7 @@ function sheet(D,F){
     h+=`<div class="card" data-k="${key}"><div class="q"><span class="num">${ii+1}.</span>${it.q}</div><div class="fields">${it.f.map((f,fi)=>fieldHTML(f,key+'.'+fi)).join('')}</div><div class="sol"><b>Solució:</b> ${it.s}</div></div>`})})});
  $('#app').innerHTML=h;
  const bar=$('#bar');bar.hidden=false;
- bar.innerHTML=`<span class="score" id="sc"></span><button class="btn alt" id="scBtn">✏️ Borrador</button><button class="btn" id="chk">Corregeix</button><button class="btn alt" id="solAll">Mostra totes les solucions</button><button class="btn alt" id="clr">Torna a començar</button><a class="btn alt" href="index.html" style="text-decoration:none">← Torna</a>`;
+ bar.innerHTML=`<span class="score" id="sc"></span><button class="btn alt" id="scBtn" aria-label="Borrador">✏️<span class="dk"> Borrador</span></button><button class="btn" id="chk">Corregeix</button><button class="btn alt" id="solAll"><span class="dk">Mostra totes les solucions</span><span class="mb">Solucions</span></button><button class="btn alt" id="clr"><span class="dk">Torna a començar</span><span class="mb">↺ Esborra</span></button><a class="btn alt" href="index.html" style="text-decoration:none">← Torna</a>`;
  const st=mine[F.id]=mine[F.id]||{};
  // restaura respostes i pintats
  const A=st.ans||{};
@@ -131,7 +134,7 @@ function sheet(D,F){
 /* paper de borrador: dibuixar amb el ratolí, el dit o el llapis */
 const SC={tool:'pen',col:'#1d2033',ctx:null,key:null,w:0,h:0,g:(()=>{try{return JSON.parse(localStorage.getItem('mates-scg'))}catch(_){return null}})()};
 function scLayout(){const el=$('#scratch');if(el.hidden)return;const vw=document.documentElement.clientWidth,a=document.querySelector('#bar'),ab=a&&getComputedStyle(a).display!=='none'?a.getBoundingClientRect().height:0,vh=innerHeight-ab;let g=SC.g?{...SC.g}:null,dock=null;
- if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.42,220));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
+ if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.48,240));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
  g.w=Math.max(220,Math.min(g.w,vw-8));g.h=Math.max(180,Math.min(g.h,vh-8));g.x=Math.max(0,Math.min(g.x,vw-g.w));g.y=Math.max(0,Math.min(g.y,vh-g.h));SC.cur=g;
  Object.assign(el.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});const b=document.body;b.classList.toggle('sc-dr',dock==='r');b.classList.toggle('sc-db',dock==='b');b.style.setProperty('--scw',(g.w+14)+'px');b.style.setProperty('--sch',(g.h+20)+'px');$('#scDock').hidden=!SC.g;scSize()}
 function scSize(){const c=$('#scCanvas'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(W===c.width&&H===c.height)return;

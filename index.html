@@ -2,8 +2,8 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612111017">
-<meta name="app-updated" content="2026-12-11T10:17:29Z">
+<meta name="app-version" content="202612111043">
+<meta name="app-updated" content="2026-12-11T10:43:00Z">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
@@ -249,6 +249,14 @@ body{padding-bottom:76px}
 .mbox{max-height:calc(100vh - 32px);overflow:auto}
 @media(max-width:1000px),(pointer:coarse){body.qzp header{display:none}body.qzp main{padding-top:10px}}
 @media(max-height:760px){.qzq{margin:8px 0 4px}.qzkp button{min-height:54px}.qzbar{margin:8px 0 4px}}
+
+/* mòbil: barra de dalt de l'exercici en una sola línia (el borrador ja és a la barra de baix) */
+@media(max-width:1000px),(pointer:coarse){#quiz #scratchBtn{display:none}#quiz .qtop{flex-wrap:nowrap;align-items:flex-start}#quiz .qtop .qlabel{flex:1;min-width:0}#quiz .qtop>.row{flex-wrap:nowrap;gap:6px;flex:none}}
+@media(max-width:560px){#quiz .qtop .md{display:none}}
+/* mòbil: eines del borrador en una fila (es pot lliscar) perquè quede més paper per a escriure */
+@media(max-width:700px){.stool{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 8px}.stool::-webkit-scrollbar{display:none}.stool>*{flex:none}.stool #scClose{order:-1}}
+.opts input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+.mbox{max-height:calc(100dvh - 32px)}
 </style>
 <script defer src="visites.js"></script>
 </head>
@@ -339,7 +347,7 @@ body{padding-bottom:76px}
 
  <section id="quiz" hidden>
   <div class="sheet">
-   <div class="qtop"><span class="qlabel" id="qLabel"></span><span class="row"><button class="btn alt sm" id="scratchBtn">✏️ Borrador</button><button class="btn alt sm" id="qSave" title="Guarda on vas i continua després">💾 Guarda<span class="lg"> i continua després</span></button><button class="btn alt sm" id="quit">Eixir</button></span></div>
+   <div class="qtop"><span class="qlabel" id="qLabel"></span><span class="row"><button class="btn alt sm" id="scratchBtn">✏️ Borrador</button><button class="btn alt sm" id="qSave" title="Guarda on vas i continua després" aria-label="Guarda i continua després">💾<span class="md"> Guarda</span><span class="lg"> i continua després</span></button><button class="btn alt sm" id="quit">Eixir</button></span></div>
    <div class="leave" id="leave" hidden><b>Vols guardar la sessió per a continuar després des d'ací?</b><div class="row"><button class="btn sm" id="lvSave">Sí, guarda-la</button><button class="btn alt sm" id="lvNo">No, ix sense guardar</button><button class="btn alt sm" id="lvStay">Continue fent exercicis</button></div></div>
    <div class="prog"><i id="qProg"></i></div>
    <div class="qgrid" id="qGrid"><div class="qL">
