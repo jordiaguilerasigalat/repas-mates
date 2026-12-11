@@ -273,7 +273,7 @@ let AC=null;function beep(ok){if(!(S.opt&&S.opt.snd))return;try{AC=AC||new (wind
 /* paper de borrador: dibuixar amb el ratolí, el dit o el llapis */
 const SC={tool:'pen',col:'#1d2033',ctx:null,key:null,w:0,h:0,g:(()=>{try{return JSON.parse(localStorage.getItem('mates-scg'))}catch(_){return null}})()};
 function scLayout(){const el=$('#scratch');if(el.hidden)return;const vw=document.documentElement.clientWidth,a=document.querySelector('.abar'),ab=a&&getComputedStyle(a).display!=='none'?a.getBoundingClientRect().height:0,vh=innerHeight-ab;let g=SC.g?{...SC.g}:null,dock=null;
- if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.42,220));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
+ if(!g){if(vw>=700){const w=Math.round(Math.min(Math.max(vw*.38,300),560));g={x:vw-w-6,y:6,w,h:vh-12};dock='r'}else{const h=Math.round(Math.max(vh*.48,240));g={x:4,y:vh-h-4,w:vw-8,h};dock='b'}}
  g.w=Math.max(220,Math.min(g.w,vw-8));g.h=Math.max(180,Math.min(g.h,vh-8));g.x=Math.max(0,Math.min(g.x,vw-g.w));g.y=Math.max(0,Math.min(g.y,vh-g.h));SC.cur=g;
  Object.assign(el.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});const b=document.body;b.classList.toggle('sc-dr',dock==='r');b.classList.toggle('sc-db',dock==='b');b.style.setProperty('--scw',(g.w+14)+'px');b.style.setProperty('--sch',(g.h+20)+'px');$('#scDock').hidden=!SC.g;scSize()}
 function scSize(){const c=$('#scCanvas'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;const W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(W===c.width&&H===c.height)return;
@@ -364,7 +364,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'repPrint':case'uPrint':window.print();break;
   case'resetBtn':withPin(()=>resetUI(true));break;case'resetNo':resetUI(false);break;
   case'resetYes':S.p[S.who]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};save();renderHome();break;
-  case'updGo':location.reload();break}});
+  case'updGo':recarrega();break}});
 document.addEventListener('change',e=>{if(e.target.id==='plus'){S.plus[S.who]=e.target.checked;save();renderHome()}
  if(e.target.id==='unitSel'){S.unit[S.who]=e.target.value;save();renderHome()}});
 document.addEventListener('keydown',e=>{if(!$('#quiz').hidden&&Q&&Q.done&&e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#next').click()}
@@ -374,8 +374,13 @@ if(window.QZ)QZ.init({get S(){return S},P,save,show,today,UN,withPin,modal,close
 applyOpt();renderHome();show('home');if(!triat()&&location.hash!=='#prova')askWho();
 const APPV=document.querySelector('meta[name=app-version]').content;
 {const u=document.querySelector('meta[name=app-updated]');const d=u&&u.content?new Date(u.content):null;if(d&&!isNaN(d)){const f=new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);$('#updAt').textContent='Última actualització: '+f.replace(',',' a les')}}
-async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV)$('#upd').hidden=false}catch(e){}}
-if(location.protocol.startsWith('http')){setTimeout(checkV,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkV()})}
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* versió nova: a l'inici (sense res a mitges) es recarrega sola; en un exercici, avís amb botó «Actualitza» */
+const quiet=()=>VIEW==='home'&&$('#modal').hidden&&!document.querySelector('.seg-ov')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+let RL=false;const recarrega=()=>{if(RL)return;RL=true;location.reload()};
+async function checkV(){try{const r=await fetch('index.html',{cache:'no-store'});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV){if(quiet())recarrega();else $('#upd').hidden=false}}catch(e){}}
+let SWR=null;
+if(location.protocol.startsWith('http')){setTimeout(checkV,3000);const torna=()=>{if(document.hidden)return;checkV();if(SWR)SWR.update().catch(()=>{})};document.addEventListener('visibilitychange',torna);addEventListener('pageshow',e=>{if(e.persisted)torna()});setInterval(torna,30*60e3)}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{SWR=r}).catch(()=>{});
+ const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)checkV()})}
 window.dbg={get Q(){return Q},start,allSkills,submit};
 }
