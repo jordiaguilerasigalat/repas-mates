@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen de mates per imprimir</title>
+<meta name="claude:search" content="Exàmens de matemàtiques per imprimir: 10 preguntes (10 punts) amb apartats, dos problemes d'1,5 punts, models A, B, C i D, i solucions dins de l'examen, en full a part o sense.">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2033;--mute:#5d6280;--line:#d9dce8;--soft:#f2f5fb;--c:#1e6b34;--paper:#fff;--ok:#1d8a4e}
+body[data-who=Emma]{--c:#0f7f86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#eef1f7;color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif}
+button,select{font:inherit}
+.bar{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar h1{margin:0 12px 0 0;font-size:24px;font-weight:900}
+.bar select{border:0;border-radius:10px;padding:8px 10px;min-height:44px;font-weight:700;max-width:100%}
+.bar label{display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px}
+.btn{border:0;border-radius:12px;padding:8px 16px;min-height:44px;font-weight:900;background:#fff;color:var(--c);cursor:pointer}
+.bar a{color:#fff;font-weight:800}
+.info{max-width:210mm;margin:14px auto 0;padding:0 12px;color:var(--mute);font-weight:700;font-size:14px}
+.pages{padding:14px 0 90px}
+.backF{position:fixed;right:14px;bottom:14px;z-index:45;background:var(--c);color:#fff;border:0;border-radius:99px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
+.page{background:var(--paper);width:min(210mm,100% - 24px);margin:0 auto 20px;padding:14mm 14mm 12mm;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:4px}
+@media screen and (max-width:600px){.page{padding:6mm 4mm;overflow-x:auto}.nm span{width:110px!important}}
+.hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:3px solid var(--c);padding-bottom:6px;margin-bottom:10px}
+.hd h2{margin:0;font-size:20px;font-weight:900;color:var(--c)}
+.hd p{margin:2px 0 0;font-size:13px;color:var(--mute);font-weight:700}
+.mod{display:inline-block;background:var(--c);color:#fff;border-radius:6px;padding:0 8px;margin-left:6px;font-size:14px}
+.nm{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.nm span{display:inline-block;border-bottom:1.5px solid var(--ink);width:150px;margin-left:4px}
+.nota{display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:2px 8px;margin-top:6px;font-size:14px;font-weight:900}
+.nota i{display:inline-block;width:44px}
+ol.pq{margin:0;padding-left:1.7em;display:grid;gap:2px}
+ol.pq>li{padding:6px 0 8px;border-bottom:1px dashed var(--line)}
+ol.pq>li::marker{font-weight:900;color:var(--c);font-size:17px}
+.qh{font-weight:900;font-size:15.5px;break-after:avoid}
+.qh .pt{color:var(--c);font-weight:900;font-size:13px;margin-left:4px;white-space:nowrap}
+.qh .kn{color:var(--mute);font-size:12px;font-weight:800;display:block}
+.aps{display:grid;gap:6px;margin-top:4px}
+.aps.g2{grid-template-columns:1fr 1fr;column-gap:22px}
+@media screen and (max-width:600px){.aps.g2{grid-template-columns:1fr}}
+.ap{break-inside:avoid;display:flex;gap:6px}
+.ap>.al{font-weight:900;color:var(--c);flex:none}
+.ap>div{flex:1}
+.qq{font-weight:700;font-size:15px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-weight:900}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px 1px}.fr>span:last-child{padding:1px 3px 0}
+svg.fig{display:block;max-width:100%;height:auto;max-height:120px;width:auto;color:var(--ink);margin:4px 0}
+.fig.w{max-height:210px;border:1px solid var(--line);border-radius:6px}
+.tb{border-collapse:collapse;margin:6px 0;font-size:14px}.tb th,.tb td{border:1.5px solid var(--line);padding:3px 9px;text-align:center}
+.blank{display:inline-block;border-bottom:1.5px solid var(--ink);min-width:110px;height:1.2em;margin:4px 6px 0 0;vertical-align:bottom}
+.bf{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:middle;margin-top:4px}.bf i{display:block;width:44px;height:22px;border:1.5px solid var(--ink);border-radius:4px}.bf hr{width:52px;border:0;border-top:2px solid var(--ink);margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;font-weight:700}
+.opts>span::before{content:"☐ ";color:var(--mute)}
+.mt{display:flex;gap:40px;margin-top:4px;font-weight:700}.mt ol{margin:0;padding-left:1.4em}.mt ol.lt{list-style:upper-alpha}
+.kind{font-size:12px;font-weight:800;color:var(--mute);margin:2px 0}
+.work{height:30px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:12px 12px;border-radius:4px;margin-top:6px;opacity:.7}
+.work.big{height:90px}
+.sl{margin-top:4px;color:var(--ok);font-weight:800;font-size:14px}.sl small{color:var(--mute);font-weight:700;display:block}
+.sol h2{color:var(--ok)}
+.sol ol{padding-left:1.6em;margin:0;font-size:13.5px;display:grid;gap:6px}
+.sol li{break-inside:avoid}
+.sol .st{color:var(--mute);font-size:12.5px}
+.ft{font-size:11px;color:var(--mute);margin-top:8px;text-align:right}
+@media print{body{background:#fff}.bar,.backF,.info{display:none!important}.pages{padding:0}.page{box-shadow:none;margin:0;width:auto;padding:0;page-break-after:always;border-radius:0}@page{size:A4;margin:12mm}}
+</style>
+<script defer src="visites.js"></script>
+</head>
+<body data-who="Marc">
+<div class="bar">
+ <h1>Examen per imprimir</h1>
+ <select id="who" aria-label="Alumne"></select>
+ <label>Models <select id="mods"><option value="1">Només A</option><option value="2">A i B</option><option value="3">A, B i C</option><option value="4">A, B, C i D</option></select></label>
+ <label>Solucions <select id="sol"><option value="no">Sense solucions</option><option value="dins">Dins de l'examen</option><option value="apart">En full a part</option></select></label>
+ <button class="btn" id="new">Un altre examen</button>
+ <button class="btn" id="print">🖨️ Imprimix</button>
+ <a href="index.html">Torna a la web</a>
+</div>
+<p class="info" id="info"></p>
+<div class="pages" id="out"></div>
+
+<script src="motor.js"></script>
+<script src="gens-num.js"></script>
+<script src="gens-marc.js"></script>
+<script src="gens-fra.js"></script>
+<script src="gens-geo.js"></script>
+<script src="gens-alg.js"></script>
+<script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script><script src="gens-geo2.js"></script><script src="gens-2eso.js"></script><script src="gens-more.js"></script><script src="gens-aud3.js"></script><script src="gens-aud4.js"></script><script src="gens-cur.js"></script>
+<script src="unitats.js"></script>
+<script src="widgets.js"></script><script src="ext.js"></script>
+<script src="examen.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);const UN=window.UNITATS,E=window.EXAM,G=E.G;
+try{const st=JSON.parse(localStorage.getItem('repas-mates-v1'));for(const x of (st&&st.extra)||[])if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b]}catch(e){}
+const q=new URLSearchParams(location.search);let who=UN[q.get('a')]?q.get('a'):'Marc',T=q.get('t')||'1:10',seed=+q.get('s')||Math.floor(Math.random()*2**31);
+const opt=k=>{try{return localStorage.getItem('repas-mates-exam-'+k)}catch(e){return null}},setOpt=(k,v)=>{try{localStorage.setItem('repas-mates-exam-'+k,v)}catch(e){}};
+if(q.get('m'))$('#mods').value=q.get('m');else if(opt('m'))$('#mods').value=opt('m');
+if(q.get('sol'))$('#sol').value=q.get('sol');else if(opt('sol'))$('#sol').value=opt('sol');
+const url=()=>{const u=new URLSearchParams({a:who,t:T,s:seed,m:$('#mods').value,sol:$('#sol').value});try{history.replaceState(null,'','?'+u)}catch(e){}};
+// versió impresa de cada tipus de resposta
+function staticW(t,a,p){const d=document.createElement('div');W[t](d,a,p,()=>{});d.querySelectorAll('.wtip,#mk,#hd,#rc,#mv,.kptg,.kp').forEach(e=>e.remove());
+ d.querySelectorAll('button').forEach(b=>{const s=document.createElement('span');s.innerHTML=b.querySelector('span')?b.querySelector('span').innerHTML:b.innerHTML;b.replaceWith(s)});
+ d.querySelectorAll('.row').forEach(r=>{if(!r.querySelector('svg'))r.remove()});
+ const s=d.querySelector('svg');if(s){s.removeAttribute('tabindex');s.removeAttribute('style');s.classList.add('w')}
+ const o=d.querySelector('.opts');if(o)o.style.cssText='';return d.innerHTML}
+function ansBox(p){const a=p.a,u=p.u||a.u||'';
+ switch(a.t){
+  case'mc':return`<div class="opts">${a.o.map(o=>`<span>${o}</span>`).join('')}</div>`;
+  case'vf':return`<div class="opts"><span>Vertader</span><span>Fals</span></div>${a.fix?`<div><small><b>Si és fals, el valor correcte és:</b></small> <span class="blank"></span>${u?` <b>${u}</b>`:''}</div>`:''}`;
+  case'sel':return`<p class="kind">Pot haver-hi més d'una resposta correcta. Marca-les totes.</p><div class="opts">${a.o.map(o=>`<span>${o}</span>`).join('')}</div>`;
+  case'match':return`<p class="kind">Relaciona cada número amb la seua lletra.</p><div class="mt"><ol>${a.l.map(x=>`<li>${x}</li>`).join('')}</ol><ol class="lt">${a.r.map(x=>`<li>${x}</li>`).join('')}</ol></div><div>${a.l.map((x,i)=>`${i+1} → <span class="blank" style="min-width:34px"></span>`).join(' ')}</div>`;
+  case'frac':return`<div><span class="bf"><i></i><hr><i></i></span></div>`;
+  case'multi':return`<div>${a.f.map(f=>`${f.l?`<small><b>${f.l}</b></small> `:''}<span class="blank"></span>`).join(' ')}</div>`;
+  case'angle':return`<div class="work big"></div><p class="kind">Fes-ho amb el transportador i el regle en el requadre.</p>`;
+  case'nl':return staticW('nl',a,p)+'<p class="kind">Marca cada nombre en la recta.</p>';
+  case'bars':return staticW('bars',a,p)+'<p class="kind">Dibuixa les barres.</p>';
+  case'clock':return staticW('clock',a,p)+'<p class="kind">Dibuixa les agulles.</p>';
+  case'rect':case'line':case'point':return staticW(a.t,a,p);
+  case'paint':return M.gridSVG(a,[]);
+  case'order':return`<div class="opts">${a.items.map(o=>`<span>${o}</span>`).join('')}</div><div><span class="blank" style="width:80%"></span></div>`;
+  default:return`<div><span class="blank"></span>${u?` <b>${u}</b>`:''}</div>`}}
+const nameOf=k=>G[k.split('|')[0]].n.replace(/ (tocant|toca)$/,'');
+const WORK=new Set(['num','frac','multi','txt']);
+function apHTML(x,ap,i,sol){const p=ap.p;const fig=p.proto!=null?W.proto(p.proto):p.fig||'';const big=x.kind==='pr';
+ return`<div class="ap">${x.n>1?`<span class="al">${E.LL[i]})</span>`:''}<div><div class="qq">${p.q}</div>${fig}${ansBox(p)}${sol==='dins'?`<div class="sl">Solució: ${M.show(p.a)}${p.st&&p.st.length>1?`<small>${p.st.slice(-2).join(' · ')}</small>`:''}</div>`:(WORK.has(p.a.t)?`<div class="work ${big?'big':''}"></div>`:'')}</div></div>`}
+function page(us,parts,m,qs,sol){const tt=E.title(T,parts);
+ return`<section class="page"><div class="hd"><div><h2>Examen · ${tt}${+$('#mods').value>1?`<span class="mod">Model ${E.ML[m]}</span>`:''}</h2><p>${UN[who].curs} · 10 preguntes · 10 punts${sol==='dins'?' · <b style="color:var(--ok)">amb solucions</b>':''}</p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span><br><span class="nota">Nota: <i></i> / 10</span></div></div>
+ <ol class="pq">${qs.map(x=>`<li><div class="qh">${x.kind==='pr'?'Problema':x.n>1?'Fes '+(x.n===2?'els dos apartats':'els '+x.n+' apartats'):'Contesta'}<span class="pt">(${E.pts(x.pt)}${x.n>1?', '+String(x.pa).replace('.',',')+' cada apartat':''})</span><span class="kn">${nameOf(x.k)}</span></div>
+  <div class="aps ${x.n===4&&x.ap.every(a=>!a.p.fig&&a.p.proto==null&&String(a.p.q).length<110&&['num','frac','txt'].includes(a.p.a.t))?'g2':''}">${x.ap.map((a,i)=>apHTML(x,a,i,sol)).join('')}</div></li>`).join('')}</ol>
+ <p class="ft">Repàs de mates · ${who}${+$('#mods').value>1?' · Model '+E.ML[m]:''}</p></section>`}
+function solPage(parts,m,qs){return`<section class="page sol"><div class="hd"><div><h2>Solucionari · ${E.title(T,parts)}${+$('#mods').value>1?`<span class="mod" style="background:var(--ok)">Model ${E.ML[m]}</span>`:''}</h2><p>${UN[who].curs}</p></div></div>
+ <ol>${qs.map(x=>`<li><b>${E.pts(x.pt)}</b>${x.ap.map((a,i)=>`<div>${x.n>1?E.LL[i]+') ':''}<b>${M.show(a.p.a)}</b>${a.p.st&&a.p.st.length>1?`<div class="st">${a.p.st.slice(-2).join(' · ')}</div>`:''}</div>`).join('')}</li>`).join('')}</ol></section>`}
+function render(){document.body.dataset.who=who;const us=E.units(UN,who);const parts=E.parse(T,us,seed);
+ if(!parts.length){$('#out').innerHTML='<section class="page"><p>No s\'ha trobat cap tema per a este examen. Torna a la web i tria\'n un.</p></section>';return}
+ const tot=parts.reduce((a,p)=>a+p.n,0);const pl=E.plan(parts,seed);const sol=$('#sol').value,nm=+$('#mods').value;let h='';
+ for(let m=0;m<nm;m++){const qs=E.model(pl,seed,m);h+=page(us,parts,m,qs,sol);if(sol==='apart')h+=solPage(parts,m,qs)}
+ $('#out').innerHTML=h;$('#info').textContent=`${E.title(T,parts)}${tot!==10?` · ${tot} preguntes`:''}. Prem «Un altre examen» per a canviar els exercicis; cada model té els mateixos tipus amb nombres diferents.`;url()}
+$('#who').innerHTML=Object.keys(UN).filter(w=>w!=='Visitant').map(w=>`<option ${w===who?'selected':''}>${w}</option>`).join('');
+$('#who').onchange=e=>{who=e.target.value;if(!E.parse(T,E.units(UN,who),seed).length)T='1:10';render()};
+$('#mods').onchange=()=>{setOpt('m',$('#mods').value);render()};$('#sol').onchange=()=>{setOpt('sol',$('#sol').value);render()};
+$('#new').onclick=()=>{seed=Math.floor(Math.random()*2**31);render();window.scrollTo(0,0)};
+$('#print').onclick=()=>window.print();
+render();
+}
+</script>
+<button class="backF" id="backF" aria-label="Torna a la pàgina anterior">← Torna</button>
+<script>document.getElementById('backF').onclick=()=>{if(history.length>1&&document.referrer)history.back();else location.href='index.html'}</script>
+</body>
+</html>
