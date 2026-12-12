@@ -32,4 +32,22 @@ for(const V of['v1','v2']){const crypto=require('crypto');for(const l of fs.read
   if(/(^|[ (−])[01] [×÷]|[×÷] \(?−?[01]\)?$/.test(x.q)){fail('quinzet × o ÷ per 0 o 1',set,x.q);break}
   if(set==='Q'&&(o==='s'&&x.res>20||o==='r'&&+x.q.split(' ')[0]>20||(o==='m'||o==='d')&&x.res>(o==='m'?120:12))){fail('quinzet clàssic massa gran',x.q);break}}
  if(QZ.NIVS.length!==6)fail('quinzet: han de ser 6 nivells')}
+// equivalències de resposta (decisions de Jordi 12/12): vegeu equiv.js
+{const T=[[{t:'num',v:40},'+40',true],[{t:'num',v:40},'+ 40',true],[{t:'num',v:-40},'+40',false],[{t:'num',v:-40},'−40',true],[{t:'num',v:-40},'—40',true],
+ [{t:'num',v:1},'1.000',true],[{t:'num',v:1000},'1.000',false],[{t:'num',v:1000},'+1 000',true],[{t:'num',v:40000},'40\u00a0000',true],[{t:'num',v:3.5},'3.5',true],[{t:'num',v:3.5},'+3,5',true],
+ [{t:'num',v:40},'+-40',false],[{t:'num',v:40},'4+0',false],[{t:'num',v:1234.5},'1.234,5',false],
+ [{t:'num',v:40,u:'cm'},'40 cm',true],[{t:'num',v:40,u:'cm'},'40cm',true],[{t:'num',v:40,u:'cm'},'40',true],[{t:'num',v:40,u:'cm'},'40 m',false],[{t:'num',v:40,u:'m²'},'40m2',true],[{t:'num',v:40,u:'€'},'40 euros',true],[{t:'num',v:40},'40 cm',false],
+ [{t:'num',v:0.75},'3/4',true],[{t:'num',v:0.75},'3 / 4',true],[{t:'num',v:0.7},'3/4',false],
+ [{t:'frac',n:3,d:4},{n:'+3',d:'4'},true],[{t:'frac',n:3,d:4},{n:'0,75',d:''},true],[{t:'frac',n:3,d:4},{n:'0.75',d:'1'},true],[{t:'frac',n:3,d:4},{n:'3/4',d:''},true],[{t:'frac',n:3,d:4,irr:1},{n:'6',d:'8'},false],[{t:'frac',n:3,d:4},{n:'0,7',d:''},false],
+ [{t:'multi',f:[{v:2},{v:-3}]},['+2','-3'],true],[{t:'multi',f:[{v:2},{v:-3}]},['2','+3'],false],[{t:'txt',v:['XL']},'x l',true],
+ [{t:'txt',v:['10:06']},'10.06',true],[{t:'txt',v:['10:06']},'10h06',true],[{t:'txt',v:['10:06']},'10 h 6 min',true],[{t:'txt',v:['10:06']},'10,06',true],[{t:'txt',v:['9:00']},'9h',true],[{t:'txt',v:['10:06']},'10:07',false]];
+ for(const[a,v,w]of T)if(M.check(a,v)!==w)fail('equivalència',JSON.stringify(a),JSON.stringify(v),'hauria de ser',w);
+ const nt=(a,v,q)=>M.notes(a,v,{q}).join(' ');
+ if(!/signe \+/.test(nt({t:'num',v:40},'+40'))||nt({t:'num',v:40},'40'))fail('avís del +');
+ if(!/unitat/.test(nt({t:'num',v:40,u:'cm'},'40'))||nt({t:'num',v:40,u:'cm'},'40cm'))fail('avís de la unitat');
+ if(!/fracció/.test(nt({t:'frac',n:3,d:4},{n:'0,75',d:''})))fail('avís de fracció');
+ // si l'exercici és justament passar de fracció a decimal, copiar la fracció no val
+ if(M.check({t:'num',v:0.75},'3/4',{q:'Escriu en decimal: <span class="fr"><span>3</span><span>4</span></span>'}))fail('conversió fracció→decimal copiada');
+ if(M.check({t:'frac',n:3,d:4},{n:'0,75',d:''},{q:'Escriu 0,75 en forma de fracció'}))fail('conversió decimal→fracció copiada');
+ if(EQ.unitOf('A (cm²)')!=='cm²'||EQ.unitOf('base')!==null||EQ.unitOf('°')!=='°')fail('EQ.unitOf')}
 console.log(`${M.G.length} generadors, ${N} casos per nivell: ${bad?bad+' errors':'tot correcte'}`);process.exit(bad?1:0);
