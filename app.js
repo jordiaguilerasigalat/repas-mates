@@ -156,6 +156,7 @@ const PRAISE=['Molt bé!','Perfecte!','Genial!','Correcte!','Així es fa!'];
 function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i.focus();return}
  const bad=v=>v!=null&&String(v).trim()&&isNaN(EQ.num(v))&&!EQ.frac(v);const gv=Q.w.get();
  if(((Q.pb.a.t==='num'||Q.pb.a.t==='multi')&&M.badInput(Q.pb.a,gv,Q.pb))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800000 o 3,5). Si poses la unitat, que siga la de l\'enunciat.</b>';return}
+ if(M.needUnit(Q.pb.a,gv,Q.pb)){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Gairebé! Falta la unitat: escriu-la al costat del número per a continuar.</b>';const i=$('#qA input');if(i)i.focus();return}
  Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv,pb),NOTES=M.notes(pb.a,gv,pb);it.r=ok;
  record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb,g:givenTxt(pb.a,gv)});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';

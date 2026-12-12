@@ -5,7 +5,8 @@ const pt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;retu
 function drag(svg,fn){let on=false;svg.addEventListener('pointerdown',e=>{if(svg.dataset.lock)return;on=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}fn(pt(svg,e));e.preventDefault()});
  svg.addEventListener('pointermove',e=>{if(on&&!svg.dataset.lock)fn(pt(svg,e))});const off=()=>on=false;svg.addEventListener('pointerup',off);svg.addEventListener('pointercancel',off)}
 
-W.num=function(h,a,p){h.innerHTML=`<div class="ans">${inp()}${p.u||a.u?`<span class="u">${p.u||a.u}</span>`:''}</div><p class="wtip">Usa la coma per als decimals (3,5). Per a negatius, posa el signe menys davant.</p>`;
+W.num=function(h,a,p){const un=p.u||a.u,ask=un&&window.EQ&&EQ.unitOf(un);  // unitat de mesura: l'ha d'escriure l'alumne
+ h.innerHTML=`<div class="ans">${ask?inp().replace('inputmode="decimal"','inputmode="text" autocapitalize="off"'):inp()}${un&&!ask?`<span class="u">${un}</span>`:''}</div><p class="wtip">${ask?'Escriu el número i la unitat (pots posar m2 per a m², graus per a ° i euros per a €). ':''}Usa la coma per als decimals (3,5). Per a negatius, posa el signe menys davant.</p>`;
  const i=h.querySelector('input');return{get:()=>i.value,empty:()=>!i.value.trim(),lock(ok){i.disabled=true;h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
 W.txt=function(h,a){h.innerHTML=`<div class="ans"><input class="n" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Resposta"></div>`;
  const i=h.querySelector('input');return{get:()=>i.value,empty:()=>!i.value.trim(),lock(ok){i.disabled=true;h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
