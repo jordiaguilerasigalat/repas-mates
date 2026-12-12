@@ -21,7 +21,7 @@ const rnd=v=>Math.round(v*1e9)/1e9;M.rnd=(v,d)=>typeof d==="number"&&d>=0&&d<=9?
 M.fmt=function(n,dec){n=rnd(n);if(dec!=null)n=Number(n.toFixed(dec));
  const neg=n<0;n=Math.abs(n);let s=dec!=null?n.toFixed(dec):String(n);
  if(s.includes('e'))s=n.toFixed(10).replace(/0+$/,'').replace(/\.$/,'');
- let [i,d]=s.split('.');if(i.length>=4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ let [i,d]=s.split('.');if(i.length>=5)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');  // milers amb espai (mai amb punt): 1000, 40 000
  return(neg?'−':'')+i+(d?','+d:'')};
 M.sg=n=>n<0?'('+M.fmt(n)+')':M.fmt(n);            // enter entre parèntesis si és negatiu
 M.sgn=n=>n<0?'−'+M.fmt(-n):'+'+M.fmt(n);           // amb signe sempre
@@ -59,7 +59,7 @@ M.check=function(a,inp){
  case 'multi':{const v=inp.map(M.parse);if(v.some(isNaN))return false;
   if(a.any){const want=a.f.map(f=>f.v).sort((x,y)=>x-y),got=v.slice().sort((x,y)=>x-y);return want.every((w,i)=>near(w,got[i],a.tol))}
   return a.f.every((f,i)=>near(v[i],f.v,f.tol||a.tol))}
- case 'txt':{const n=s=>String(s).trim().toUpperCase().replace(/\s+/g,' ');return a.v.some(x=>n(x)===n(inp))}
+ case 'txt':{const n=s=>String(s).trim().toUpperCase().replace(/\s+/g,'');return a.v.some(x=>n(x)===n(inp))}
  case 'angle':return inp!=null&&Math.abs(inp-a.v)<=(a.tol||3);
  case 'rect':{if(!inp)return false;const{w,h}=inp;
   if(a.w!=null)return(w===a.w&&h===a.h)||(w===a.h&&h===a.w);

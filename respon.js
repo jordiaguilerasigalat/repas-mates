@@ -20,7 +20,7 @@ const css=`.wslot{margin-top:6px}
 .wslot .ochip{min-width:50px;min-height:44px;padding:4px 10px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);font:800 17px Nunito,system-ui,sans-serif;cursor:pointer}.wslot .ochip.on{border-color:var(--c);color:var(--c)}.wslot .ochip[disabled]{opacity:.35}
 .wslot .btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}.wslot .note,.wslot .olt{font-size:13px;color:var(--mute);font-weight:800}
 ol.ex>li.rok{background:#eef8f1}ol.ex>li.rko{background:#fdf1f1}
-.rsol{margin-top:6px;font-size:14px;font-weight:700;color:var(--mute)}.rsol b{color:var(--ink)}
+.rplus{color:#8a5a00}.rsol{margin-top:6px;font-size:14px;font-weight:700;color:var(--mute)}.rsol b{color:var(--ink)}
 li.rok .rmk::before{content:"✔ ";color:var(--ok);font-weight:900}li.rko .rmk::before{content:"✘ ";color:#c62828;font-weight:900}
 .pchk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding-top:10px;border-top:2px solid var(--line)}
 .pchk .btn{background:var(--c);color:#fff}.pchk .btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
@@ -49,9 +49,9 @@ window.RESP={
    if(sv!=null){if(p.a.t==='mc'){const b=h.querySelector(`.opt[data-o="${sv}"]`);if(b)b.click()}else if(Array.isArray(sv)){const ins=h.querySelectorAll('input');sv.forEach((v,j)=>{if(ins[j])ins[j].value=v})}}
    h.addEventListener('input',()=>keep(h))}
   const check=n=>{const hs=slots.filter(h=>h.dataset.n===String(n)&&h._w);let ok=0;
-   for(const h of hs){let r=false;try{r=!h._w.empty()&&M.check(h._p.a,h._w.get())}catch(e){r=false}if(r)ok++;
+   for(const h of hs){let r=false;try{r=!h._w.empty()&&M.check(h._p.a,h._w.get(),h._p)}catch(e){r=false}if(r)ok++;
     try{h._w.lock(r)}catch(e){}const li=h.closest('li');li.classList.add(r?'rok':'rko');
-    const s=li.querySelector('.rsol');s.hidden=false;s.innerHTML=`<span class="rmk"></span>${r?'Correcte':(h._w.empty()?'Sense resposta':'No és correcte')} · Solució: <b>${M.show(h._p.a)}</b>${!r&&h._p.st&&h._p.st.length>1?`<br>${h._p.st.slice(-2).join(' · ')}`:''}`}
+    const s=li.querySelector('.rsol');s.hidden=false;s.innerHTML=`<span class="rmk"></span>${r?'Correcte':(h._w.empty()?'Sense resposta':'No és correcte')} · Solució: <b>${M.show(h._p.a)}</b>${h._w.empty()?'':M.notes(h._p.a,h._w.get(),h._p).map(t=>`<br><span class="rplus">💡 ${t}</span>`).join('')}${!r&&h._p.st&&h._p.st.length>1?`<br>${h._p.st.slice(-2).join(' · ')}`:''}`}
    const nota=hs.length?ok/hs.length*10:0;S[n]=S[n]||{};S[n].best=Math.max(S[n].best||0,nota);S[n].fet=1;save();
    const f=root.querySelector(`.pchk[data-n="${n}"]`);f.querySelector('[data-chk]').hidden=true;f.querySelector('[data-again]').hidden=false;
    f.querySelector('.pscore').textContent=`Nota: ${fmt(nota)} (${ok} de ${hs.length} bé)${S[n].best>nota?` · millor nota: ${fmt(S[n].best)}`:''}`};

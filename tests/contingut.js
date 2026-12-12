@@ -7,7 +7,7 @@ const files=[...fs.readFileSync(path.join(d,'index.html'),'utf8').matchAll(/<scr
 for(const f of files)eval(fs.readFileSync(path.join(d,f),'utf8'));
 const N=+process.env.N||150;let bad=0;const seen={};const fail=(...a)=>{const k=a.slice(0,3).join(' ');seen[k]=(seen[k]||0)+1;if(seen[k]<=2)console.log('ERROR',...a);bad++};
 const txt=s=>String(s||'').replace(/<span class="fr"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g,'($1/$2)').replace(/<sup>(\d+)<\/sup>/g,'**$1').replace(/<\/?[a-zA-Z][^>]*>/g,'').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&nbsp;/g,' ');
-const js=e=>e.replace(/(\d)\.(?=\d{3}\b)/g,'$1').replace(/−/g,'-').replace(/[×·]/g,'*').replace(/(\d) ?: ?(?=[\d(−-])/g,'$1/').replace(/(\d),(\d)/g,'$1.$2').replace(/\[/g,'(').replace(/\]/g,')');
+const js=e=>e.replace(/(\d)[\u00a0 ](?=\d{3}\b)/g,"$1").replace(/(\d)\.(?=\d{3}\b)/g,'$1').replace(/−/g,'-').replace(/[×·]/g,'*').replace(/(\d) ?: ?(?=[\d(−-])/g,'$1/').replace(/(\d),(\d)/g,'$1.$2').replace(/\[/g,'(').replace(/\]/g,')');
 const NOVAL=[/\b(avui|aquests?|aquesta|aquelles?|vuit|divuit|dinou|disset|nois?|noies?|petit[ae]?s?|sortir)\b/i,/\b[Dd]ivideix|\b[Rr]eparteix|\b[Rr]edueix|\b[Ss]erveix|\b[Pp]refereix|\b[Dd]óna\b/,
  /\bde (agost|abril|octubre|octàgon|enneàgon|hexàgon|heptàgon|iogurts?|ous)\b/,/\b[Ee]l (incentre|ortocentre)\b/,/\ba les 1\b/,/\bles milers\b/,/\b1 (boles|blaves|roges|verdes|trossos|zeros|llocs)\b/,/\b(?:[Ee]n|d'en) (?:Pau|Marc|Jaume|Biel|Joan|Hugo|Lluís)\b/,/milers? d'euros/];
 const lang=(t,where)=>{for(const r of NOVAL){const m=t.match(r);if(m){fail('llengua',where,JSON.stringify(m[0]),t.slice(0,90));return}}};

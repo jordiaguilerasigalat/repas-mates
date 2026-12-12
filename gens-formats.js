@@ -56,7 +56,7 @@ add({id:'vf_frac',b:'Vertader o fals',n:'Vertader o fals: fraccions',
   ()=>{const a=R.i(1,5),b=R.i(2,7),c=R.i(1,5),d=R.i(2,7),ok=R.ch(.5);return[`${F(a,b)} · ${F(c,d)} = ${ok?F(a*c,b*d):F(a*d,b*c)}`,ok||a*d*b*d===a*c*b*c,`Es multipliquen numeradors i denominadors: ${F(a*c,b*d)}.`]}]))}});
 
 add({id:'vf_dec',b:'Vertader o fals',n:'Vertader o fals: decimals',
- th:['Els zeros al final de la part decimal no canvien el valor: 0,5 = 0,50.','Per a comparar, iguala el nombre de decimals: 3,45 i 3,50.','Multiplicar per 10, 100, 1.000 mou la coma 1, 2 o 3 llocs a la dreta.'],
+ th:['Els zeros al final de la part decimal no canvien el valor: 0,5 = 0,50.','Per a comparar, iguala el nombre de decimals: 3,45 i 3,50.','Multiplicar per 10, 100, 1000 mou la coma 1, 2 o 3 llocs a la dreta.'],
  g(R,L){return pick(R,[
   ()=>{const a=R.i(1,9);return[`0,${a} = 0,${a}0`,true,'Afegir zeros a la dreta de la part decimal no canvia el valor.']},
   ()=>{const e=R.i(1,9),x=R.i(10,99),y=R.i(1,9);const A=e+x/100,B=e+y/10;return[`${fmt(A)} &gt; ${fmt(B)}`,A>B,`Igualem decimals: ${fmt(A)} i ${fmt(B,2)} → ${fmt(A)} ${A>B?'&gt;':'&lt;'} ${fmt(B)}.`]},
@@ -147,7 +147,7 @@ add({id:'z_pot01',b:'Potències',n:'Potències d\'exponent 0 i 1',
 
 /* ---------- activitat flaix ---------- */
 add({id:'fl_flaix',b:'Càlcul mental',n:'Activitat flaix (càlcul ràpid)',
- th:['Són càlculs per a fer de cap, ràpid.','× 10, 100, 1.000: afig zeros o mou la coma. : 10, 100: lleva zeros o mou la coma a l\'esquerra.','Doble: × 2. Meitat: : 2. Per a sumar 99, suma 100 i resta 1.'],
+ th:['Són càlculs per a fer de cap, ràpid.','× 10, 100, 1000: afig zeros o mou la coma. : 10, 100: lleva zeros o mou la coma a l\'esquerra.','Doble: × 2. Meitat: : 2. Per a sumar 99, suma 100 i resta 1.'],
  g(R,L){const pool=L==='M'||L==='P'?[
   ()=>{const n=R.i(12,999),k=R.p([10,100,1000]);return{l:`${fmt(n)} × ${fmt(k)}`,v:n*k,s:`afegim ${String(k).length-1} zero${k>10?'s':''}`}},
   ()=>{const n=R.i(2,99)*100,k=R.p([10,100]);return{l:`${fmt(n)} : ${k}`,v:n/k,s:`llevem ${String(k).length-1} zero${k>10?'s':''}`}},
@@ -155,7 +155,7 @@ add({id:'fl_flaix',b:'Càlcul mental',n:'Activitat flaix (càlcul ràpid)',
   ()=>{const n=R.i(7,250)*2;return{l:`Meitat de ${n}`,v:n/2,s:`${n} : 2`}},
   ()=>{const n=R.i(101,899);return{l:`${n} + 99`,v:n+99,s:`${n} + 100 − 1`}},
   ()=>{const n=R.i(12,88)*2;return{l:`${n} × 5`,v:n*5,s:`${n} × 10 : 2`}},
-  ()=>{const n=R.i(1,99)*10;return{l:`${fmt(1000-n)} + ? = 1.000`,v:n,s:`complementari fins a 1.000`}},
+  ()=>{const n=R.i(1,99)*10;return{l:`${fmt(1000-n)} + ? = 1000`,v:n,s:`complementari fins a 1000`}},
   ()=>{const n=R.i(11,99)/10,k=R.p([10,100]);return{l:`${fmt(n)} × ${k}`,v:M.rnd(n*k),s:`movem la coma ${String(k).length-1} lloc${k>10?'s':''}`}}]:[
   ()=>{const a=R.i(2,15);return{l:`${a}<sup>2</sup>`,v:a*a,s:`${a} · ${a}`}},
   ()=>{const a=R.i(2,15);return{l:`√${a*a}`,v:a,s:`${a} · ${a} = ${a*a}`}},
