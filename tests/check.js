@@ -44,7 +44,8 @@ for(const V of['v1','v2']){const crypto=require('crypto');for(const l of fs.read
  for(const[a,v,w]of T)if(M.check(a,v)!==w)fail('equivalència',JSON.stringify(a),JSON.stringify(v),'hauria de ser',w);
  const nt=(a,v,q)=>M.notes(a,v,{q}).join(' ');
  if(!/signe \+/.test(nt({t:'num',v:40},'+40'))||nt({t:'num',v:40},'40'))fail('avís del +');
- if(!/unitat/.test(nt({t:'num',v:40,u:'cm'},'40'))||nt({t:'num',v:40,u:'cm'},'40cm'))fail('avís de la unitat');
+ if(!M.needUnit({t:'num',v:40,u:'cm'},'40')||M.needUnit({t:'num',v:40,u:'cm'},'40cm')||M.needUnit({t:'num',v:4,u:'anys'},'4')||M.needUnit({t:'num',v:40},'40'))fail('cal demanar la unitat');
+ if(!M.check({t:'num',v:20,u:'°C'},'20 graus')||!M.check({t:'num',v:20,u:'°C'},'20°C')||!M.check({t:'num',v:20,u:'%'},'20%'))fail('unitats especials');
  if(!/fracció/.test(nt({t:'frac',n:3,d:4},{n:'0,75',d:''})))fail('avís de fracció');
  // si l'exercici és justament passar de fracció a decimal, copiar la fracció no val
  if(M.check({t:'num',v:0.75},'3/4',{q:'Escriu en decimal: <span class="fr"><span>3</span><span>4</span></span>'}))fail('conversió fracció→decimal copiada');

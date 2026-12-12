@@ -6,7 +6,8 @@
 //  - fracció escrita en decimal (o al revés): bé, amb l'avís de com s'havia d'expressar
 //    (llevat que l'exercici siga justament passar d'una forma a l'altra);
 //  - hores en qualsevol format: 10:06, 10.06, 10,06, 10h06, 10 h 6 min…;
-//  - unitats: «40 cm» bé; «40» sense unitat, bé amb l'avís que amb la unitat estaria millor; una altra unitat, malament.
+//  - unitats: «40 cm» bé; una altra unitat, malament. A la web, si falta la unitat no es corregix: li la demana per a continuar.
+//    A les fitxes (A/B i de classe) la unitat ja està impresa al costat de la casella, així que «40» compta bé.
 // Funciona amb el motor de la web (motor.js) i amb els motors congelats de les fitxes (fitxes/vX/motor.js), sense tocar-los.
 // classe.html només usa window.EQ.
 (function(){
@@ -23,11 +24,14 @@ EQ.frac=s=>{const m=EQ.clean(s).match(/^(-?\d+)\/(-?\d+)$/);return m&&+m[2]?{n:+
 // unitats: forma normalitzada i sinònims
 const SYN={'€':'eur','euro':'eur','euros':'eur','eur':'eur','°':'deg','º':'deg','grau':'deg','graus':'deg','%':'pct','percent':'pct','perc':'pct',
  'min':'min','minut':'min','minuts':'min','m\'':'min','h':'h','hora':'h','hores':'h','s':'s','seg':'s','segon':'s','segons':'s',
- 'l':'l','litre':'l','litres':'l','ml':'ml','cl':'cl','dl':'dl','kl':'kl','hl':'hl','dal':'dal'};
+ '°c':'degc','ºc':'degc','graus°c':'degc','grausc':'degc','l':'l','litre':'l','litres':'l','ml':'ml','cl':'cl','dl':'dl','kl':'kl','hl':'hl','dal':'dal'};
 EQ.unit=u=>{u=String(u||'').replace(/<[^>]*>/g,'').toLowerCase().replace(/\s+/g,'').replace(/\.$/,'').replace(/\^?2|²/g,'²').replace(/\^?3|³/g,'³');return SYN[u]||u};
+EQ.sameUnit=(u,w)=>{u=EQ.unit(u);w=EQ.unit(w);return u===w||(w==='degc'&&u==='deg')};
+// cal demanar la unitat? (número sense unitat quan l'exercici en té una de mesura)
+EQ.needUnit=(s,unit)=>{if(!unit||!EQ.unitOf(unit)||EQ.frac(s))return false;const r=EQ.split(s);return!isNaN(r.v)&&!r.u};
 // unitat esperada a partir d'una etiqueta («cm», «A (cm²)», «°»); null si l'etiqueta no és una unitat
 EQ.unitOf=l=>{if(!l)return null;l=String(l).replace(/<[^>]*>/g,'').trim();const m=l.match(/\(([^)]+)\)\s*$/);if(m)l=m[1];
- return/^(°|º|€|%|graus?|min|minuts|h|hores|s|segons|[kdcm]?[mgl]|[hd]a?[mgl]|[kdcmh]?m[²³]|t|L|mL|cL|dL)$/i.test(l.replace(/\s/g,''))?l:null};
+ return/^(°C|ºC|°|º|€|%|graus?|min|minuts|h|hores|s|segons|[kdcm]?[mgl]|[hd]a?[mgl]|[kdcmh]?m[²³]|t|L|mL|cL|dL)$/i.test(l.replace(/\s/g,''))?l:null};
 // separa número i unitat: {v, u:'' | text}
 EQ.split=s=>{const c=EQ.clean(s);const m=c.match(/^(-?(?:\d+[.,]?\d*|[.,]\d+))(.*)$/);if(!m)return{v:NaN,u:''};return{v:EQ.num(m[1]),u:m[2]}};
 // hores → minuts del dia (null si no ho sembla)
@@ -50,8 +54,8 @@ EQ.numAns=(s,want,o)=>{o=o||{};const notes=[];if(EQ.plus(s))notes.push(EQ.PLUS);
   if(EQ.conv(want,o.q,false))return{ok:false,notes:['El valor és el mateix, però ací cal escriure-ho com a '+(Number.isInteger(want)?'nombre':'nombre decimal')+': '+fmt(want)+'.']};
   notes.push('Està bé, però cal expressar-ho com a '+(Number.isInteger(want)?'nombre':'nombre decimal')+': '+fmt(want)+'.');return{ok:true,notes}}
  if(u){if(!o.unit)return{ok:null,notes:[]};
-  if(EQ.unit(u)!==EQ.unit(o.unit))return{ok:false,notes:near(v,want,o.tol)?['El número és correcte, però la unitat no: és '+o.unit+'.']:[]}}
- const ok=near(v,want,o.tol);if(ok&&o.unit&&!u&&o.warnUnit)notes.push('Gairebé perfecte! Amb la unitat estaria millor: '+fmt(want)+' '+o.unit+'.');
+  if(!EQ.sameUnit(u,o.unit))return{ok:false,notes:near(v,want,o.tol)?['El número és correcte, però la unitat no: és '+o.unit+'.']:[]}}
+ const ok=near(v,want,o.tol);
  return{ok,notes}};
 // Corregix una fracció escrita en dos caselles (o en una: «3/4», o un decimal al numerador).
 EQ.fracAns=(n,d,a,o)=>{o=o||{};const notes=[];if(EQ.plus([n,d]))notes.push(EQ.PLUS);
@@ -75,7 +79,7 @@ const unitOf=(a,p)=>a.u||(p&&p.u)||null;
 // M.judge: {ok, notes} amb els avisos; M.check continua tornant només sí/no
 M.judge=function(a,v,p){const q=p&&p.q;
  try{switch(a&&a.t){
- case'num':{const r=EQ.numAns(v,a.v,{tol:a.tol,unit:unitOf(a,p),q,warnUnit:true});return{ok:!!r.ok,notes:r.notes,bad:r.ok===null}}
+ case'num':{const r=EQ.numAns(v,a.v,{tol:a.tol,unit:unitOf(a,p),q});return{ok:!!r.ok,notes:r.notes,bad:r.ok===null}}
  case'multi':{const rs=v.map((x,i)=>EQ.numAns(x,a.f[i].v,{tol:a.f[i].tol||a.tol,unit:a.f[i].u||null,q}));
   if(rs.some(r=>r.ok===null))return{ok:false,notes:[],bad:true};
   if(a.any){const nums=v.map(x=>{const f=EQ.frac(x);return f?f.v:EQ.split(x).v});const want=a.f.map(f=>f.v).sort((x,y)=>x-y),got=nums.slice().sort((x,y)=>x-y);
@@ -88,5 +92,6 @@ M.judge=function(a,v,p){const q=p&&p.q;
 const c0=M.check;
 M.check=function(a,v,p){const r=M.judge(a,v,p);return r?r.ok:c0(a,v)};
 M.notes=(a,v,p)=>{const r=M.judge(a,v,p);return r?r.notes:(EQ.plus(v)?[EQ.PLUS]:[])};
+M.needUnit=(a,v,p)=>!!a&&a.t==='num'&&EQ.needUnit(v,unitOf(a,p));
 M.badInput=(a,v,p)=>{const r=M.judge(a,v,p);return!!(r&&r.bad)};
 })();

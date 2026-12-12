@@ -169,7 +169,7 @@ function check(f,el){
   if(f.t==='frac'&&a!=null&&b!=null&&Number.isInteger(a)&&Number.isInteger(b)&&String(d).trim()){if(EQ.plus([n,d]))NOTES[id].push(EQ.PLUS);return a===x&&b===y}
   const r=EQ.fracAns(n,d,{n:x,d:y},{q});NOTES[id]=r.notes;return r.ok}
  if(f.t==='sel')return ins[0].value===String(f.v);
- if(f.t==='num'){const r=EQ.numAns(ins[0].value,Number(f.v),{tol:1e-6,unit:EQ.unitOf(f.l),q,warnUnit:true});NOTES[id]=r.notes;return!!r.ok}
+ if(f.t==='num'){const r=EQ.numAns(ins[0].value,Number(f.v),{tol:1e-6,unit:EQ.unitOf(f.l),q});NOTES[id]=r.notes;return!!r.ok}
  if(f.t==='list'){const a=ins[0].value.split(/;|,(?!\d)|\s+i\s+|\s+/).map(numv).filter(x=>x!=null).sort((p,q)=>p-q);const b=f.v.map(Number).sort((p,q)=>p-q);return a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<1e-9)}
  if(EQ.isHora(f.v))return EQ.hora(ins[0].value)!=null&&EQ.hora(ins[0].value)===EQ.hora(f.v);
  const nt=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/·/g,'');return nt(ins[0].value)===nt(f.v)}
