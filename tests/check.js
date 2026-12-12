@@ -32,4 +32,10 @@ for(const V of['v1','v2']){const crypto=require('crypto');for(const l of fs.read
   if(/(^|[ (−])[01] [×÷]|[×÷] \(?−?[01]\)?$/.test(x.q)){fail('quinzet × o ÷ per 0 o 1',set,x.q);break}
   if(set==='Q'&&(o==='s'&&x.res>20||o==='r'&&+x.q.split(' ')[0]>20||(o==='m'||o==='d')&&x.res>(o==='m'?120:12))){fail('quinzet clàssic massa gran',x.q);break}}
  if(QZ.NIVS.length!==6)fail('quinzet: han de ser 6 nivells')}
+// equivalències de resposta: +40 = 40 (amb avís), però mai +40 = −40
+{const T=[[{t:'num',v:40},'+40',true],[{t:'num',v:40},'+ 40',true],[{t:'num',v:-40},'+40',false],[{t:'num',v:-40},'−40',true],[{t:'num',v:-40},'—40',true],
+ [{t:'num',v:1000},'1.000',true],[{t:'num',v:1000},'+1 000',true],[{t:'num',v:3.5},'+3,5',true],[{t:'num',v:40},'+-40',false],[{t:'num',v:40},'4+0',false],
+ [{t:'frac',n:3,d:4},{n:'+3',d:'4'},true],[{t:'multi',f:[{v:2},{v:-3}]},['+2','-3'],true],[{t:'multi',f:[{v:2},{v:-3}]},['2','+3'],false],[{t:'txt',v:['XL']},'x l',true]];
+ for(const[a,v,w]of T)if(M.check(a,v)!==w)fail('equivalència',JSON.stringify(a),JSON.stringify(v),'hauria de ser',w);
+ if(!M.plus('+40')||M.plus('40')||M.plus('−40')||!M.plus({n:'+3',d:'4'})||M.plus(2))fail('M.plus')}
 console.log(`${M.G.length} generadors, ${N} casos per nivell: ${bad?bad+' errors':'tot correcte'}`);process.exit(bad?1:0);

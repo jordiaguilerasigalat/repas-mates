@@ -160,7 +160,7 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb,g:givenTxt(pb.a,gv)});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');setTimeout(()=>beep(ok),0);
- fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
+ fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok&&M.plus(gv)?`<p class="why">💡 ${M.PLUS}</p>`:''}${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
   ${pb.st&&pb.st.length?`<details ${ok?'':'open'}><summary><b>Com es resol</b></summary><ol>${pb.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;
  const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';
  if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}

@@ -29,7 +29,7 @@ input.n{width:92px;font:inherit;font-size:1.05rem;padding:6px 8px;border:2px sol
 select{font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:9px;background:#fff}
 .fld.ok input,.fld.ok select{border-color:var(--ok);background:var(--okbg)}
 .fld.ko input,.fld.ko select{border-color:var(--bad);background:var(--badbg)}
-.mk{font-weight:900}.fld.ok .mk{color:var(--ok)}.fld.ko .mk{color:var(--bad)}
+.mk{font-weight:900}.mk .plus{font-weight:700;color:#8a5a00;font-size:.8em}.fld.ok .mk{color:var(--ok)}.fld.ko .mk{color:var(--bad)}
 .sol{display:none;margin-top:8px;padding:8px 10px;border-left:4px solid var(--c);background:var(--soft);border-radius:6px;line-height:1.8}
 .sol .st{display:block}
 .show .sol{display:block}
@@ -121,7 +121,7 @@ function sheet(D,F){
  const showScore=()=>{if(st.last!=null)$('#sc').innerHTML=`Nota: ${fmt(st.last)}${st.best!=null?` · millor: ${fmt(st.best)}`:''}`};showScore();
  $('#chk').onclick=()=>{let ok=0,n=0;
   for(const [key,it] of all){const card=document.querySelector(`.card[data-k="${key}"]`);let good=0;
-   it.f.forEach((f,fi)=>{const el=card.querySelector(`.fld[data-id="${key}.${fi}"]`);const r=check(f,el);n++;if(r)ok++,good++;el.classList.toggle('ok',r);el.classList.toggle('ko',!r);el.querySelector('.mk').textContent=r?'✓':'✗'});
+   it.f.forEach((f,fi)=>{const el=card.querySelector(`.fld[data-id="${key}.${fi}"]`);const r=check(f,el);n++;if(r)ok++,good++;el.classList.toggle('ok',r);el.classList.toggle('ko',!r);el.querySelector('.mk').textContent=r?'✓':'✗';const pl=r&&plusIn(el);el.title=pl?'El signe + no cal posar-lo: +40 i 40 són el mateix nombre.':'';if(pl)el.querySelector('.mk').innerHTML='✓ <small class="plus">(el + no cal)</small>'});
    card.classList.toggle('ok',good===it.f.length);card.classList.toggle('ko',good<it.f.length);card.classList.toggle('show',good<it.f.length)}
   const nota=n?ok/n*10:0;st.last=nota;st.best=Math.max(st.best||0,nota);st.date=new Date().toISOString();save();showScore();
   $('#sc').innerHTML=`${ok} de ${n} respostes bé · Nota: ${fmt(nota)}`;
@@ -157,7 +157,11 @@ function scHide(){$('#scratch').hidden=true;document.body.classList.remove('sc-o
   const up=()=>{if(!st)return;st=null;el.classList.remove('drag');try{localStorage.setItem('mates-scg',JSON.stringify(SC.cur))}catch(_){}};
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
  window.addEventListener('resize',()=>{if(!$('#scratch').hidden)scLayout()})})();
-const numv=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–—]/g,'-').replace(',', '.');if(s===''||isNaN(+s))return null;return +s};
+// mateixa lectura que la web: 1.000 i 1 000 són mil, la coma és decimal, el + de davant no compta
+const numv=s=>{s=String(s).trim().replace(/\s/g,'').replace(/[−–—]/g,'-').replace(/'/g,'').replace(/^\+(?=[\d.,])/,'');
+ if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');
+ if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return null;return +s};
+const plusIn=el=>[...el.querySelectorAll('input')].some(i=>/^\s*\+\s*[\d.,]/.test(i.value));
 function check(f,el){
  const ins=el.querySelectorAll('input,select');
  if(f.t==='frac'||f.t==='fracv'||f.t==='feq'){const a=numv(ins[0].value),b=numv(ins[1].value);if(a==null||b==null||b===0)return false;

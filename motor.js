@@ -25,7 +25,10 @@ M.fmt=function(n,dec){n=rnd(n);if(dec!=null)n=Number(n.toFixed(dec));
  return(neg?'−':'')+i+(d?','+d:'')};
 M.sg=n=>n<0?'('+M.fmt(n)+')':M.fmt(n);            // enter entre parèntesis si és negatiu
 M.sgn=n=>n<0?'−'+M.fmt(-n):'+'+M.fmt(n);           // amb signe sempre
-M.parse=function(s){s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/'/g,'');
+// accepta «+40» (= 40): el + de davant no canvia el valor; M.plus diu si l'alumne l'ha posat (per a avisar-lo amb suavitat)
+M.plus=v=>typeof v==='string'?/^\s*\+\s*[\d.,]/.test(v):Array.isArray(v)?v.some(M.plus):!!v&&typeof v==='object'&&Object.values(v).some(M.plus);
+M.PLUS='El signe + no cal posar-lo: +40 i 40 són el mateix nombre.';
+M.parse=function(s){s=String(s).trim().replace(/\s/g,'').replace(/[−–—]/g,'-').replace(/'/g,'').replace(/^\+(?=[\d.,])/,'');
  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');
  s=s.replace(',','.');if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return NaN;return parseFloat(s)};
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
@@ -59,7 +62,7 @@ M.check=function(a,inp){
  case 'multi':{const v=inp.map(M.parse);if(v.some(isNaN))return false;
   if(a.any){const want=a.f.map(f=>f.v).sort((x,y)=>x-y),got=v.slice().sort((x,y)=>x-y);return want.every((w,i)=>near(w,got[i],a.tol))}
   return a.f.every((f,i)=>near(v[i],f.v,f.tol||a.tol))}
- case 'txt':{const n=s=>String(s).trim().toUpperCase().replace(/\s+/g,' ');return a.v.some(x=>n(x)===n(inp))}
+ case 'txt':{const n=s=>String(s).trim().toUpperCase().replace(/\s+/g,'');return a.v.some(x=>n(x)===n(inp))}
  case 'angle':return inp!=null&&Math.abs(inp-a.v)<=(a.tol||3);
  case 'rect':{if(!inp)return false;const{w,h}=inp;
   if(a.w!=null)return(w===a.w&&h===a.h)||(w===a.h&&h===a.w);
