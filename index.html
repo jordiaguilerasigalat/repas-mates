@@ -2,8 +2,8 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612111136">
-<meta name="app-updated" content="2026-12-11T11:36:39Z">
+<meta name="app-version" content="202612121809">
+<meta name="app-updated" content="2026-12-12T18:09:39Z">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
@@ -145,7 +145,7 @@ input.n.kpcur{border-color:var(--c)!important;box-shadow:0 0 0 2px var(--c)}
 .v-quiz header{display:none}@media(min-width:900px) and (pointer:fine){.v-quiz header{display:block}}
 #repOut table{display:block;overflow-x:auto;max-width:100%}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(10,14,30,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.modal[hidden]{display:none}.mbox{background:var(--paper);color:var(--ink);border-radius:20px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal[hidden]{display:none}.mixl{max-height:50vh;overflow:auto;display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:6px}.mixr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.mixn{display:flex;align-items:center;gap:6px;flex:none}.mixn b{min-width:22px;text-align:center;font-size:18px}.mixn .btn{min-width:44px;padding:0}.mbox{background:var(--paper);color:var(--ink);border-radius:20px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .mbox h2{margin:0 0 10px}.who2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .who2 button{min-height:110px;border-radius:18px;border:0;color:#fff;font:900 26px Nunito,system-ui,sans-serif;cursor:pointer}.who2 small{display:block;font-size:15px;font-weight:700;opacity:.9}
 .pin{font-size:30px;letter-spacing:12px;text-align:center;width:180px;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -308,7 +308,11 @@ body{padding-bottom:76px}
   <p class="secp">20 fitxes per unitat, de menys a més dificultat (●○○ a ●●●), amb el solucionari al final. Sempre ixen iguals, així es poden tornar a imprimir.</p>
   <div class="row"><a class="btn" id="fxLink" href="fitxes.html" style="text-decoration:none;display:inline-flex;align-items:center">Obri les fitxes</a></div>
   <p class="note" style="margin:12px 0 6px">Fitxes de repàs que barregen les unitats de cada trimestre:</p><div class="row" id="triLinks"></div>
-  <p class="note" style="margin:12px 0 6px">Examen del trimestre en pantalla (10 preguntes de les quatre unitats, nota sobre 10):</p><div class="row" id="triExams"></div>
+  <p class="note" style="margin:12px 0 6px">Examen del trimestre (10 preguntes de les quatre unitats, nota sobre 10), en pantalla o imprés:</p><div class="row" id="triExams"></div>
+
+  <h2 class="sec">Exàmens a mida</h2>
+  <p class="secp">Exàmens de 10 preguntes (10 punts): 2 de 0,5 punts, 6 d'1 punt amb apartats (a, b, c, d) i 2 problemes d'1,5 punts. Es poden imprimir en diversos models (A, B, C, D), amb les solucions dins, en full a part o sense. Tria les unitats i quantes preguntes vols de cada una.</p>
+  <div class="row"><button class="btn" id="mixBtn">Prepara un examen mesclat</button></div>
 
   <h2 class="sec">Progrés</h2>
   <div class="card">
@@ -394,7 +398,7 @@ body{padding-bottom:76px}
 <script src="gens-alg.js"></script>
 <script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script><script src="gens-geo2.js"></script><script src="gens-2eso.js"></script><script src="gens-more.js"></script><script src="gens-aud3.js"></script><script src="gens-aud4.js"></script><script src="gens-cur.js"></script>
 <script src="unitats.js"></script><script src="quinzet.js"></script>
-<script src="widgets.js"></script><script src="ext.js"></script>
+<script src="widgets.js"></script><script src="ext.js"></script><script src="examen.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

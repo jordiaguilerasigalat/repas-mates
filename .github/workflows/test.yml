@@ -10,3 +10,4 @@ jobs:
           node-version: 20
       - run: node tests/check.js
       - run: node tests/contingut.js
+      - run: node tests/examen.js

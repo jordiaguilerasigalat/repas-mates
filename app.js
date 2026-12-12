@@ -56,7 +56,7 @@ function nextAction(){const p=P();if(p.saved)return['resume','Continua on ho vas
  return['prob','Fes un repte de problemes','Ja ho has fet tot per hui! Si vols més: fàcil → mitjà → difícil.']}
 function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAction();
  $('#goNext').innerHTML=`<span class="gn1">▶ ${esc(na[1])}</span><span class="gn2">${esc(na[2])}</span>`;$('#goNext').dataset.act=na[0];
- $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${encodeURIComponent(S.who)}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');$('#triExams').innerHTML=['1r','2n','3r'].map((t,i)=>{const lx=(P().ex||[]).filter(e=>e.u==='T'+(i+1)).pop();return`<button class="btn alt" data-xu="T${i+1}">Examen del ${t} trimestre${lx?` · últim: ${M.fmt(lx.nota)}`:''}</button>`}).join('');
+ $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${encodeURIComponent(S.who)}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');$('#triExams').innerHTML=['1r','2n','3r'].map((t,i)=>{const lx=(P().ex||[]).filter(e=>e.u==='T'+(i+1)).pop();return`<button class="btn alt" data-xu="T${i+1}">Examen del ${t} trimestre${lx?` · últim: ${M.fmt(lx.nota)}`:''}</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl('T'+(i+1))}">🖨️ Imprimix-lo</a>`}).join('');
  $('#stStreak').textContent=streak();$('#stDone').textContent=p.n;$('#stAcc').textContent=p.n?Math.round(p.ok/p.n*100)+'%':'–';
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';$('#goErr').disabled=!p.err.length;
@@ -94,6 +94,15 @@ function exportData(){const b=new Blob([JSON.stringify(S,null,1)],{type:'applica
  a.href=URL.createObjectURL(b);a.download=`repas-mates-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function importData(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.p)throw 0;for(const w in UN)if(o.p[w])S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},o.p[w]);save();renderHome();$('#ioMsg').textContent='Progrés recuperat.'}catch(e){$('#ioMsg').textContent='Eixe fitxer no és una còpia vàlida.'}};r.readAsText(f)}
 const findU=id=>units().find(u=>u.id===id);
+/* exàmens a mida: tria temes i quantes preguntes de cada un (10 en total) */
+const exUrl=t=>`examen.html?a=${encodeURIComponent(S.who)}&t=${encodeURIComponent(t)}`;
+let MIX={};
+function mixSpec(){return units().filter(u=>MIX[u.id]>0).map(u=>u.id+':'+MIX[u.id]).join(',')}
+function mixOpen(){const l0=document.querySelector('#mbox .mixl'),sc=l0?l0.scrollTop:0;const us=units();const tot=us.reduce((a,u)=>a+(MIX[u.id]||0),0);const sp=mixSpec();
+ modal(`<h2>Examen mesclat</h2><p class="note" style="margin:0 0 8px">Tria quantes preguntes vols de cada unitat. En total han de ser <b>10</b>: 2 de 0,5 punts, 6 d'1 punt (amb apartats) i 2 problemes d'1,5 punts.</p>
+ <div class="mixl">${us.map(u=>`<div class="mixr"><span><b>${u.plus?'Avançat '+esc(u.id):esc(u.id)}</b> ${esc(u.n)}</span><span class="mixn"><button type="button" class="btn alt sm" data-mx="${u.id}|-1" aria-label="Una menys">−</button><b>${MIX[u.id]||0}</b><button type="button" class="btn alt sm" data-mx="${u.id}|1" aria-label="Una més">+</button></span></div>`).join('')}</div>
+ <p style="font-weight:800;margin:10px 0">${tot===10?'10 preguntes: a punt!':tot<10?`Portes ${tot} de 10: en falten ${10-tot}.`:`Portes ${tot}: en sobren ${tot-10}.`}</p>
+ <div class="row">${tot===10?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl(sp)}">🖨️ Imprimix</a><button class="btn alt" id="mixGo">Fes-lo en pantalla</button>`:''}<button class="btn alt" id="mixReset">Torna a començar</button><button class="btn alt" id="mixClose">Tanca</button></div>`);const l1=document.querySelector('#mbox .mixl');if(l1)l1.scrollTop=sc}
 
 /* ---------- sessions ---------- */
 let Q=null;
@@ -114,15 +123,14 @@ function start(kind,arg){let list=[],label='';const d=today();
  else if(kind==='err'){const uk=arg?new Set(skills(findU(arg))):null;list=shuf(P().err.filter(e=>G[e.k.split('|')[0]]&&(!uk||uk.has(e.k)))).slice(0,10).map(e=>({k:e.k,s:e.s,re:1,pb:e.pb}));label=arg?`Errades de la unitat ${arg}`:'Les meues errades'}
  else if(kind==='prob'){list=[{k:probPick([],1),s:rseed(),d:1}];P().rp=P().rp&&P().rp.d===today()?{d:today(),n:P().rp.n+1}:{d:today(),n:1};save();label=`Repte de problemes${P().rp.n>1?' nº '+P().rp.n+' d\'hui':''}`}
  else if(kind==='unit'){const u=findU(arg);const ks=skills(u);list=Array.from({length:10},(_,i)=>({k:ks[i%ks.length],s:rseed()}));list=shuf(list);label=`Unitat ${u.id}: ${u.n}`}
- else if(kind==='exam'&&/^T\d$/.test(arg)){const i=+arg[1]-1,base=units().filter(u=>!u.plus&&+u.id>=i*4+1&&+u.id<=i*4+4);const pools=base.map(u=>shuf(skills(u)));const ds=[1,1,1,2,2,2,2,3,3,3];
-  list=ds.map((d,j)=>{const pl=pools[j%pools.length];return{k:pl[Math.floor(j/pools.length)%pl.length],s:rseed(),d}});list=shuf(list).sort((a,b)=>a.d-b.d);label=`Examen · ${['1r','2n','3r'][i]} trimestre (unitats ${i*4+1}-${i*4+4})`}
- else if(kind==='exam'){const u=findU(arg);list=examList(skills(u));label=`Examen · ${u.plus?'Avançat ':'Unitat '}${u.id}: ${u.n}`}
+ else if(kind==='exam'){const us=EXAM.units(UN,S.who),sd=rseed(),t=/^T\d$/.test(arg)?arg:arg.startsWith('MIX:')?arg.slice(4):arg+':10';const parts=EXAM.parse(t,us,sd);if(!parts.length)return;
+  list=EXAM.list(parts,sd);label='Examen · '+EXAM.title(t,parts)}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
  Q={kind,arg,list,i:0,ok:0,miss:[],label,t0:Date.now(),med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
 function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!$('#scratch').hidden)setTimeout(scOpen,0);if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
- if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
- $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'');
+ if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else if(it.qn){$('#qLabel').textContent=`${Q.label} · pregunta ${it.qn}${it.al?' '+it.al+')':''} de 10`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
+ $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'')+(it.pt?'  · '+EXAM.pts(it.pt):'');
  $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';$('#qGrid').classList.toggle('hasfig',!!fig||/<table|<svg/.test(pb.q));
  const h=$('#qA');Q.w=(W[pb.a.t]||W.num)(h,pb.a,pb,submit);
  if(!Q.w.auto)h.insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:12px"><button class="btn" id="chk">Comprova</button></div>`);
@@ -167,10 +175,10 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  n.focus()}
 function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.length,segons:(Date.now()-(Q.t0||Date.now()))/1000,errades:Q.miss.map(({it,pb,g})=>({p:gOf(it.k).n+': '+pb.q,r:g==null?'':String(g),c:M.show(pb.a)}))})}catch(e){}
  const p=P(),d=new Date(),rid=Date.now();if(Q.kind==='daily')p.dd=today();p.log.push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
- const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();const r=Q.ok/Q.list.length;
+ const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();let r=Q.ok/Q.list.length;
  $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
  const lastIt=Q.list[Q.list.length-1],won=Q.kind==='prob'&&lastIt.r&&lastIt.d===3;if(Q.kind==='prob')$('#eScore').textContent=won?'🏆 Repte superat!':`Has arribat al nivell ${NIV[Math.max(...Q.list.map(x=>x.d))]}`;
- if(Q.kind==='exam'){const nota=Math.round(Q.ok/Q.list.length*100)/10;(p.ex=p.ex||[]).push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
+ if(Q.kind==='exam'){const nota=Q.list.every(x=>x.pt)?Math.round(Q.list.reduce((a,x)=>a+(x.r?x.pt:0),0)*100)/100:Math.round(Q.ok/Q.list.length*100)/10;r=nota/10;(p.ex=p.ex||[]).push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
   $('#eScore').innerHTML=`Nota: ${M.fmt(nota)}<small style="font-size:.45em"> / 10</small>`}
  const extra=[];if(w0<GOAL&&weekN(p)>=GOAL)extra.push('Objectiu de la setmana aconseguit! 🎉');
  const nm=units().filter(u=>mastery(u)>=.8&&!Q.med0.has(u.id));if(nm.length)extra.push('Nova medalla 🏅: '+nm.map(u=>u.n).join(', '));
@@ -178,12 +186,6 @@ function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.le
  $('#again').textContent=Q.kind==='exam'?'Un altre examen':Q.kind==='prob'?'Un altre repte (problemes nous)':'Una altra ronda';$('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
  show('end')}
 
-/* examen d'unitat amb estructura fixa: 6 del nucli, 2 problemes, 1 de raonament i 1 de repàs */
-function examList(all){const P=/^(pr_|pg_|rv_|i_)/,Q=/^(vf_|te_)/,X=/^(fl_|s_|m_|nl_|b_|x_|n_ordtoca|f_ordtoca|f_pinta|g_pinta|g_compta)/;
- const core=shuf(all.filter(k=>!P.test(k)&&!Q.test(k)&&!X.test(k))),prob=shuf(all.filter(k=>P.test(k))),rao=shuf(all.filter(k=>Q.test(k))),lt=shuf(all.filter(k=>X.test(k)));
- const base=core.length?core:shuf(all),take=(a,i)=>(a.length?a:base)[i%(a.length||base.length)];
- const L=[...[1,1,2,2,2,3].map((d,i)=>({k:take(base,i),d})),{k:take(prob,0),d:2},{k:take(prob,1),d:3},{k:take(rao,0),d:2},{k:take(lt.length?lt:base,lt.length?0:6),d:1}];
- return L.map(x=>({k:x.k,s:rseed(),d:x.d})).sort((a,b)=>a.d-b.d)}
 /* ---------- teoria i exemples de la unitat ---------- */
 /* ---------- pàgina del tema: tot el que té a veure amb la unitat ---------- */
 const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de 800.000 val 800.000, no 8).','Arrodonir mirant una xifra que no toca: mira sempre la de just a la dreta.'],
@@ -217,7 +219,7 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']].filter(x=>x[0]!=='uFxA'||!NOFX.has(u.id));
  $('#uGo').innerHTML=`<div class="ustats"><div class="stat"><b>${Math.round(m*100)}%</b><span>dominat</span></div><div class="stat"><b>${n}</b><span>exercicis</span></div><div class="stat"><b>${n?Math.round(ok/n*100)+'%':'–'}</b><span>encerts</span></div><div class="stat"><b>${lx?M.fmt(lx.nota):'–'}</b><span>últim examen</span></div></div>
   <div class="bar" style="margin:10px 0 14px"><i style="width:${Math.round(m*100)}%"></i></div>
-  <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button><button class="btn alt" data-rs="${u.id}">📄 Full resum</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repetix les ${errs.length} errades</button>`:''}</div>
+  <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl(u.id+':10')}">🖨️ Imprimix un examen</a><button class="btn alt" data-rs="${u.id}">📄 Full resum</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repetix les ${errs.length} errades</button>`:''}</div>
   <nav class="unav">${nav.map(([a,t])=>`<a href="#${a}" data-go="${a}">${t}</a>`).join('')}</nav>`;
  // resultats
  const logs=p.log.filter(l=>l.u===u.id).slice(-8).reverse();
@@ -334,6 +336,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
  if(t.dataset.w){if(t.dataset.w!==S.who)posaQui(t.dataset.w);return}
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
  if(t.dataset.xu){start('exam',t.dataset.xu);return}
+ if(t.dataset.mx){const[id,d]=t.dataset.mx.split('|');MIX[id]=Math.max(0,Math.min(10,(MIX[id]||0)+ +d));mixOpen();return}
  if(t.dataset.eu){start('err',t.dataset.eu);return}
  if(t.dataset.rs){showResum(t.dataset.rs);return}
  if(t.dataset.tu){showUnit(t.dataset.tu);return}
@@ -343,6 +346,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'pinSet':{const v=$('#pin1').value.trim();if(!/^\d{4}$/.test(v)){$('#pinMsg').textContent='Han de ser 4 xifres.';break}S.pin=v;S.pinHint=$('#pinHint').value.trim();save();pinOK=true;closeModal();if(PINFN)PINFN();break}
   case'pinGo':{if($('#pin2').value.trim()===S.pin){pinOK=true;closeModal();if(PINFN)PINFN()}else{$('#pinMsg').textContent='PIN incorrecte.'+(S.pinHint?' Pista: '+S.pinHint:'');$('#pin2').value=''}break}
   case'pinCancel':closeModal();break;
+  case'mixBtn':mixOpen();break;case'mixReset':MIX={};mixOpen();break;case'mixClose':closeModal();break;
+  case'mixGo':{const sp=mixSpec();closeModal();start('exam','MIX:'+sp);break}
   case'addWho':modal(`<h2>Visitant</h2><p>Pots provar la web lliurement. No es guarda el progrés.</p><p>Quin curs vols provar?</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${BASES.map(b=>`<option value="${b}">${UN[b].curs}</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="visitOk">Comença</button><button class="btn alt" id="visitBack">Torna</button></div>`);break;
   case'visitBack':askWho();break;
   case'segPare':if(window.SEG)SEG.panell();break;
