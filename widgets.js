@@ -5,12 +5,13 @@ const pt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;retu
 function drag(svg,fn){let on=false;svg.addEventListener('pointerdown',e=>{if(svg.dataset.lock)return;on=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}fn(pt(svg,e));e.preventDefault()});
  svg.addEventListener('pointermove',e=>{if(on&&!svg.dataset.lock)fn(pt(svg,e))});const off=()=>on=false;svg.addEventListener('pointerup',off);svg.addEventListener('pointercancel',off)}
 
-W.num=function(h,a,p){h.innerHTML=`<div class="ans">${inp()}${p.u||a.u?`<span class="u">${p.u||a.u}</span>`:''}</div><p class="wtip">Usa la coma per als decimals (3,5). Per a negatius, posa el signe menys davant.</p>`;
+W.num=function(h,a,p){const un=p.u||a.u,ask=un&&window.EQ&&EQ.unitOf(un);  // unitat de mesura: l'ha d'escriure l'alumne
+ h.innerHTML=`<div class="ans">${ask?inp().replace('inputmode="decimal"','inputmode="text" autocapitalize="off"'):inp()}${un&&!ask?`<span class="u">${un}</span>`:''}</div><p class="wtip">${ask?'Escriu el número i la unitat (pots posar m2 per a m², graus per a ° i euros per a €). ':''}Usa la coma per als decimals (3,5). Per a negatius, posa el signe menys davant.</p>`;
  const i=h.querySelector('input');return{get:()=>i.value,empty:()=>!i.value.trim(),lock(ok){i.disabled=true;h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
 W.txt=function(h,a){h.innerHTML=`<div class="ans"><input class="n" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Resposta"></div>`;
  const i=h.querySelector('input');return{get:()=>i.value,empty:()=>!i.value.trim(),lock(ok){i.disabled=true;h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
 W.frac=function(h,a){h.innerHTML=`<div class="ans"><span class="fin">${inp('','Numerador')}<hr>${inp('','Denominador')}</span>${a.irr?'<span class="note">(irreductible)</span>':''}</div>`;
- const[n,d]=h.querySelectorAll('input');return{get:()=>({n:n.value,d:d.value}),empty:()=>!n.value.trim()||!d.value.trim(),lock(ok){n.disabled=d.disabled=true;h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
+ const[n,d]=h.querySelectorAll('input');return{get:()=>({n:n.value,d:d.value}),empty:()=>!n.value.trim()||(!d.value.trim()&&!/[.,\/]/.test(n.value)),lock(ok){n.disabled=d.disabled=true;h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
 W.multi=function(h,a){h.innerHTML=`<div class="ans mf">${a.f.map(f=>`<label><span class="ml">${f.l||''}</span>${inp('',f.l)}</label>`).join('')}</div>`;
  const is=[...h.querySelectorAll('input')];return{get:()=>is.map(i=>i.value),empty:()=>is.some(i=>!i.value.trim()),lock(ok){is.forEach(i=>i.disabled=true);h.querySelector('.ans').classList.add(ok?'ok':'ko')}}};
 W.mc=function(h,a,p,submit){h.innerHTML=`<div class="opts">${a.o.map((x,j)=>`<button class="opt" data-o="${j}"><b>${j+1}</b><span>${x}</span></button>`).join('')}</div>`;let v=null;

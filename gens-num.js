@@ -12,27 +12,27 @@ M.words=function(n){if(n===0)return'zero';let s=[];const mil=Math.floor(n/1e6),k
 const POS=['unitats','desenes','centenes','unitats de miler','desenes de miler','centenes de miler','unitats de milió','desenes de milió','centenes de milió'];
 
 add({id:'n_valor',b:'Nombres',n:'Valor de posició de les xifres',
- th:['Cada xifra val diferent segons la posició: <b>U</b> unitats, <b>D</b> desenes (10), <b>C</b> centenes (100), <b>UM</b> unitats de miler (1.000), <b>DM</b> (10.000), <b>CM</b> (100.000), <b>U. de milió</b> (1.000.000)…','Exemple: en 3.<b>4</b>71.025 el 4 està en les centenes de miler: val 400.000.'],
+ th:['Cada xifra val diferent segons la posició: <b>U</b> unitats, <b>D</b> desenes (10), <b>C</b> centenes (100), <b>UM</b> unitats de miler (1000), <b>DM</b> (10 000), <b>CM</b> (100 000), <b>U. de milió</b> (1 000 000)…','Exemple: en 3.<b>4</b>71 025 el 4 està en les centenes de miler: val 400 000.'],
  g(R,L){const n=R.i(L==='M'?100000:1000000,L==='M'?99999999:999999999),s=String(n);let p;do p=R.i(1,s.length-1);while(s[s.length-1-p]==='0');
   const d=+s[s.length-1-p];const html=fmt(n).replace(/\d/g,(()=>{let k=s.length;return c=>(--k===p?`<u>${c}</u>`:c)})());
   return{q:`Quin valor té, <b>en unitats</b>, la xifra subratllada en <b>${html}</b>? <i>(Escriu-ho amb xifres: per exemple, si val 3 centenes, escriu 300.)</i>`,a:{t:'num',v:d*10**p},
    st:[`La xifra ${d} està en la posició de les <b>${POS[p]}</b>.`,`Les ${POS[p]} valen ${fmt(10**p)}, així que ${d} × ${fmt(10**p)} = <b>${fmt(d*10**p)}</b>.`]}}});
 
 add({id:'n_llegir',b:'Nombres',n:'Llegir i escriure nombres grans',
- th:['Separa el nombre en grups de tres xifres des de la dreta: milions · milers · unitats.','2.305.040 es llig <i>dos milions tres-cents cinc mil quaranta</i>.','Si falta un ordre, posa un 0: <i>cinc mil vint</i> = 5.020.'],
+ th:['Separa el nombre en grups de tres xifres des de la dreta: milions · milers · unitats.','2 305 040 es llig <i>dos milions tres-cents cinc mil quaranta</i>.','Si falta un ordre, posa un 0: <i>cinc mil vint</i> = 5020.'],
  g(R,L){const big=L!=='M'||R.ch(.5);let n=big?R.i(1,99)*1e6+R.p([0,R.i(1,999)])*1000+R.i(0,999):R.i(10,999)*1000+R.i(0,999);
   if(R.ch(.5)){const sw=s=>{const t=String(s);return+t.replace(/(\d)0(\d)/,'$1$2'+'0')};const w=[n+R.p([1,10,100])*1000,n-(n%1000)+((n%1000)*10)%1000,Number(String(n).replace(/0/,'')+'0'),n+9e5,n*10];
    return{q:`Com s'escriu amb xifres <i>«${M.words(n)}»</i>?`,a:mc(R,fmt(n),w.filter(x=>x>0&&x!==n).map(x=>fmt(x))),st:[`Separa per ordres: ${big?`<b>${fmt(Math.floor(n/1e6))}</b> milions, `:''}<b>${Math.floor(n/1000)%1000}</b> mil i <b>${n%1000}</b>.`,`Omplint amb zeros els buits: <b>${fmt(n)}</b>.`]}}
   return{q:`Com es llig <b>${fmt(n)}</b>?`,a:mc(R,M.words(n),[M.words(n+R.p([1,10,100])*1000),M.words(n+R.i(1,9)*100),M.words(big?n+1e6:n+1e5)]),st:[`Separa en grups de tres: ${fmt(n)}.`,`Es llig: <b>${M.words(n)}</b>.`]}}});
 
 add({id:'n_arrod',b:'Nombres',n:'Aproximacions',
- th:['Per a aproximar a una xifra, mira la <b>xifra de la dreta</b>.','Si és 0, 1, 2, 3 o 4 → es queda igual i la resta es fan zeros.','Si és 5, 6, 7, 8 o 9 → la xifra puja 1.','Exemple: 347.812 a les unitats de miler → mira el 8 → 348.000.'],
+ th:['Per a aproximar a una xifra, mira la <b>xifra de la dreta</b>.','Si és 0, 1, 2, 3 o 4 → es queda igual i la resta es fan zeros.','Si és 5, 6, 7, 8 o 9 → la xifra puja 1.','Exemple: 347 812 a les unitats de miler → mira el 8 → 348 000.'],
  g(R,L){const k=R.d===1?R.p([1,2,3]):R.d===3?R.p([4,5,6]):R.p(L==='M'?[1,2,3,4,5]:[2,3,4,5,6]),nm=['','desenes','centenes','unitats de miler','desenes de miler','centenes de miler','unitats de milió'][k];
   const n=R.i(10**(k+1),10**(k+3)-1),r=Math.round(n/10**k)*10**k,s=String(n),nx=+s[s.length-k];
   return{q:`Aproxima <b>${fmt(n)}</b> a les <b>${nm}</b>.`,a:{t:'num',v:r},st:[`La xifra de les ${nm} és ${s[s.length-1-k]}. Mirem la de la seua dreta: <b>${nx}</b>.`,nx>=5?`Com que ${nx} ≥ 5, la xifra puja una unitat.`:`Com que ${nx} < 5, la xifra es queda igual.`,`Resultat: <b>${fmt(r)}</b>.`]}}});
 
 add({id:'n_romans',b:'Nombres',n:'Nombres romans',
- th:['I=1, V=5, X=10, L=50, C=100, D=500, M=1.000.','Una lletra a la <b>dreta</b> d\'una major suma (VI=6); I, X o C a l\'<b>esquerra</b> d\'una major resta (IV=4, XC=90, CM=900).','No es repetix una lletra més de tres vegades: 40 és XL, no XXXX.','Una ratlla damunt multiplica per 1.000.'],
+ th:['I=1, V=5, X=10, L=50, C=100, D=500, M=1000.','Una lletra a la <b>dreta</b> d\'una major suma (VI=6); I, X o C a l\'<b>esquerra</b> d\'una major resta (IV=4, XC=90, CM=900).','No es repetix una lletra més de tres vegades: 40 és XL, no XXXX.','Una ratlla damunt multiplica per 1000.'],
  g(R){const n=R.i(4,R.p([100,500,3999])),p=M.romans(n),rom=p.map(x=>x[1]).join('');const st=[`Separa per ordres: ${p.map(x=>`${x[1]} = ${fmt(x[0])}`).join(' · ')}`,`Total: <b>${fmt(n)}</b> = <b>${rom}</b>.`];
   if(R.ch(.5))return{q:`Quin nombre és <b>${rom}</b>?`,a:{t:'num',v:n},st};
   return{q:`Escriu <b>${fmt(n)}</b> en nombres romans.`,a:{t:'txt',v:[rom]},st}}});
@@ -44,7 +44,7 @@ add({id:'n_ordenar',b:'Nombres',n:'Comparar i ordenar nombres',
 
 /* ----- operacions ----- */
 add({id:'o_mult',b:'Operacions',n:'Multiplicacions de diverses xifres',
- th:['Multiplica pel nombre de les unitats, després pel de les desenes (deixant un buit o un 0), després per les centenes…','Al final suma els productes parcials.','Comprova-ho estimant: 498 × 21 ≈ 500 × 20 = 10.000.'],
+ th:['Multiplica pel nombre de les unitats, després pel de les desenes (deixant un buit o un 0), després per les centenes…','Al final suma els productes parcials.','Comprova-ho estimant: 498 × 21 ≈ 500 × 20 = 10 000.'],
  g(R,L){const D=R.d,a=D===1?R.i(12,R.p([99,999])):D===3?R.i(1002,9999):R.i(102,L==='M'?999:9999),b=D===1?R.i(2,R.p([9,49])):D===3?R.i(102,999):R.i(12,L==='M'?99:999),bs=String(b).split('').reverse();
   const pp=bs.map((d,i)=>a*(+d)*10**i);
   return{q:`${fmt(a)} × ${fmt(b)} =`,a:{t:'num',v:a*b},st:[`Col·loquem els nombres en vertical, unitats davall d'unitats:`+M.vmul(a,b),...pp.map((p,i)=>`${fmt(a)} × ${bs[i]}${i?' '+['','desenes','centenes','milers'][i]:''} = <b>${fmt(p)}</b>`),...(pp.length>1?[`Sumem: ${pp.map(x=>fmt(x)).join(' + ')} = <b>${fmt(a*b)}</b>`]:[])]}}});
@@ -82,7 +82,7 @@ add({id:'o_comb',b:'Operacions',n:'Operacions combinades',
  th:['Ordre: <b>1r</b> parèntesis, <b>2n</b> potències, <b>3r</b> multiplicacions i divisions (d\'esquerra a dreta), <b>4t</b> sumes i restes.','Exemple: 5 + 3 × 4 = 5 + 12 = 17 (no 32!).'],g:comb});
 
 add({id:'o_estima',b:'Operacions',n:'Estimacions',
- th:['Per a estimar, arrodonix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10.000.','L\'estimació servix per a comprovar si un resultat té sentit.'],
+ th:['Per a estimar, arrodonix els nombres a una xifra fàcil i calcula de cap.','498 × 21 ≈ 500 × 20 = 10 000.','L\'estimació servix per a comprovar si un resultat té sentit.'],
  g(R){const a=R.i(11,99)*10+R.p([-2,-1,1,2]),b=R.i(11,49)+R.p([-1,1]),ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,e=ra*rb;
   return{q:`Quin és el resultat més aproximat de <b>${fmt(a)} × ${b}</b>?`,a:mc(R,fmt(e),[[fmt(e*10),'Compta els zeros: n\'has posat un de més.'],[fmt(e/10),'Compta els zeros: te n\'has deixat un.'],[fmt(ra+rb),'Has sumat els nombres, però l\'operació és una multiplicació.']]),st:[`Arrodonim: ${fmt(a)} ≈ ${fmt(ra)} i ${b} ≈ ${rb}.`,`${fmt(ra)} × ${rb} = <b>${fmt(e)}</b> (el resultat exacte és ${fmt(a*b)}).`]}}});
 
@@ -93,7 +93,7 @@ add({id:'o_div',b:'Operacions',n:'Divisions',
 
 /* ----- càlcul mental ----- */
 add({id:'c_mental',b:'Càlcul mental',n:'Càlcul mental',
- th:['<b>Complementaris</b>: quant falta per a la desena, la centena o el miler (37 → 100: falta 63).','<b>Compensació</b>: +99 és +100 −1; −101 és −100 −1.','<b>Doble i meitat</b>: doble de 47 = 80+14 = 94.','<b>×5</b> = ×10 i la meitat. <b>×4</b> = el doble del doble. <b>:5</b> = :10 i el doble. <b>:4</b> = meitat de la meitat.','×10, ×100, ×1.000: afig zeros o mou la coma a la dreta.'],
+ th:['<b>Complementaris</b>: quant falta per a la desena, la centena o el miler (37 → 100: falta 63).','<b>Compensació</b>: +99 és +100 −1; −101 és −100 −1.','<b>Doble i meitat</b>: doble de 47 = 80+14 = 94.','<b>×5</b> = ×10 i la meitat. <b>×4</b> = el doble del doble. <b>:5</b> = :10 i el doble. <b>:4</b> = meitat de la meitat.','×10, ×100, ×1000: afig zeros o mou la coma a la dreta.'],
  g(R){const k=R.i(0,9);let q,v,st;
   if(k===0){const t=R.p([100,1000]),a=R.i(11,t-11);q=`Quant falta a ${fmt(a)} per a arribar a ${fmt(t)}?`;v=t-a;st=[`Primer fins a la desena següent, després fins a ${fmt(t)}.`,`${fmt(t)} − ${fmt(a)} = <b>${fmt(v)}</b>`]}
   else if(k===1){const a=R.i(120,899),s=R.p([99,199,299,101,201,301,98,97]),c=Math.round(s/100)*100,neg=R.ch(.5)&&a>s+20;v=neg?a-s:a+s;q=`${a} ${neg?'−':'+'} ${s}`;st=[`${s} = ${c} ${s<c?'− '+(c-s):'+ '+(s-c)}`,`${a} ${neg?'−':'+'} ${c} = ${neg?a-c:a+c}, i ${neg?(s<c?'+ ':'− '):(s<c?'− ':'+ ')}${Math.abs(c-s)} → <b>${v}</b>`]}

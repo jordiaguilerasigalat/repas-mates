@@ -79,9 +79,9 @@ add({id:'f_recta',b:'Fraccions',n:'Fraccions en la recta numèrica',
 
 /* ----- decimals ----- */
 add({id:'d_valor',b:'Decimals',n:'Unitats decimals',
- th:['1 unitat = 10 dècimes = 100 centèsimes = 1.000 mil·lèsimes.','En 3,457: 3 unitats, 4 dècimes, 5 centèsimes, 7 mil·lèsimes.','0,1 = 1/10; 0,01 = 1/100; 0,001 = 1/1000.'],
+ th:['1 unitat = 10 dècimes = 100 centèsimes = 1000 mil·lèsimes.','En 3,457: 3 unitats, 4 dècimes, 5 centèsimes, 7 mil·lèsimes.','0,1 = 1/10; 0,01 = 1/100; 0,001 = 1/1000.'],
  g(R){const n=R.i(1000,99999)/1000,s=fmt(n,3),[e,dd]=s.split(','),p=R.i(0,2),nm=['dècimes','centèsimes','mil·lèsimes'][p];
-  if(R.ch(.5))return{q:`Quantes <b>${nm}</b> hi ha en ${s}?`,a:{t:'num',v:Math.floor(Math.round(n*1000)/10**(2-p))},st:[`1 unitat = ${['10','100','1.000'][p]} ${nm}.`,`${s} = <b>${fmt(Math.floor(Math.round(n*1000)/10**(2-p)))}</b> ${nm}${p<2?' (i una mica més)':''}.`]};
+  if(R.ch(.5))return{q:`Quantes <b>${nm}</b> hi ha en ${s}?`,a:{t:'num',v:Math.floor(Math.round(n*1000)/10**(2-p))},st:[`1 unitat = ${['10','100','1000'][p]} ${nm}.`,`${s} = <b>${fmt(Math.floor(Math.round(n*1000)/10**(2-p)))}</b> ${nm}${p<2?' (i una mica més)':''}.`]};
   return{q:`En ${s}, quina xifra està en les <b>${nm}</b>?`,a:{t:'num',v:+dd[p]},st:[`Després de la coma: dècimes (${dd[0]}), centèsimes (${dd[1]}), mil·lèsimes (${dd[2]}).`,`Resposta: <b>${dd[p]}</b>.`]}}});
 
 add({id:'d_comparar',b:'Decimals',n:'Comparar i ordenar decimals',
@@ -95,7 +95,7 @@ add({id:'d_arrod',b:'Decimals',n:'Aproximar decimals',
   return{q:`Aproxima <b>${s}</b> a les <b>${nm}</b>.`,a:{t:'num',v:r},st:[`Mirem la xifra següent a les ${nm}: ${s.split(',')[1][p]}.`,`Resultat: <b>${fmt(r,p)}</b>.`]}}});
 
 add({id:'d_frac',b:'Decimals',n:'Fraccions decimals i decimals',
- th:['Fracció decimal: el denominador és 10, 100, 1.000…','37/100 = 0,37 (tants decimals com zeros té el denominador).','0,5 = 1/2; 0,25 = 1/4; 0,75 = 3/4; 0,2 = 1/5.'],
+ th:['Fracció decimal: el denominador és 10, 100, 1000…','37/100 = 0,37 (tants decimals com zeros té el denominador).','0,5 = 1/2; 0,25 = 1/4; 0,75 = 3/4; 0,2 = 1/5.'],
  g(R){const d=R.p([10,100,1000]),n=R.i(1,d*3-1);if(n%10===0)return this.g(R);const v=n/d;
   if(R.ch(.5))return{q:`Escriu en forma decimal: ${F(n,d)}`,a:{t:'num',v},st:[`El denominador ${fmt(d)} té ${String(d).length-1} ${d===10?'zero':'zeros'} → ${String(d).length-1} ${d===10?'decimal':'decimals'}: <b>${fmt(v)}</b>.`]};
   return{q:`Escriu <b>${fmt(v)}</b> com a fracció decimal.`,a:{t:'frac',n,d},st:[`${fmt(v)} té ${String(d).length-1} decimals → denominador ${fmt(d)}: <b>${F(n,d)}</b>.`]}}});
@@ -111,7 +111,7 @@ add({id:'d_suma',b:'Decimals',n:'Sumes i restes de decimals',
   return{q:`Calcula: <b>${fmt(x)} ${sub?'−':'+'} ${fmt(y)}</b>`,a:{t:'num',v:r},st:[`Alineem les comes i completem amb zeros: ${fmt(x,dp)} ${sub?'−':'+'} ${fmt(y,dp)}`,`Resultat: <b>${fmt(r)}</b>`]}}});
 
 add({id:'d_mult',b:'Decimals',n:'Multiplicació de decimals',
- th:['Multiplica com si no hi haguera comes.','El resultat té tants decimals com tenen els dos factors junts.','2,4 × 1,35 → 24 × 135 = 3.240 → 1+2 = 3 decimals → 3,240 = 3,24.'],
+ th:['Multiplica com si no hi haguera comes.','El resultat té tants decimals com tenen els dos factors junts.','2,4 × 1,35 → 24 × 135 = 3240 → 1+2 = 3 decimals → 3,240 = 3,24.'],
  g(R,L){const nat=R.d===1||(L==='M'&&R.d===2&&R.ch(.5)),a=R.i(11,999)/R.p([10,100]),b=nat?R.i(2,25):R.d===3?R.i(101,999)/100:R.i(11,99)/10;const da=(fmt(a).split(',')[1]||'').length,db=(fmt(b).split(',')[1]||'').length;
   const r=M.rnd(a*b),A=Math.round(a*10**da),B=Math.round(b*10**db);
   return{q:`Calcula: <b>${fmt(a)} × ${fmt(b)}</b>`,a:{t:'num',v:r},st:[`Sense comes: ${fmt(A)} × ${fmt(B)} = ${fmt(A*B)}`+(String(A*B).length<=7?M.vmul(Math.max(A,B),Math.min(A,B)):''),`Decimals: ${da} + ${db} = ${da+db} → <b>${fmt(r)}</b>`]}}});

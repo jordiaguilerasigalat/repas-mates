@@ -50,16 +50,16 @@ add({id:'g_tales',b:'Geometria',n:'Semblança i teorema de Tales',
   return{q:`Unes rectes paral·leles tallen dos secants. En una secant els segments fan <b>${a} cm</b> i <b>${b} cm</b>; en l'altra, el segment que correspon al de ${a} cm fa <b>${c} cm</b>. Quant fa l'altre?`,a:{t:'num',v:d,u:'cm'},u:'cm',st:[`Tales: ${a} / ${b} = ${c} / x`,`x = ${b} · ${c} / ${a} = <b>${fmt(d)} cm</b>`]}}});
 
 add({id:'g_escala',b:'Mesura',n:'Escales: plànols i mapes',
- th:['Escala 1 : 50.000 vol dir que 1 cm del mapa són 50.000 cm reals (= 500 m).','Distància real = distància al mapa × escala.','Passa a m o km dividint entre 100 o 100.000.'],
+ th:['Escala 1 : 50 000 vol dir que 1 cm del mapa són 50 000 cm reals (= 500 m).','Distància real = distància al mapa × escala.','Passa a m o km dividint entre 100 o 100 000.'],
  g(R,L){const e=R.p([10000,25000,50000,100000,200000]),cm=R.i(2,15)+R.p([0,0.5]);const real=cm*e,km=real/100000;
-  if(R.ch(.5))return{q:`En un mapa a escala <b>1 : ${fmt(e)}</b>, dos pobles estan a <b>${fmt(cm)} cm</b>. Quina és la distància real en <b>km</b>?`,a:{t:'num',v:M.rnd(km,3),u:'km'},u:'km',st:[`${fmt(cm)} × ${fmt(e)} = ${fmt(real)} cm`,`${fmt(real)} cm : 100.000 = <b>${fmt(M.rnd(km,3))} km</b>`]};
+  if(R.ch(.5))return{q:`En un mapa a escala <b>1 : ${fmt(e)}</b>, dos pobles estan a <b>${fmt(cm)} cm</b>. Quina és la distància real en <b>km</b>?`,a:{t:'num',v:M.rnd(km,3),u:'km'},u:'km',st:[`${fmt(cm)} × ${fmt(e)} = ${fmt(real)} cm`,`${fmt(real)} cm : 100 000 = <b>${fmt(M.rnd(km,3))} km</b>`]};
   return{q:`Dos pobles que estan a <b>${fmt(M.rnd(km,3))} km</b> apareixen a <b>${fmt(cm)} cm</b> al mapa. Quina és l'escala? Escriu el nombre que va darrere de «1 :».`,a:{t:'num',v:e},st:[`${fmt(M.rnd(km,3))} km = ${fmt(real)} cm`,`${fmt(real)} : ${fmt(cm)} = <b>${fmt(e)}</b> → escala 1 : ${fmt(e)}`]}}});
 
 add({id:'v_volum',b:'Mesura',n:'Volums de cossos geomètrics',
- th:['Prisma i cilindre: V = àrea de la base × altura.','Piràmide i con: V = (àrea de la base × altura) / 3.','1 dm³ = 1 litre; 1 m³ = 1.000 litres.'],
+ th:['Prisma i cilindre: V = àrea de la base × altura.','Piràmide i con: V = (àrea de la base × altura) / 3.','1 dm³ = 1 litre; 1 m³ = 1000 litres.'],
  g(R,L){const T=R.i(0,R.d===1?1:4);
   if(T===0){const a=R.i(2,12);return{q:`Calcula el volum d'un <b>cub</b> d'aresta <b>${a} cm</b>.`,a:{t:'num',v:a**3,u:'cm³'},u:'cm³',st:[`V = a<sup>3</sup> = ${a} · ${a} · ${a} = <b>${a**3} cm³</b>`]}}
-  if(T===1){const a=R.i(2,15),b=R.i(2,12),c=R.i(2,10);return{q:`Una piscina té forma d'ortoedre de <b>${a} m × ${b} m × ${c} m</b>. Quants <b>litres</b> d'aigua hi caben?`,a:{t:'num',v:a*b*c*1000,u:'L'},u:'L',st:[`V = ${a} · ${b} · ${c} = ${a*b*c} m³`,`1 m³ = 1.000 L → <b>${fmt(a*b*c*1000)} L</b>`]}}
+  if(T===1){const a=R.i(2,15),b=R.i(2,12),c=R.i(2,10);return{q:`Una piscina té forma d'ortoedre de <b>${a} m × ${b} m × ${c} m</b>. Quants <b>litres</b> d'aigua hi caben?`,a:{t:'num',v:a*b*c*1000,u:'L'},u:'L',st:[`V = ${a} · ${b} · ${c} = ${a*b*c} m³`,`1 m³ = 1000 L → <b>${fmt(a*b*c*1000)} L</b>`]}}
   if(T===2){const r=R.i(1,10),h=R.i(2,20),v=M.rnd(3.14*r*r*h,2);return{q:`Calcula el volum d'un <b>cilindre</b> de radi <b>${r} cm</b> i altura <b>${h} cm</b> (usa π = 3,14).`,a:{t:'num',v,u:'cm³',tol:0.05},u:'cm³',st:[`Base: π · r<sup>2</sup> = 3,14 · ${r*r} = ${fmt(M.rnd(3.14*r*r,2))} cm²`,`V = ${fmt(M.rnd(3.14*r*r,2))} · ${h} = <b>${fmt(v)} cm³</b>`]}}
   if(T===3){const a=R.i(2,10)*3,h=R.i(2,12);const v=a*a*h/3;return{q:`Calcula el volum d'una <b>piràmide</b> de base quadrada de costat <b>${a} cm</b> i altura <b>${h} cm</b>.`,a:{t:'num',v,u:'cm³'},u:'cm³',st:[`Base: ${a}<sup>2</sup> = ${a*a} cm²`,`V = ${a*a} · ${h} / 3 = <b>${fmt(v)} cm³</b>`]}}
   const r=R.i(1,6)*3,h=R.i(2,10),v=M.rnd(3.14*r*r*h/3,2);return{q:`Calcula el volum d'un <b>con</b> de radi <b>${r} cm</b> i altura <b>${h} cm</b> (π = 3,14).`,a:{t:'num',v,u:'cm³',tol:0.05},u:'cm³',st:[`Base: 3,14 · ${r*r} = ${fmt(M.rnd(3.14*r*r,2))} cm²`,`V = ${fmt(M.rnd(3.14*r*r,2))} · ${h} / 3 = <b>${fmt(v)} cm³</b>`]}}});

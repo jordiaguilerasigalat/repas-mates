@@ -119,7 +119,7 @@ add({id:'q_sistipus',b:'Àlgebra',n:'Quantes solucions té el sistema?',
   return{q:`Quantes solucions té el sistema?<br><b>${e(a,b,c)}</b><br><b>${e(a2,b2,c2)}</b>`,a:{t:'mc',o,i:T},st:[T===0?`Els coeficients no són proporcionals (${a}/${a2} ≠ ${b}/${b2}): les rectes es tallen.`:`La 2a té els coeficients de la 1a multiplicats per ${k}${T===2?', i també el terme independent: és la mateixa recta':', però el terme independent no: rectes paral·leles'}.`,`<b>${o[T]}</b>`]}}});
 
 add({id:'v_unitats',b:'Mesura',n:'Unitats de volum i capacitat',
- th:['Cada pas entre unitats de volum (m³, dm³, cm³) és × 1.000 o : 1.000.','1 dm³ = 1 L; 1 cm³ = 1 mL; 1 m³ = 1.000 L.'],
+ th:['Cada pas entre unitats de volum (m³, dm³, cm³) és × 1000 o : 1000.','1 dm³ = 1 L; 1 cm³ = 1 mL; 1 m³ = 1000 L.'],
  g(R,L){const T=R.p([['m³','L',1000],['dm³','L',1],['cm³','mL',1],['m³','dm³',1000],['dm³','cm³',1000],['L','cm³',1000],['cm³','L',.001],['mL','dm³',.001]]);const n=R.p([R.i(2,90),R.i(11,99)/10,R.i(101,999)]);const v=M.rnd(n*T[2],6);
   return{q:`<b>${fmt(n)} ${T[0]}</b> = ? <b>${T[1]}</b>`,a:{t:'num',v,u:T[1]},u:T[1],st:[`1 ${T[0]} = ${fmt(T[2])} ${T[1]}`,`${fmt(n)} × ${fmt(T[2])} = <b>${fmt(v)} ${T[1]}</b>`]}}});
 

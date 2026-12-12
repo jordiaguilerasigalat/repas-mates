@@ -137,7 +137,7 @@ add({id:'pc_ordena',b:'Pensament computacional',n:'Ordena els passos de l\'algor
 const ERRS=[['calcular el perímetre d\'un rectangle de 6 cm per 4 cm',['Suma la base i l\'altura: 6 + 4 = 10','Multiplica per 2: 10 × 2 = 20','El perímetre és 20 cm²'],2,'El perímetre és una longitud: es mesura en cm, no en cm².'],
  ['calcular la mitjana de 4, 6 i 8',['Suma: 4 + 6 + 8 = 18','Hi ha 3 dades','Mitjana: 18 : 2 = 9'],2,'Cal dividir entre el nombre de dades, que és 3: 18 : 3 = 6.'],
  ['calcular 3 + 4 × 2',['Fem primer la suma: 3 + 4 = 7','Multipliquem: 7 × 2 = 14','Resultat: 14'],0,'La multiplicació va abans que la suma: 4 × 2 = 8 i 3 + 8 = 11.'],
- ['calcular el 20 % de 50',['Multiplica 50 × 20 = 1.000','Dividix entre 10: 1.000 : 10 = 100','El 20 % de 50 és 100'],1,'Per a un percentatge es dividix entre 100: 1.000 : 100 = 10.'],
+ ['calcular el 20 % de 50',['Multiplica 50 × 20 = 1000','Dividix entre 10: 1000 : 10 = 100','El 20 % de 50 és 100'],1,'Per a un percentatge es dividix entre 100: 1000 : 100 = 10.'],
  ['passar 2,5 m a cm',['1 m = 100 cm','2,5 × 10 = 25','2,5 m = 25 cm'],1,'Cal multiplicar per 100: 2,5 × 100 = 250 cm.'],
  ['resoldre x + 7 = 12',['Volem deixar la x sola','Passem el 7 a l\'altre costat sumant: x = 12 + 7','x = 19'],1,'El 7 que suma passa restant: x = 12 − 7 = 5.']];
 add({id:'pc_error',b:'Pensament computacional',n:'Troba el pas que falla',
@@ -271,7 +271,7 @@ add({id:'g_cardinal',b:'Geometria',n:'Orientació: punts cardinals',
    ===================================================================== */
 const SUP=n=>`10<sup>${n}</sup>`;
 add({id:'n_cientifica',b:'Potències',n:'Notació científica',
- th:['Un nombre en <b>notació científica</b> és a × 10<sup>n</sup>, amb 1 ≤ a &lt; 10.','Nombres grans: n positiu (quantes posicions es mou la coma cap a l\'esquerra). 340.000 = 3,4 × 10<sup>5</sup>.','Nombres menuts: n negatiu. 0,0072 = 7,2 × 10<sup>−3</sup>.'],
+ th:['Un nombre en <b>notació científica</b> és a × 10<sup>n</sup>, amb 1 ≤ a &lt; 10.','Nombres grans: n positiu (quantes posicions es mou la coma cap a l\'esquerra). 340 000 = 3,4 × 10<sup>5</sup>.','Nombres menuts: n negatiu. 0,0072 = 7,2 × 10<sup>−3</sup>.'],
  g(R,L){const big=R.ch(.55);const a=RN(R.i(11,99)/10,1),n=big?R.i(3,R.d===1?6:9):-R.i(2,R.d===1?4:5);const v=Number(String(a)+'e'+n);
   if(R.ch(.5))return{q:`Escriu <b>${fmt(v)}</b> en notació científica: a × 10<sup>n</sup>.`,a:{t:'multi',f:[{l:'a =',v:a},{l:'n =',v:n}]},st:[`Mou la coma fins que quede una sola xifra no nul·la a l'esquerra: ${fmt(a)}.`,`L'has moguda ${Math.abs(n)} posicions cap a ${big?'l\'esquerra (nombre gran → n positiu)':'la dreta (nombre menut → n negatiu)'}.`,`<b>${fmt(a)} × ${SUP(n)}</b>`]};
   return{q:`Escriu en forma decimal: <b>${fmt(a)} × ${SUP(n)}</b>`,a:{t:'num',v},st:[n>0?`Multiplicar per ${SUP(n)}: la coma es mou ${n} llocs a la dreta.`:`Multiplicar per ${SUP(n)}: la coma es mou ${-n} llocs a l'esquerra.`,`<b>${fmt(v)}</b>`]}}});
@@ -336,8 +336,8 @@ add({id:'di_canvi',b:'Problemes',n:'Diners: el canvi i les monedes',
 /* =====================================================================
    7. ESTIMAR MESURES
    ===================================================================== */
-const EST=[['L\'altura d\'una porta','2 m',['20 cm','20 m','2 km']],['La llargària d\'un llapis','15 cm',['15 mm','1,5 m','15 m']],['La massa d\'una poma','150 g',['15 kg','1,5 g','150 kg']],['La capacitat d\'una botella d\'aigua gran','1,5 L',['15 mL','150 L','15 L']],['La llargària d\'un camp de futbol','100 m',['100 cm','10 km','1.000 m']],
- ['La massa d\'un xiquet de 10 anys','35 kg',['350 kg','3,5 kg','35 g']],['La capacitat d\'una cullereta','5 mL',['5 L','50 L','0,5 L']],['L\'altura d\'un edifici de 5 pisos','15 m',['150 m','1,5 m','15 km']],['La distància entre València i Alacant','170 km',['17 km','1.700 km','170 m']],['La massa d\'un cotxe','1.200 kg',['120 kg','12 kg','12.000 kg']],['La temperatura d\'un dia d\'estiu a la platja','32 °C',['70 °C','3 °C','−5 °C']],['El temps que es tarda a dutxar-se','10 minuts',['10 hores','10 segons','1 dia']]];
+const EST=[['L\'altura d\'una porta','2 m',['20 cm','20 m','2 km']],['La llargària d\'un llapis','15 cm',['15 mm','1,5 m','15 m']],['La massa d\'una poma','150 g',['15 kg','1,5 g','150 kg']],['La capacitat d\'una botella d\'aigua gran','1,5 L',['15 mL','150 L','15 L']],['La llargària d\'un camp de futbol','100 m',['100 cm','10 km','1000 m']],
+ ['La massa d\'un xiquet de 10 anys','35 kg',['350 kg','3,5 kg','35 g']],['La capacitat d\'una cullereta','5 mL',['5 L','50 L','0,5 L']],['L\'altura d\'un edifici de 5 pisos','15 m',['150 m','1,5 m','15 km']],['La distància entre València i Alacant','170 km',['17 km','1700 km','170 m']],['La massa d\'un cotxe','1200 kg',['120 kg','12 kg','12 000 kg']],['La temperatura d\'un dia d\'estiu a la platja','32 °C',['70 °C','3 °C','−5 °C']],['El temps que es tarda a dutxar-se','10 minuts',['10 hores','10 segons','1 dia']]];
 const INS=[['la massa d\'un paquet','balança'],['l\'amplària del pupitre','regle o cinta mètrica'],['la temperatura de l\'aigua','termòmetre'],['el temps d\'una cursa','cronòmetre'],['un angle d\'un triangle','transportador d\'angles'],['la capacitat d\'un got','gerra o proveta graduada'],['la llargària del pati','cinta mètrica']];
 add({id:'m_estima',b:'Mesura',n:'Estimar mesures reals',
  th:['Fes servir referències: una porta fa uns 2 m; un pas, uns 60 cm; una botella gran, 1,5 L; una poma, uns 150 g.','Compara amb coses que coneixes i descarta les opcions absurdes.'],
