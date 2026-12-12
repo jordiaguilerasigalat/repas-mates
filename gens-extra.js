@@ -19,7 +19,7 @@ add({id:'m_unitat',b:'Mesura',n:'Triar la unitat adequada',
   return{q:`Quina unitat faries servir per a mesurar <b>${c[0]}</b>?`,a:mc(R,c[1],c[2]),st:[`Pensa en la grandària real: la unitat més adequada és <b>${c[1]}</b>.`]}}});
 
 add({id:'m_comparar',b:'Mesura',n:'Comparar mesures',
- th:['Per a comparar dos mesures, passa-les primer a la <b>mateixa unitat</b>.','2,5 kg i 2.300 g → 2.500 g > 2.300 g.'],
+ th:['Per a comparar dos mesures, passa-les primer a la <b>mateixa unitat</b>.','2,5 kg i 2300 g → 2500 g > 2300 g.'],
  g(R){const k=R.p([['kg','g',1000],['km','m',1000],['l','ml',1000],['m','cm',100],['l','cl',100]]);const a=R.i(11,99)/10,b=Math.round(a*k[2])+R.p([-1,1])*R.p([10,50,100,200])*(k[2]/1000<1?0.1:1);
   const A=a*k[2],sym=A>b?'&gt;':A<b?'&lt;':'=',i=A>b?0:A<b?1:2;
   return{q:`Quin signe va entre <b>${fmt(a)} ${k[0]}</b> □ <b>${fmt(b)} ${k[1]}</b>?`,a:{t:'mc',o:['&gt;','&lt;','='],i},st:[`Passem a ${k[1]}: ${fmt(a)} ${k[0]} = ${fmt(A)} ${k[1]}.`,`${fmt(A)} ${sym} ${fmt(b)} → <b>${sym}</b>`]}}});

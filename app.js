@@ -154,13 +154,13 @@ function helpStep(){if(Q.done)return;const st=Q.pb.st||[];const n=Math.min(st.le
 function givenTxt(a,v){try{if(M.given){const g=M.given(a,v);if(g!=null)return g}if(a.t==='mc')return a.o[v];if(a.t==='frac')return v.n+'/'+v.d;if(a.t==='multi')return v.join(' · ');if(typeof v==='object')return null;return String(v)}catch(e){return null}}
 const PRAISE=['Molt bé!','Perfecte!','Genial!','Correcte!','Així es fa!'];
 function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i.focus();return}
- const bad=v=>v!=null&&String(v).trim()&&isNaN(M.parse(v));const gv=Q.w.get();
- if((Q.pb.a.t==='num'&&bad(gv))||(Q.pb.a.t==='multi'&&gv.some(bad))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800.000 o 3,5).</b>';return}
- Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv);it.r=ok;
+ const bad=v=>v!=null&&String(v).trim()&&isNaN(EQ.num(v))&&!EQ.frac(v);const gv=Q.w.get();
+ if(((Q.pb.a.t==='num'||Q.pb.a.t==='multi')&&M.badInput(Q.pb.a,gv,Q.pb))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800000 o 3,5). Si poses la unitat, que siga la de l\'enunciat.</b>';return}
+ Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv,pb),NOTES=M.notes(pb.a,gv,pb);it.r=ok;
  record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re)P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s)),save()}else Q.miss.push({it,pb,g:givenTxt(pb.a,gv)});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');setTimeout(()=>beep(ok),0);
- fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${ok&&M.plus(gv)?`<p class="why">💡 ${M.PLUS}</p>`:''}${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
+ fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${NOTES.map(t=>`<p class="why">💡 ${t}</p>`).join('')}${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
   ${pb.st&&pb.st.length?`<details ${ok?'':'open'}><summary><b>Com es resol</b></summary><ol>${pb.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;
  const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';
  if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}
@@ -186,7 +186,7 @@ function examList(all){const P=/^(pr_|pg_|rv_|i_)/,Q=/^(vf_|te_)/,X=/^(fl_|s_|m_
  return L.map(x=>({k:x.k,s:rseed(),d:x.d})).sort((a,b)=>a.d-b.d)}
 /* ---------- teoria i exemples de la unitat ---------- */
 /* ---------- pàgina del tema: tot el que té a veure amb la unitat ---------- */
-const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de 800.000 val 800.000, no 8).','Arrodonir mirant una xifra que no toca: mira sempre la de just a la dreta.'],
+const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de 800 000 val 800 000, no 8).','Arrodonir mirant una xifra que no toca: mira sempre la de just a la dreta.'],
  'Operacions':['Oblidar el buit (o el 0) en la segona fila de la multiplicació.','En la divisió, deixar un residu més gran que el divisor.'],
  'Càlcul mental':['Fer el càlcul llarg en compte de buscar el truc (× 5 = × 10 : 2).'],
  'Divisibilitat':['Pensar que l\'1 és primer, o que tots els primers són senars (el 2 és primer).','Confondre mcd (el més gran que dividix) amb mcm (el més menut múltiple comú).'],

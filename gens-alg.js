@@ -101,7 +101,7 @@ add({id:'pr_mesura',b:'Problemes',n:'Problemes de mesura',
  g(R){const k=R.i(0,2);
   if(k===0){const l=R.i(2,6),v=R.p([25,33,50]),n=R.i(2,4);const tot=l*1000,used=n*v*10*R.i(1,4);if(used>=tot)return this.g(R);return{q:`Una garrafa té <b>${l} l</b> d'aigua. Omplim ${n} gots de <b>${v} cl</b>, ${used/(n*v*10)} vegades cada un. Quants <b>ml</b> queden a la garrafa?`,a:{t:'num',v:tot-used,u:'ml'},u:'ml',st:[`${l} l = ${fmt(tot)} ml; ${v} cl = ${v*10} ml`,`Gastem ${n} × ${v*10} × ${used/(n*v*10)} = ${fmt(used)} ml`,`Queden ${fmt(tot)} − ${fmt(used)} = <b>${fmt(tot-used)} ml</b>`]}}
   if(k===1){const km=R.i(1,4),m=R.i(100,900),d=R.i(5,25);return{q:`Una ruta fa <b>${km} km ${m} m</b>. Ja hem caminat <b>${d} hm</b>. Quants metres falten?`,a:{t:'num',v:km*1000+m-d*100,u:'m'},u:'m',st:[`Ruta: ${fmt(km*1000+m)} m. Caminat: ${d} hm = ${fmt(d*100)} m`,`Falten: ${fmt(km*1000+m)} − ${fmt(d*100)} = <b>${fmt(km*1000+m-d*100)} m</b>`]}}
-  const p=R.i(2,8)*50,n=R.i(3,12);return{q:`Una caixa de galetes pesa <b>${p} g</b>. Quants <b>kg</b> pesen ${n} caixes?`,a:{t:'num',v:p*n/1000,u:'kg'},u:'kg',st:[`${n} × ${p} = ${fmt(p*n)} g`,`${fmt(p*n)} g : 1.000 = <b>${fmt(p*n/1000)} kg</b>`]}}});
+  const p=R.i(2,8)*50,n=R.i(3,12);return{q:`Una caixa de galetes pesa <b>${p} g</b>. Quants <b>kg</b> pesen ${n} caixes?`,a:{t:'num',v:p*n/1000,u:'kg'},u:'kg',st:[`${n} × ${p} = ${fmt(p*n)} g`,`${fmt(p*n)} g : 1000 = <b>${fmt(p*n/1000)} kg</b>`]}}});
 
 add({id:'pr_area',b:'Problemes',n:'Problemes d\'àrees',
  th:['Fes un dibuix de la situació amb les mesures.','Rajoles, gespa, pintura → àrea. Tanca, sòcol, cinta → perímetre.'],

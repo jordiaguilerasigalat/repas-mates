@@ -5,26 +5,26 @@
 const SC={l:['km','hm','dam','m','dm','cm','mm'],c:['kl','hl','dal','l','dl','cl','ml'],m:['kg','hg','dag','g','dg','cg','mg']};
 const NOMS={l:'longitud',c:'capacitat',m:'massa'};
 add({id:'m_conv',b:'Mesura',n:'Unitats de longitud, capacitat i massa',
- th:['Escala: <b>km · hm · dam · m · dm · cm · mm</b> (igual amb l per a capacitat i g per a massa).','Cada esglaó cap a la dreta (unitat més menuda): <b>× 10</b>. Cada esglaó cap a l\'esquerra: <b>: 10</b>.','De km a m: 3 esglaons → × 1.000. De cl a l: 2 esglaons cap a l\'esquerra → : 100.','També: 1 tona (t) = 1.000 kg.'],
+ th:['Escala: <b>km · hm · dam · m · dm · cm · mm</b> (igual amb l per a capacitat i g per a massa).','Cada esglaó cap a la dreta (unitat més menuda): <b>× 10</b>. Cada esglaó cap a l\'esquerra: <b>: 10</b>.','De km a m: 3 esglaons → × 1000. De cl a l: 2 esglaons cap a l\'esquerra → : 100.','També: 1 tona (t) = 1000 kg.'],
  g(R){const k=R.p(['l','c','m']),u=SC[k];let i,j;do{i=R.i(0,6);j=R.i(0,6)}while(i===j||Math.abs(i-j)>3);
   const v=R.i(1,999)/R.p([1,1,10,100]),f=10**(j-i),r=M.rnd(v*f);
   return{q:`${fmt(v)} ${u[i]} = ? ${u[j]}`,a:{t:'num',v:r,u:u[j]},u:u[j],st:[`De ${u[i]} a ${u[j]} hi ha ${Math.abs(j-i)} esglaó${Math.abs(j-i)>1?'ns':''} cap a la ${j>i?'dreta':'esquerra'} → ${j>i?'×':':'} ${fmt(10**Math.abs(j-i))}.`,`${fmt(v)} ${j>i?'×':':'} ${fmt(10**Math.abs(j-i))} = <b>${fmt(r)} ${u[j]}</b>`]}}});
 
 add({id:'m_complexa',b:'Mesura',n:'Expressions complexes i incomplexes',
- th:['Una mesura <b>complexa</b> usa diverses unitats (3 km 250 m); una <b>incomplexa</b>, només una (3.250 m).','Per a passar a incomplexa, convertix cada part a la mateixa unitat i suma.'],
+ th:['Una mesura <b>complexa</b> usa diverses unitats (3 km 250 m); una <b>incomplexa</b>, només una (3250 m).','Per a passar a incomplexa, convertix cada part a la mateixa unitat i suma.'],
  g(R){const k=R.p(['l','c','m']),u=SC[k],i=R.i(0,2),a=R.i(1,9),b=R.i(1,9),c=R.i(1,99),j=i+3;
   const r=a*1000+b*100+c;
   return{q:`Expressa en <b>${u[j]}</b>: ${a} ${u[i]} ${b} ${u[i+1]} ${c} ${u[j]}`,a:{t:'num',v:r,u:u[j]},u:u[j],st:[`${a} ${u[i]} = ${fmt(a*1000)} ${u[j]}`,`${b} ${u[i+1]} = ${b*100} ${u[j]}`,`${fmt(a*1000)} + ${b*100} + ${c} = <b>${fmt(r)} ${u[j]}</b>`]}}});
 
 add({id:'m_sup',b:'Mesura',n:'Unitats de superfície',
- th:['Escala: <b>km² · hm² · dam² · m² · dm² · cm² · mm²</b>.','Cada esglaó: <b>× 100</b> o <b>: 100</b> (el doble de zeros que en longitud).','1 m² = 100 dm² = 10.000 cm². També: 1 hm² = 1 hectàrea (ha).'],
+ th:['Escala: <b>km² · hm² · dam² · m² · dm² · cm² · mm²</b>.','Cada esglaó: <b>× 100</b> o <b>: 100</b> (el doble de zeros que en longitud).','1 m² = 100 dm² = 10 000 cm². També: 1 hm² = 1 hectàrea (ha).'],
  g(R){const u=['km²','hm²','dam²','m²','dm²','cm²','mm²'];let i,j;do{i=R.i(1,6);j=R.i(1,6)}while(i===j||Math.abs(i-j)>2);
   const v=R.i(1,99)*R.p([1,1,10]),f=100**(j-i),r=M.rnd(v*f);
   return{q:`${fmt(v)} ${u[i]} = ? ${u[j]}`,a:{t:'num',v:r,u:u[j]},u:u[j],st:[`${Math.abs(j-i)} esglaó${Math.abs(j-i)>1?'ns':''} cap a la ${j>i?'dreta':'esquerra'} → ${j>i?'×':':'} ${fmt(100**Math.abs(j-i))}.`,`<b>${fmt(r)} ${u[j]}</b>`]}}});
 
 /* ----- sistema sexagesimal ----- */
 add({id:'s_temps',b:'Temps i angles',n:'Mesura del temps',
- th:['1 hora = 60 minuts; 1 minut = 60 segons; 1 hora = 3.600 segons.','Per a sumar temps, suma segons, minuts i hores per separat; cada 60 segons fan 1 minut i cada 60 minuts, 1 hora.','Durada: compta des de l\'hora d\'inici fins a l\'hora en punt, i després fins a l\'hora final.'],
+ th:['1 hora = 60 minuts; 1 minut = 60 segons; 1 hora = 3600 segons.','Per a sumar temps, suma segons, minuts i hores per separat; cada 60 segons fan 1 minut i cada 60 minuts, 1 hora.','Durada: compta des de l\'hora d\'inici fins a l\'hora en punt, i després fins a l\'hora final.'],
  g(R){const k=R.i(0,3);
   if(k===0){const h=R.i(1,5),m=R.i(1,59);return{q:`Quants minuts són <b>${h} h ${m} min</b>?`,a:{t:'num',v:h*60+m,u:'min'},u:'min',st:[`${h} h = ${h} × 60 = ${h*60} min`,`${h*60} + ${m} = <b>${h*60+m} min</b>`]}}
   if(k===1){const m=R.i(2,30),s=R.i(1,59);return{q:`Quants segons són <b>${m} min ${s} s</b>?`,a:{t:'num',v:m*60+s,u:'s'},u:'s',st:[`${m} × 60 = ${m*60} s`,`${m*60} + ${s} = <b>${m*60+s} s</b>`]}}

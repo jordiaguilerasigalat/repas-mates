@@ -185,8 +185,8 @@ add({id:'m_expr',b:'Àlgebra',n:'Relaciona expressió i valor',
   return{q:`Si <b>x = ${fmt(x)}</b>, relaciona cada expressió amb el seu valor:`,a:match(R,ps),st:ps.map(p=>`${p[0]} → ${p[1]}`)}}});
 
 add({id:'m_unitats',b:'Mesura',n:'Relaciona mesures iguals',
- th:['1 km = 1.000 m; 1 m = 100 cm; 1 kg = 1.000 g; 1 L = 1.000 mL; 1 h = 60 min.'],
- g(R){const P=R.sh([['1 km','1.000 m'],['1 m','100 cm'],['1 kg','1.000 g'],['1 L','1.000 mL'],['1 h','60 min'],['1 min','60 s'],['½ kg','500 g'],['¼ h','15 min'],['1 cm','10 mm'],['1 t','1.000 kg']]).slice(0,4);
+ th:['1 km = 1000 m; 1 m = 100 cm; 1 kg = 1000 g; 1 L = 1000 mL; 1 h = 60 min.'],
+ g(R){const P=R.sh([['1 km','1000 m'],['1 m','100 cm'],['1 kg','1000 g'],['1 L','1000 mL'],['1 h','60 min'],['1 min','60 s'],['½ kg','500 g'],['¼ h','15 min'],['1 cm','10 mm'],['1 t','1000 kg']]).slice(0,4);
   return{q:'Relaciona les mesures que són iguals:',a:match(R,P),st:P.map(p=>`${p[0]} = ${p[1]}`)}}});
 
 /* ================= 8. situa a la recta ================= */

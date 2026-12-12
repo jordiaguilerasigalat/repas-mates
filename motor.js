@@ -21,14 +21,11 @@ const rnd=v=>Math.round(v*1e9)/1e9;M.rnd=(v,d)=>typeof d==="number"&&d>=0&&d<=9?
 M.fmt=function(n,dec){n=rnd(n);if(dec!=null)n=Number(n.toFixed(dec));
  const neg=n<0;n=Math.abs(n);let s=dec!=null?n.toFixed(dec):String(n);
  if(s.includes('e'))s=n.toFixed(10).replace(/0+$/,'').replace(/\.$/,'');
- let [i,d]=s.split('.');if(i.length>=4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ let [i,d]=s.split('.');if(i.length>=5)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');  // milers amb espai (mai amb punt): 1000, 40 000
  return(neg?'−':'')+i+(d?','+d:'')};
 M.sg=n=>n<0?'('+M.fmt(n)+')':M.fmt(n);            // enter entre parèntesis si és negatiu
 M.sgn=n=>n<0?'−'+M.fmt(-n):'+'+M.fmt(n);           // amb signe sempre
-// accepta «+40» (= 40): el + de davant no canvia el valor; M.plus diu si l'alumne l'ha posat (per a avisar-lo amb suavitat)
-M.plus=v=>typeof v==='string'?/^\s*\+\s*[\d.,]/.test(v):Array.isArray(v)?v.some(M.plus):!!v&&typeof v==='object'&&Object.values(v).some(M.plus);
-M.PLUS='El signe + no cal posar-lo: +40 i 40 són el mateix nombre.';
-M.parse=function(s){s=String(s).trim().replace(/\s/g,'').replace(/[−–—]/g,'-').replace(/'/g,'').replace(/^\+(?=[\d.,])/,'');
+M.parse=function(s){s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/'/g,'');
  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');
  s=s.replace(',','.');if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return NaN;return parseFloat(s)};
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
