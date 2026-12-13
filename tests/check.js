@@ -13,7 +13,7 @@ function correct(a){switch(a.t){case'num':return M.fmt(a.v);case'frac':return{n:
   if(a.per==null&&a.area<=a.nx*a.ny){const r=[];for(let i=0;i<a.area;i++)r.push([i%a.nx,Math.floor(i/a.nx)]);return r}return null}}}
 const ids=new Set();
 for(const g of M.G){if(ids.has(g.id))fail('id repetit',g.id);ids.add(g.id);
- for(const L of['M','P','E','F','G'])for(let s=1;s<=N;s++){let p;try{const R=M.rng(s*7919+L.charCodeAt(0));R.d=1+s%3;p=g.g(R,L)}catch(e){fail(g.id,L,s,e.message);break}
+ for(const L of['M','P','E','F','G','H'])for(let s=1;s<=N;s++){let p;try{const R=M.rng(s*7919+L.charCodeAt(0));R.d=1+s%3;p=g.g(R,L)}catch(e){fail(g.id,L,s,e.message);break}
   const str=JSON.stringify(p);if(/undefined|NaN|Infinity|\[object/.test(str)){fail(g.id,L,s,'text estrany',str.slice(0,200));break}
   if(!p.st||!p.st.length){fail(g.id,L,s,'sense passos');break}
   if(p.a.t==='mc'&&(p.a.i<0||new Set(p.a.o).size!==p.a.o.length||p.a.o.length<2)){fail(g.id,L,s,'opcions',p.a.o);break}
@@ -21,7 +21,7 @@ for(const g of M.G){if(ids.has(g.id))fail('id repetit',g.id);ids.add(g.id);
 for(const L in CURSOS)for(const u of CURSOS[L].u)for(const g0 of u[2]){const g=g0.split("|")[0];if(!ids.has(g))fail("unitats.js:",L,u[0],"no existeix",g)}
 for(const w in UNITATS)for(const L of NIVELLS){const U=unitatsDe(L);if(!U.u.length||(L!==NIVELLS[NIVELLS.length-1]&&!U.plus.u.length)||(L!==NIVELLS[0]&&!U.prev.u.length))fail("unitatsDe",w,L)}
 // les fitxes congelades (fitxes/v1 = sèrie A, fitxes/v2 = sèrie B) no poden canviar
-for(const V of['v1','v2','6e','2eso','3eso']){const crypto=require('crypto');for(const l of fs.readFileSync(path.join(d,'fitxes',V+'.sha256'),'utf8').trim().split('\n')){const[h,f]=l.split(/\s+/);const got=crypto.createHash('sha256').update(fs.readFileSync(path.join(d,'fitxes',V,f))).digest('hex');if(got!==h){console.log('ERROR fitxes/'+V+'/'+f+' ha canviat: les fitxes impreses ja no eixirien iguals');bad++}}}
+for(const V of['v1','v2','6e','2eso','3eso','4eso']){const crypto=require('crypto');for(const l of fs.readFileSync(path.join(d,'fitxes',V+'.sha256'),'utf8').trim().split('\n')){const[h,f]=l.split(/\s+/);const got=crypto.createHash('sha256').update(fs.readFileSync(path.join(d,'fitxes',V,f))).digest('hex');if(got!==h){console.log('ERROR fitxes/'+V+'/'+f+' ha canviat: les fitxes impreses ja no eixirien iguals');bad++}}}
 // Quinzet: es recalcula cada operació a partir del text; enteres o amb 1-2 decimals; sense negatius ni decimals si no s'activen
 {const ev=q=>{const e=q.replace(/(\d+)% de (\d+)/,'($1/100*$2)').replace(/√(\d+)/,'Math.sqrt($1)').replace(/(\d+)²/,'($1**2)').replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/(\d),(\d)/g,'$1.$2');return eval(e)};
  for(const set of Object.keys(QZ.SETS))for(const O of[{},{neg:1,dec:1}])for(const o of['s','r','m','d'])for(let i=0;i<3000;i++){const R=M.rng(i*31+o.charCodeAt(0)+set.length*7).r;const x=QZ.op(o,set,R,O);

@@ -79,12 +79,27 @@ window.CURSOS={
   ['11','Estadística',['e_variables','e_taulafreq','e_acum','e_mitjana','e_disp','e_histo','e_poligon','e_quingrafic','e_engany','e_enquesta','pr_dades']],
   ['12','Probabilitat',['e_possible','e_prob','pb_espai','pb_arbre','pb_taula','pb_simula','pb_recompte']],
   ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
+  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]]},
+ H:{curs:"4t d'ESO (Matemàtiques B)",u:[
+  ['1','Nombres reals',['n_irracional','d_generatriu','n_interval','r_radicals','n_cientifica','m_error','d_arrod']],
+  ['2','Potències, radicals i logaritmes',['z_potneg','te_pot','x_potmc','r_radicals','log_calc']],
+  ['3','Polinomis i factorització',['pol_suma','pol_prod','q_notables','pol_factor','pol_residu','a_valor']],
+  ['4','Equacions',['q_eq2inc','q_eq2','eq_biq','a_eq','te_eq','pr_equacio','pg_equacio']],
+  ['5','Inequacions i sistemes',['ineq_lin','n_interval','q_sistema','q_sistipus','pr_sistema']],
+  ['6','Semblança i trigonometria',['g_tales','g_semblant','g_pitag','trig_rao','trig_res']],
+  ['7','Geometria analítica',['ga_vector','ga_recta','g_mov','fn_lineal']],
+  ['8','Funcions i les seues propietats',['fn_grafica','fn_lineal','fn_quad','fn_punt','fn_expressio']],
+  ['9','Funcions exponencials i de proporcionalitat inversa',['fn_exp','p_inversa','su_geom','p_interes']],
+  ['10','Estadística',['e_variables','e_mitjana','e_disp','e_histo','e_quingrafic','e_engany','pr_dades']],
+  ['11','Combinatòria',['comb','pb_recompte','pb_arbre']],
+  ['12','Probabilitat',['e_prob','pb_espai','pb_arbre','pb_taula','pb_cond','pb_simula']],
+  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
   ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]]}
 };
 /* ordre dels cursos (de menor a major) i curs per defecte de cada xiquet (curs 2026-27) */
-window.NIVELLS=['M','P','E','F','G'];
+window.NIVELLS=['M','P','E','F','G','H'];
 window.CURS_DEF={Marc:'M',Emma:'E'};
-window.CURS_CURT={M:'5è',P:'6è',E:'1r ESO',F:'2n ESO',G:'3r ESO'};
+window.CURS_CURT={M:'5è',P:'6è',E:'1r ESO',F:'2n ESO',G:'3r ESO',H:'4t ESO'};
 /* unitats d'un xiquet segons el curs: u = el curs, plus = el següent (Avançat), prev = l'anterior (Repàs del curs passat) */
 window.unitatsDe=function(L){const C=window.CURSOS,N=window.NIVELLS,i=N.indexOf(L),nx=N[i+1],pv=N[i-1];
  const num=(u,p)=>u.filter(x=>/^\d+$/.test(x[0])).map(([id,n,gs])=>[p+id,n,gs]);
