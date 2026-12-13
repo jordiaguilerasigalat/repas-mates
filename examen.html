@@ -64,6 +64,31 @@ svg.fig{display:block;max-width:100%;height:auto;max-height:120px;width:auto;col
 .sol li{break-inside:avoid}
 .sol .st{color:var(--mute);font-size:12.5px}
 .ft{font-size:11px;color:var(--mute);margin-top:8px;text-align:right}
+.corr .cq{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;break-inside:avoid}
+.corr .cq.ok{border-color:var(--ok);background:#f3fbf6}.corr .cq.ko{border-color:#c62828;background:#fff6f6}
+.corr .cqh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.corr .cqh b.al{color:var(--c);font-weight:900}
+.corr .cw{margin:8px 0}.corr .cr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800}
+.corr .cr .sol{color:var(--ok);flex:1;min-width:180px}.corr .cr .st{font-size:13px;color:var(--mute)}
+.corr .mk{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;min-height:40px;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.corr .mk.on.g{border-color:var(--ok);background:#e6f5ec}.corr .mk.on.b{border-color:#c62828;background:#fdecec}
+.corr .opts{display:flex;flex-wrap:wrap;gap:8px}.corr .opts>span::before{content:none}
+.corr .opt{display:flex;gap:8px;align-items:center;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;min-height:44px;font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.corr .opt b{flex:none;width:24px;height:24px;border-radius:7px;background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.corr .opt.pick{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.corr .ans{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.corr .ans input.n{font:800 18px Nunito,system-ui,sans-serif;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;min-height:44px;width:min(220px,100%);text-align:center;color:var(--ink)}
+.corr .ans input.n:focus{border-color:var(--c);outline:0}.corr .ans .u{font-size:17px;font-weight:800;color:var(--mute)}
+.corr .fin{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.corr .fin input.n{width:90px}.corr .fin hr{width:100px;border:0;border-top:3px solid currentColor;margin:0}
+.corr .mf{display:flex;flex-wrap:wrap;gap:10px}.corr .mf label{display:flex;flex-direction:column;gap:4px;font-weight:800;color:var(--mute);font-size:14px}.corr .mf input.n{width:140px}
+.corr .wtip{display:none}.corr .vfx{margin-top:8px}.corr .vfl{font-weight:800;width:100%}
+.corr .ord .osrc,.corr .ord .odst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px;padding:6px;border-radius:12px}.corr .ord .odst{background:var(--soft);margin-top:6px}
+.corr .ochip{min-width:50px;min-height:44px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}.corr .ochip.on{border-color:var(--c);color:var(--c)}.corr .ochip[disabled]{opacity:.35}
+.corr .mt{display:flex;gap:14px;flex-wrap:wrap}.corr .mtc{display:flex;flex-direction:column;gap:6px;flex:1;min-width:130px}.corr .mt .ochip{text-align:left;position:relative}.corr .mt .ochip[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;right:6px;top:2px;font-size:12px;font-weight:900;opacity:.7}
+.ctot{position:sticky;bottom:0;background:var(--c);color:#fff;border-radius:14px 14px 0 0;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-weight:900;font-size:20px;margin-top:10px;z-index:4}
+.ctot .btn{font-size:16px}.cmsg{font-weight:800;color:var(--ok)}
+.clist{display:grid;gap:8px;margin:10px 0}.clist button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+.clist button b{color:var(--c)}.cin{font:800 20px Nunito,system-ui,sans-serif;text-transform:uppercase;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:12ch;letter-spacing:1px}
+@media print{.corr .mk,.ctot .btn{display:none}}
 @media print{body{background:#fff}.bar,.backF,.info{display:none!important}.pages{padding:0}.page{box-shadow:none;margin:0;width:auto;padding:0;page-break-after:always;border-radius:0}@page{size:A4;margin:12mm}}
 </style>
 <script defer src="visites.js"></script>
@@ -74,7 +99,9 @@ svg.fig{display:block;max-width:100%;height:auto;max-height:120px;width:auto;col
  <select id="who" aria-label="Alumne"></select>
  <label>Models <select id="mods"><option value="1">Només A</option><option value="2">A i B</option><option value="3">A, B i C</option><option value="4">A, B, C i D</option></select></label>
  <label>Solucions <select id="sol"><option value="no">Sense solucions</option><option value="dins">Dins de l'examen</option><option value="apart">En full a part</option></select></label>
+ <label>Durada <select id="dur"></select></label>
  <button class="btn" id="new">Un altre examen</button>
+ <button class="btn" id="corrB">✏️ Corregix-lo</button>
  <button class="btn" id="print">🖨️ Imprimix</button>
  <a href="index.html">Torna a la web</a>
 </div>
@@ -90,16 +117,21 @@ svg.fig{display:block;max-width:100%;height:auto;max-height:120px;width:auto;col
 <script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script><script src="gens-geo2.js"></script><script src="gens-2eso.js"></script><script src="gens-more.js"></script><script src="gens-aud3.js"></script><script src="gens-aud4.js"></script><script src="gens-cur.js"></script>
 <script src="unitats.js"></script>
 <script src="widgets.js"></script><script src="ext.js"></script>
+<script src="equiv.js"></script>
 <script src="examen.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);const UN=window.UNITATS,E=window.EXAM,G=E.G;
 try{const st=JSON.parse(localStorage.getItem('repas-mates-v1'));for(const x of (st&&st.extra)||[])if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b]}catch(e){}
 const q=new URLSearchParams(location.search);let who=UN[q.get('a')]?q.get('a'):'Marc',T=q.get('t')||'1:10',seed=+q.get('s')||Math.floor(Math.random()*2**31);
+let N=+q.get('n')||0,K=(q.get('k')||'').split(',').filter(Boolean),EU=q.get('eu')||'',CORR=q.get('corr')==='1'?(q.get('t')?'ex':'list'):'';
+const getParts=()=>T==='E'?E.errParts(K,EU,N):E.parse(T,E.units(UN,who),seed,N);
+const code=()=>seed.toString(36).toUpperCase();
+const DN=n=>{const d=E.DUR.find(x=>x[1]===n);return d?d[0].toLowerCase():n+' preguntes'};
 const opt=k=>{try{return localStorage.getItem('repas-mates-exam-'+k)}catch(e){return null}},setOpt=(k,v)=>{try{localStorage.setItem('repas-mates-exam-'+k,v)}catch(e){}};
 if(q.get('m'))$('#mods').value=q.get('m');else if(opt('m'))$('#mods').value=opt('m');
 if(q.get('sol'))$('#sol').value=q.get('sol');else if(opt('sol'))$('#sol').value=opt('sol');
-const url=()=>{const u=new URLSearchParams({a:who,t:T,s:seed,m:$('#mods').value,sol:$('#sol').value});try{history.replaceState(null,'','?'+u)}catch(e){}};
+const url=()=>{const u=new URLSearchParams({a:who,t:T,s:seed,m:$('#mods').value,sol:$('#sol').value});if(N)u.set('n',N);if(K.length)u.set('k',K.join(','));if(EU)u.set('eu',EU);if(CORR)u.set('corr','1');try{history.replaceState(null,'','?'+u)}catch(e){}};
 // versió impresa de cada tipus de resposta
 function staticW(t,a,p){const d=document.createElement('div');W[t](d,a,p,()=>{});d.querySelectorAll('.wtip,#mk,#hd,#rc,#mv,.kptg,.kp').forEach(e=>e.remove());
  d.querySelectorAll('button').forEach(b=>{const s=document.createElement('span');s.innerHTML=b.querySelector('span')?b.querySelector('span').innerHTML:b.innerHTML;b.replaceWith(s)});
@@ -127,22 +159,85 @@ const WORK=new Set(['num','frac','multi','txt']);
 function apHTML(x,ap,i,sol){const p=ap.p;const fig=p.proto!=null?W.proto(p.proto):p.fig||'';const big=x.kind==='pr';
  return`<div class="ap">${x.n>1?`<span class="al">${E.LL[i]})</span>`:''}<div><div class="qq">${p.q}</div>${fig}${ansBox(p)}${sol==='dins'?`<div class="sl">Solució: ${M.show(p.a)}${p.st&&p.st.length>1?`<small>${p.st.slice(-2).join(' · ')}</small>`:''}</div>`:(WORK.has(p.a.t)?`<div class="work ${big?'big':''}"></div>`:'')}</div></div>`}
 function page(us,parts,m,qs,sol){const tt=E.title(T,parts);
- return`<section class="page"><div class="hd"><div><h2>Examen · ${tt}${+$('#mods').value>1?`<span class="mod">Model ${E.ML[m]}</span>`:''}</h2><p>${UN[who].curs} · 10 preguntes · 10 punts${sol==='dins'?' · <b style="color:var(--ok)">amb solucions</b>':''}</p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span><br><span class="nota">Nota: <i></i> / 10</span></div></div>
+ return`<section class="page"><div class="hd"><div><h2>Examen · ${tt}${+$('#mods').value>1?`<span class="mod">Model ${E.ML[m]}</span>`:''}</h2><p>${UN[who].curs} · ${qs.length} preguntes · 10 punts · temps aproximat: ${E.mins(qs)} minuts${sol==='dins'?' · <b style="color:var(--ok)">amb solucions</b>':''}</p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span><br><span class="nota">Nota: <i></i> / 10</span></div></div>
  <ol class="pq">${qs.map(x=>`<li><div class="qh">${x.kind==='pr'?'Problema':x.n>1?'Fes '+(x.n===2?'els dos apartats':'els '+x.n+' apartats'):'Contesta'}<span class="pt">(${E.pts(x.pt)}${x.n>1?', '+String(x.pa).replace('.',',')+' cada apartat':''})</span><span class="kn">${nameOf(x.k)}</span></div>
   <div class="aps ${x.n===4&&x.ap.every(a=>!a.p.fig&&a.p.proto==null&&String(a.p.q).length<110&&['num','frac','txt'].includes(a.p.a.t))?'g2':''}">${x.ap.map((a,i)=>apHTML(x,a,i,sol)).join('')}</div></li>`).join('')}</ol>
- <p class="ft">Repàs de mates · ${who}${+$('#mods').value>1?' · Model '+E.ML[m]:''}</p></section>`}
+ <p class="ft">Repàs de mates · ${who}${+$('#mods').value>1?' · Model '+E.ML[m]:''} · Codi per a corregir-lo: <b>${code()}</b></p></section>`}
 function solPage(parts,m,qs){return`<section class="page sol"><div class="hd"><div><h2>Solucionari · ${E.title(T,parts)}${+$('#mods').value>1?`<span class="mod" style="background:var(--ok)">Model ${E.ML[m]}</span>`:''}</h2><p>${UN[who].curs}</p></div></div>
  <ol>${qs.map(x=>`<li><b>${E.pts(x.pt)}</b>${x.ap.map((a,i)=>`<div>${x.n>1?E.LL[i]+') ':''}<b>${M.show(a.p.a)}</b>${a.p.st&&a.p.st.length>1?`<div class="st">${a.p.st.slice(-2).join(' · ')}</div>`:''}</div>`).join('')}</li>`).join('')}</ol></section>`}
-function render(){document.body.dataset.who=who;const us=E.units(UN,who);const parts=E.parse(T,us,seed);
+
+// durada de l'examen (sempre 10 punts): 20 min = 5 preguntes … 60 min = 12
+function durSel(parts){const tot=parts.reduce((a,p)=>a+p.n,0);const o=E.DUR.map(([m,n])=>`<option value="${n}">${m} (${n} preguntes)</option>`);if(!E.DUR.some(x=>x[1]===tot))o.push(`<option value="${tot}">${tot} preguntes</option>`);$('#dur').innerHTML=o.join('');$('#dur').value=String(tot)}
+$('#dur').onchange=()=>{N=+$('#dur').value;render()};
+/* ---------- registre dels exàmens impresos (per a corregir-los després amb el codi) ---------- */
+const REG='repas-mates-impresos',SK='repas-mates-v1';
+const regList=()=>{try{return JSON.parse(localStorage.getItem(REG))||[]}catch(e){return[]}};
+function reg(extra){try{const L=regList();const o=L.find(x=>x.c===code())||{};const e=Object.assign(o,{c:code(),a:who,t:T,n:N,k:K.join(','),eu:EU,s:seed,nm:+$('#mods').value,ti:E.title(T,getParts()),w:o.w||Date.now()},extra||{});
+ localStorage.setItem(REG,JSON.stringify([e].concat(L.filter(x=>x.c!==e.c)).slice(0,40)))}catch(e){}}
+function store(){let st=null;try{st=JSON.parse(localStorage.getItem(SK))}catch(e){}st=st||{who:'Marc',plus:{},unit:{},p:{}};st.p=st.p||{};return st}
+function loadReg(e){who=UN[e.a]?e.a:who;T=e.t;N=+e.n||0;K=(e.k||'').split(',').filter(Boolean);EU=e.eu||'';seed=+e.s;$('#mods').value=String(e.nm||1);$('#who').value=who;CORR='ex';CM=0;CA=null;render();window.scrollTo(0,0)}
+/* ---------- corregir un examen imprés: el pare escriu el que ha posat el xiquet i la web posa la nota ---------- */
+const MAN=new Set(['angle','rect','line','point','paint','nl','bars','clock']);
+let CM=0,CA=null;
+const strip=x=>String(x==null?'':x).replace(/<[^>]*>/g,'').trim();
+function givenTxt(a,v){if(v==null)return'';if(a.t==='mc')return strip(a.o[v]);if(a.t==='vf')return typeof v==='object'?Object.values(v).map(strip).join(' '):String(v);if(a.t==='sel')return v.map(j=>strip(a.o[j])).join(', ');
+ if(a.t==='frac')return`${v.n}/${v.d}`;if(Array.isArray(v))return v.map(strip).join(' · ');if(typeof v==='object')return Object.values(v).map(strip).join(' ');return String(v)}
+function corrList(){const L=regList();
+ $('#out').innerHTML=`<section class="page corr"><div class="hd"><div><h2>Corregix un examen imprés</h2><p>Escriu el codi que hi ha al peu de l'examen o tria'l de la llista.</p></div></div>
+ <form id="cf" class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="cin" id="cc" placeholder="CODI" autocomplete="off" aria-label="Codi de l'examen"><button class="btn" style="border:2px solid var(--c)">Obri'l</button><span class="note" id="cerr" style="color:#c62828;font-weight:800"></span></form>
+ <h3 style="margin:16px 0 4px">Últims exàmens impresos en este aparell</h3>
+ <div class="clist">${L.length?L.slice(0,12).map(e=>{const d=new Date(e.w);return`<button data-c="${e.c}"><b>${e.c}</b> · ${e.a} · ${e.ti}${e.nm>1?' · '+e.nm+' models':''} · ${d.getDate()}/${d.getMonth()+1}${e.nota!=null?` · <b>nota ${String(e.nota).replace('.',',')}</b>`:''}</button>`}).join(''):'<p class="note">Encara no n\'has imprés cap des d\'ací. Els exàmens es guarden ací quan els imprimixes.</p>'}</div></section>`;
+ $('#info').textContent='';
+ $('#cf').onsubmit=ev=>{ev.preventDefault();const c=$('#cc').value.trim().toUpperCase();const e=regList().find(x=>x.c===c);if(e)loadReg(e);else $('#cerr').textContent='No trobe eixe codi en este aparell. Obri la correcció des de l\'ordinador on el vas imprimir.'};
+ $('#out').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>loadReg(regList().find(x=>x.c===b.dataset.c)))}
+function corrRender(){if(CORR==='list')return corrList();
+ const parts=getParts();if(!parts.length){CORR='list';return corrList()}const pl=E.plan(parts,seed);const nm=+$('#mods').value;CM=Math.min(CM,nm-1);const qs=E.model(pl,seed,CM);
+ CA=qs.map(x=>x.ap.map(()=>({w:null,auto:null,man:null,g:null})));window.__CQ=qs;
+ $('#info').textContent='Escriu el que ha contestat (o toca l\'opció que ha marcat). La web posa bé o malament i tu ho pots canviar amb ✓ i ✗. Si una resposta està en blanc, compta com a malament.';
+ $('#out').innerHTML=`<section class="page corr"><div class="hd"><div><h2>Correcció · ${E.title(T,parts)}</h2><p>${who} · codi ${code()}</p>${nm>1?`<p>Model: ${E.ML.slice(0,nm).split('').map((l,i)=>`<button class="mk ${i===CM?'on g':''}" data-m="${i}">${l}</button>`).join(' ')}</p>`:''}</div></div>
+ ${qs.map((x,qi)=>`<h3 style="margin:14px 0 2px;color:var(--c)">${qi+1}. ${x.kind==='pr'?'Problema':nameOf(x.k)} <small style="color:var(--mute)">(${E.pts(x.pt)})</small></h3>`+x.ap.map((a,ai)=>{const p=a.p,fig=p.proto!=null?W.proto(p.proto):p.fig||'';
+  return`<div class="cq" id="cq${qi}_${ai}"><div class="cqh">${x.n>1?`<b class="al">${E.LL[ai]})</b>`:''}<div class="qq">${p.q}</div></div>${fig}${MAN.has(p.a.t)?'<p class="note">Mira-ho al paper i marca si està bé.</p>':`<div class="cw" data-q="${qi}" data-a="${ai}"></div>`}
+  <div class="cr"><span class="sol">Solució: ${M.show(p.a)}</span><span class="st" id="cs${qi}_${ai}"></span><button class="mk" data-ok="${qi}_${ai}_1">✓ Bé</button><button class="mk" data-ok="${qi}_${ai}_0">✗ Malament</button></div></div>`}).join('')).join('')}
+ <div class="ctot"><span id="cnota">Nota: 0 / 10</span><span class="cmsg" id="cmsg" style="color:#fff"></span><button class="btn" id="csave">Guarda la nota</button><button class="btn" id="cexit">Torna a l'examen</button></div></section>`;
+ qs.forEach((x,qi)=>x.ap.forEach((a,ai)=>{const h=$('#out').querySelector(`.cw[data-q="${qi}"][data-a="${ai}"]`);if(!h)return;const p=a.p;
+  try{const w=(W[p.a.t]||W.num)(h,p.a,p,()=>setTimeout(()=>judge(qi,ai),0));CA[qi][ai].w=w;h.addEventListener('input',()=>judge(qi,ai));h.addEventListener('click',()=>setTimeout(()=>judge(qi,ai),0))}catch(e){h.innerHTML='<p class="note">Marca-ho amb ✓ o ✗.</p>'}}));
+ $('#out').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{CM=+b.dataset.m;corrRender()});
+ $('#out').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const[qi,ai,v]=b.dataset.ok.split('_').map(Number);const c=CA[qi][ai];c.man=c.man===!!v?null:!!v;paint(qi,ai)});
+ $('#csave').onclick=()=>saveCorr(parts,qs);$('#cexit').onclick=()=>{CORR='';render()};
+ qs.forEach((x,qi)=>x.ap.forEach((a,ai)=>paint(qi,ai)))}
+function judge(qi,ai){const c=CA[qi][ai],q=window.__CQ[qi],p=q.ap[ai].p;const w=c.w;if(!w)return;
+ if(p.a.t==='mc'){const v=w.get();$('#out').querySelectorAll(`.cw[data-q="${qi}"][data-a="${ai}"] .opt`).forEach((b,j)=>b.classList.toggle('pick',j===v))}
+ if(w.empty()){c.auto=null;c.g=null;return paint(qi,ai)}
+ let v=w.get();
+ if(p.a.t==='num'&&M.needUnit(p.a,v,p))v=v+' '+strip(p.u||p.a.u);
+ let ok=false;try{ok=!M.badInput(p.a,v,p)&&!!M.check(p.a,v,p)}catch(e){ok=false}
+ c.auto=ok;c.g=givenTxt(p.a,v);paint(qi,ai)}
+function paint(qi,ai){const c=CA[qi][ai];const r=c.man!=null?c.man:c.auto;const el=$('#cq'+qi+'_'+ai);if(!el)return;el.classList.toggle('ok',r===true);el.classList.toggle('ko',r===false||(r==null&&c.man==null&&false));
+ $('#cs'+qi+'_'+ai).textContent=c.man!=null?'(ho has marcat tu)':c.auto==null?'(en blanc)':'';
+ el.querySelectorAll('[data-ok]').forEach(b=>{const v=b.dataset.ok.endsWith('_1');b.classList.toggle('on',r===v);b.classList.toggle('g',v);b.classList.toggle('b',!v)});
+ const n=nota();$('#cnota').textContent=`Nota: ${String(n).replace('.',',')} / 10`}
+function nota(){const qs=window.__CQ;let t=0;qs.forEach((x,qi)=>x.ap.forEach((a,ai)=>{const c=CA[qi][ai];if((c.man!=null?c.man:c.auto)===true)t+=x.pa}));return Math.round(t*100)/100}
+function saveCorr(parts,qs){if(who==='Visitant'){$('#cmsg').textContent='El visitant no guarda notes.';return}
+ const st=store();const p=st.p[who]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},st.p[who]||{});const n=nota(),d=new Date(),id=Date.now();
+ const one=T.match(/^([^:,]+):\d+$/),u=T==='E'?'E':/^T[123]$/.test(T)?T:one?one[1]:'MIX';
+ (p.ex=p.ex||[]).push({id,d:`${d.getDate()}/${d.getMonth()+1}`,u,t:E.title(T,parts)+' (en paper)',nota:n,paper:1});if(p.ex.length>60)p.ex.shift();
+ qs.forEach((x,qi)=>x.ap.forEach((a,ai)=>{const c=CA[qi][ai];if((c.man!=null?c.man:c.auto)===true)return;const pb=a.p;
+  p.err=p.err.filter(e=>!(e.k===x.k&&e.s===a.s));p.err.push({k:x.k,s:a.s,g:c.g||'(en blanc)',pb:{q:pb.q,fig:pb.fig,proto:pb.proto,a:pb.a,st:pb.st,u:pb.u}});if(p.err.length>40)p.err.shift();
+  (p.hx=p.hx||[]).push({k:x.k,dt:`${d.getDate()}/${d.getMonth()+1}`,g:c.g||'(en blanc)',pb:{q:pb.q,fig:pb.fig,a:pb.a,st:pb.st}});if(p.hx.length>150)p.hx.shift()}));
+ try{localStorage.setItem(SK,JSON.stringify(st));reg({nota:n});$('#cmsg').textContent=`Guardada: ${String(n).replace('.',',')} als resultats de ${who}. Les fallades van a «Les meues errades».`;$('#csave').disabled=true}catch(e){$('#cmsg').textContent='No s\'ha pogut guardar.'}}
+$('#corrB').onclick=()=>{reg();CORR='ex';CM=0;render();window.scrollTo(0,0)};
+function render(){document.body.dataset.who=who;const us=E.units(UN,who);const parts=getParts();durSel(parts);if(CORR)return corrRender();
  if(!parts.length){$('#out').innerHTML='<section class="page"><p>No s\'ha trobat cap tema per a este examen. Torna a la web i tria\'n un.</p></section>';return}
  const tot=parts.reduce((a,p)=>a+p.n,0);const pl=E.plan(parts,seed);const sol=$('#sol').value,nm=+$('#mods').value;let h='';
  for(let m=0;m<nm;m++){const qs=E.model(pl,seed,m);h+=page(us,parts,m,qs,sol);if(sol==='apart')h+=solPage(parts,m,qs)}
- $('#out').innerHTML=h;$('#info').textContent=`${E.title(T,parts)}${tot!==10?` · ${tot} preguntes`:''}. Prem «Un altre examen» per a canviar els exercicis; cada model té els mateixos tipus amb nombres diferents.`;url()}
+ $('#out').innerHTML=h;$('#info').textContent=`${E.title(T,parts)} · durada ${DN(tot)}, ${tot} preguntes · temps aproximat: uns ${E.mins(E.model(pl,seed,0))} minuts. Prem «Un altre examen» per a canviar els exercicis; cada model té els mateixos tipus amb nombres diferents.`;url()}
 $('#who').innerHTML=Object.keys(UN).filter(w=>w!=='Visitant').map(w=>`<option ${w===who?'selected':''}>${w}</option>`).join('');
-$('#who').onchange=e=>{who=e.target.value;if(!E.parse(T,E.units(UN,who),seed).length)T='1:10';render()};
+$('#who').onchange=e=>{who=e.target.value;if(T==='E'){K=E.errKeys(store().p[who]);EU=''}if(!getParts().length){T='1:10';K=[]}render()};
 $('#mods').onchange=()=>{setOpt('m',$('#mods').value);render()};$('#sol').onchange=()=>{setOpt('sol',$('#sol').value);render()};
-$('#new').onclick=()=>{seed=Math.floor(Math.random()*2**31);render();window.scrollTo(0,0)};
+$('#new').onclick=()=>{seed=Math.floor(Math.random()*2**31);CORR='';render();window.scrollTo(0,0)};
 $('#print').onclick=()=>window.print();
+window.addEventListener('beforeprint',()=>{if(!CORR)reg()});
+if(T==='E'&&!K.length)K=E.errKeys(store().p[who]);
 render();
 }
 </script>
