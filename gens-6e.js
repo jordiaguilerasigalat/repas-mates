@@ -20,7 +20,7 @@ add({id:'n_pot10',b:'Nombres',n:'Potències de 10 i descomposició polinòmica',
   const a=R.i(2,R.d===3?99:9),e=R.i(2,4);return{q:`Calcula: <b>${a} × 10<sup>${e}</sup></b>`,a:{t:'num',v:a*10**e},st:[`10<sup>${e}</sup> = ${fmt(10**e)}. Multiplicar per ${fmt(10**e)} és afegir ${e} zeros.`,`${a} × ${fmt(10**e)} = <b>${fmt(a*10**e)}</b>`]}}});
 
 const box=(a,b,c)=>{const s=14,x0=30,y0=30+c*s*.5;const W=a*s,H=b*s,D=c*s*.5;
- const P=(x,y)=>`${x},${y}`;return`<svg class="fig" viewBox="0 0 ${W+D+80} ${H+D+70}" style="max-width:${Math.min(320,W+D+80)}px" role="img" aria-label="Ortoedre">
+ const P=(x,y)=>`${x},${y}`;return`<svg class="fig" viewBox="0 0 ${W+D+80} ${H+D+70}" style="max-width:min(${Math.min(320,W+D+80)}px,100%)" role="img" aria-label="Ortoedre">
  <polygon points="${P(x0,y0)} ${P(x0+W,y0)} ${P(x0+W,y0+H)} ${P(x0,y0+H)}" fill="#e7f0ff" stroke="#335" stroke-width="2"/>
  <polygon points="${P(x0,y0)} ${P(x0+D,y0-D)} ${P(x0+W+D,y0-D)} ${P(x0+W,y0)}" fill="#cfe0ff" stroke="#335" stroke-width="2"/>
  <polygon points="${P(x0+W,y0)} ${P(x0+W+D,y0-D)} ${P(x0+W+D,y0+H-D)} ${P(x0+W,y0+H)}" fill="#b8d0fb" stroke="#335" stroke-width="2"/></svg>`};

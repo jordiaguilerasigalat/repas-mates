@@ -68,7 +68,7 @@ add({id:'x_unitmc',b:'Mesura',n:'Canvis d\'unitats (test)',
 add({id:'s_multiples',b:'Divisibilitat',n:'Marca tots els múltiples',
  th:['Un nombre és múltiple de k si la divisió entre k és exacta.','Regles: 2 (acaba en parell), 3 (suma de xifres múltiple de 3), 5 (acaba en 0 o 5), 9 (suma de xifres múltiple de 9), 10 (acaba en 0).'],
  g(R){const k=R.p(R.d===1?[2,5,10]:R.d===2?[3,4,5,6]:[3,6,9,11,12]);const set=new Set();while(set.size<6){const ok=R.ch(.45);const v=ok?k*R.i(3,R.d===3?90:30):k*R.i(3,R.d===3?90:30)+R.i(1,k-1);set.add(v)}
-  const vs=[...set];if(!vs.some(v=>v%k===0))vs[0]=k*R.i(3,30);const a=sel(R,vs.map(v=>[fmt(v),v%k===0]));
+  const vs=[...set];if(!vs.some(v=>v%k===0))vs[0]=k*R.i(3,30);if(vs.every(v=>v%k===0)){let x=vs[vs.length-1]+1;while(vs.includes(x)||x%k===0)x++;vs[vs.length-1]=x}const a=sel(R,vs.map(v=>[fmt(v),v%k===0]));
   return{q:`Marca <b>tots</b> els múltiples de <b>${k}</b>:`,a,st:vs.map(v=>`${fmt(v)} : ${k} = ${Math.floor(v/k)}${v%k?` i sobren ${v%k} → no`:' exacta → <b>sí</b>'}`)}}});
 
 add({id:'s_fraceq',b:'Fraccions',n:'Marca totes les fraccions equivalents',
@@ -85,13 +85,14 @@ add({id:'s_primers',b:'Divisibilitat',n:'Marca tots els nombres primers',
 
 add({id:'s_figures',b:'Geometria',n:'Marca totes les propietats',
  th:['Quadrat: 4 costats iguals i 4 angles rectes. Rectangle: 4 angles rectes. Rombe: 4 costats iguals. Romboide: costats oposats iguals i paral·lels.'],
- g(R){const P=['Té 4 costats iguals','Té 4 angles rectes','Té els costats oposats paral·lels','Les diagonals són iguals','Les diagonals són perpendiculars','Té almenys un eix de simetria'];
-  const T={quadrat:[1,1,1,1,1,1],rectangle:[0,1,1,1,0,1],rombe:[1,0,1,0,1,1],romboide:[0,0,1,0,0,0]};const f=R.p(Object.keys(T));
+ g(R){const P=['Té 4 costats iguals','Té 4 angles rectes','Té els costats oposats paral·lels','Les diagonals són iguals','Les diagonals són perpendiculars','Té almenys un eix de simetria','Només té un parell de costats paral·lels'];
+  const T={quadrat:[1,1,1,1,1,1,0],rectangle:[0,1,1,1,0,1,0],rombe:[1,0,1,0,1,1,0],romboide:[0,0,1,0,0,0,0]};const f=R.p(Object.keys(T));
   return{q:`Marca <b>totes</b> les propietats del <b>${f}</b>:`,a:sel(R,P.map((p,i)=>[p,!!T[f][i]])),st:[`El ${f}: ${P.filter((p,i)=>T[f][i]).map(p=>p.toLowerCase()).join('; ')}.`]}}});
 
 add({id:'s_enters',b:'Nombres enters',n:'Marca tots els que complixen',
  th:['En la recta, els nombres de la dreta són més grans. Entre negatius, és més gran el que està més prop del 0.'],
  g(R){const t=R.ni(-8,5),big=R.ch(.5);const vs=[...new Set(Array.from({length:9},()=>R.ni(-15,15)))].filter(v=>v!==t).slice(0,6);
+  /* almenys una correcta i una que no ho és (si no, no es pot contestar o és massa fàcil) */if(!vs.some(v=>big?v>t:v<t))vs[0]=big?t+R.i(1,6):t-R.i(1,6);if(vs.every(v=>big?v>t:v<t))vs[vs.length-1]=big?t-R.i(1,6):t+R.i(1,6);
   return{q:`Marca <b>tots</b> els nombres ${big?'<b>més grans</b>':'<b>més menuts</b>'} que <b>${fmt(t)}</b>:`,a:sel(R,vs.map(v=>[fmt(v),big?v>t:v<t])),st:[`Ordenats: ${vs.concat(t).sort((x,y)=>x-y).map(v=>v===t?`<u>${fmt(v)}</u>`:fmt(v)).join(' &lt; ')}`,`Els que queden a la ${big?'dreta':'esquerra'} de ${fmt(t)}.`]}}});
 
 /* ================= 6. problemes guiats pas a pas ================= */
@@ -271,7 +272,7 @@ add({id:'k_mitja',b:'Geometria',n:'Marca el punt mitjà i la mediatriu',
 
 add({id:'k_triangle',b:'Geometria',n:'Quins triangles es poden construir?',
  th:['Desigualtat triangular: cada costat ha de ser més menut que la suma dels altres dos.'],
- g(R){const ts=[];while(ts.length<5){const a=R.i(2,12),b=R.i(2,12),c=R.i(2,14);const k=[a,b,c].sort((x,y)=>x-y).join(',');if(!ts.some(t=>t[0]===k))ts.push([k,a+b>c&&a+c>b&&b+c>a])}if(!ts.some(t=>t[1]))ts[0]=['3,4,5',true];
+ g(R){const ts=[];while(ts.length<5){const a=R.i(2,12),b=R.i(2,12),c=R.i(2,14);const k=[a,b,c].sort((x,y)=>x-y).join(',');if(!ts.some(t=>t[0]===k))ts.push([k,a+b>c&&a+c>b&&b+c>a])}if(!ts.some(t=>t[1]))ts[0]=['3,4,5',true];if(ts.every(t=>t[1])){const a=R.i(2,5),b=R.i(2,6);ts[ts.length-1]=[[a,b,a+b+R.i(0,3)].sort((x,y)=>x-y).join(','),false]}
   return{q:'Marca <b>tots</b> els triangles que es poden construir (costats en cm):',a:sel(R,ts.map(([k,ok])=>[k.replace(/,/g,', ')+' cm',ok])),st:ts.map(([k,ok])=>{const[a,b,c]=k.split(',').map(Number);return`${k.replace(/,/g,', ')}: ${a} + ${b} = ${a+b} ${a+b>c?'&gt;':'≤'} ${c} → ${ok?'<b>sí</b>':'no'}`})}}});
 
 /* ================= 13. patrons i terme general ================= */

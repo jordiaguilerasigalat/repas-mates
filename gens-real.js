@@ -35,7 +35,7 @@ add({id:'rv_horari',b:'Problemes',n:'Horaris i durades',
 
 add({id:'rv_oferta',b:'Problemes',n:'Quina oferta ix més a compte?',
  th:['Calcula quant pagaries amb cada oferta per la mateixa quantitat.','«3 × 2»: n\'emportes 3 i en pagues 2.','Un descompte del 25 % és pagar el 75 %.'],
- g(R,L){const p=R.i(2,9)+R.p([0,0.5]),n=R.p([3,6]),pc=R.p([20,25,30,40]);
+ g(R,L){const p=R.i(2,9)+R.p([0,0.5]),n=R.p([3,6]),pc=R.p([20,25,40,50]);
   const A=M.rnd(p*n*2/3),B=M.rnd(p*n*(100-pc)/100);const best=A<B?0:A>B?1:2;
   const o=['Oferta A (3 × 2)',`Oferta B (−${pc} %)`,'Les dos igual'];
   return{q:`Un paquet de galetes val <b>${eur(p)}</b>. Vols comprar-ne <b>${n}</b>. La botiga A fa <b>3 × 2</b> i la botiga B fa un <b>${pc} % de descompte</b>. On t'ix més barat?`,a:{t:'mc',o,i:best},
