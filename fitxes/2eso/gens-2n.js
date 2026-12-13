@@ -1,0 +1,12 @@
+// Tipus d'exercici propis de 2n d'ESO (curs 2027-28): proporcionalitat inversa.
+(function(){const{add,fmt}=M;
+const NOMS=['Pau','Laia','Joan','Aina','Vicent','Neus','Àlex','Carla'];
+add({id:'p_inversa',b:'Proporcionalitat',n:'Proporcionalitat inversa',
+ th:['Dues magnituds són <b>inversament proporcionals</b> si, quan una es multiplica per 2, 3…, l\'altra es dividix per 2, 3…','El <b>producte</b> de les dues és sempre el mateix: x · y = k.','Exemples: nombre d\'obrers i dies que tarden; velocitat i temps d\'un viatge.','Regla de tres inversa: si 4 obrers tarden 6 dies, 1 obrer tarda 4 · 6 = 24 dies, i 8 obrers tarden 24 : 8 = 3 dies.'],
+ g(R,L){const k=R.d===1?R.i(0,1):R.i(0,3);
+  if(k===0){const a=R.p([2,3,4,5,6]),b=R.p([12,24,36,60]),c=R.p([2,3,4,6].filter(x=>x!==a));const tot=a*b;if(tot%c)return this.g(R,L);return{q:`${a} obrers pinten una casa en ${b} dies. Quants dies tardarien <b>${c} obrers</b>, si treballen igual?`,a:{t:'num',v:tot/c},st:[`Més obrers → menys dies: és proporcionalitat <b>inversa</b>.`,`El producte és constant: ${a} · ${b} = ${tot}.`,`${tot} : ${c} = <b>${fmt(tot/c)} dies</b>.`]}}
+  if(k===1){const v=R.p([60,80,90,100,120]),t=R.p([2,3,4,6]),v2=R.p([40,60,80,100,120,150].filter(x=>x!==v&&(v*t)%x===0));if(!v2)return this.g(R,L);return{q:`Un cotxe a ${v} km/h tarda ${t} hores a fer un viatge. Quantes hores tardaria a <b>${v2} km/h</b>?`,a:{t:'num',v:v*t/v2},st:[`Més velocitat → menys temps: proporcionalitat <b>inversa</b>.`,`La distància és ${v} · ${t} = ${v*t} km.`,`${v*t} : ${v2} = <b>${fmt(v*t/v2)} h</b>.`]}}
+  if(k===2){const kk=R.p([24,36,48,60,72]);const xs=[2,3,4,6].filter(x=>kk%x===0);const x1=xs[0],x2=xs[xs.length-1];return{q:`x i y són inversament proporcionals. Si x = ${x1}, y = ${kk/x1}. Quant val y quan x = ${x2}?`,a:{t:'num',v:kk/x2},st:[`Producte constant: k = ${x1} · ${kk/x1} = ${kk}.`,`y = ${kk} : ${x2} = <b>${fmt(kk/x2)}</b>.`]}}
+  const n=R.p(NOMS),a=R.p([20,30,40,60]),d=R.p([10,12,15,20]),T=a*d;const bs=[10,15,20,24,25,30,40,50,60,75,80,100,120].filter(x=>x!==a&&T%x===0);const b=R.p(bs),c=T/b;
+  return{q:`${n} té pinso per a donar de menjar a ${a} gallines durant ${d} dies. Si tinguera <b>${b} gallines</b>, quants dies li duraria el pinso?`,a:{t:'num',v:c},st:[`Més gallines → el pinso dura menys dies: proporcionalitat <b>inversa</b>.`,`Raccions totals: ${a} · ${d} = ${T}.`,`${T} : ${b} = <b>${fmt(c)} dies</b>.`]}}});
+})();
