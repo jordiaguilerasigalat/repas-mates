@@ -41,7 +41,7 @@ function units(who){who=who||S.who;const U=UN[who];const base=U.u.map(([id,n,gs]
 /* les fitxes impreses (sèries A i B) estan congelades amb els cursos de 2026-27: Marc = 5è (+ Avançat 6è), Emma = 1r ESO (+ Avançat 2n ESO).
    fxQ dona la part «a=…&u=…» de la fitxa d'una unitat segons el seu nivell, o '' si no n'hi ha.
    Els cursos nous tenen fitxes pròpies congelades a fitxes-curs.html?c=… (FXC). */
-const FXK={M:['Marc',''],E:['Emma',''],F:['Emma','A']},FXC={P:['6e','6è']};
+const FXK={M:['Marc',''],E:['Emma','']},FXC={P:['6e','6è'],F:['2eso','2n ESO']};
 const fxQ=u=>{const k=FXK[u.L],n=u.id.replace(/^[AR]/,'');return k&&!FXC[u.L]&&/^\d+$/.test(n)&&!NOFX.has(u.id)?`a=${k[0]}&u=${k[1]}${n}`:''};
 /* enllaç a la fitxa (sèrie A o fitxes del curs) d'una unitat; f = número de fitxa */
 const fxA=(u,f)=>{const n=u.id.replace(/^[AR]/,''),c=FXC[u.L];if(c)return /^\d+$/.test(n)?`fitxes-curs.html?c=${c[0]}&a=${encodeURIComponent(c[1])}&u=${n}${f?'&f='+f:''}`:'';const q=fxQ(u);return q?`fitxes.html?${q}${f?'&f='+f:''}`:''};
