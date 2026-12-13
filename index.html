@@ -2,8 +2,8 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="202612131014">
-<meta name="app-updated" content="2026-12-13T10:14:35Z">
+<meta name="app-version" content="202612131128">
+<meta name="app-updated" content="2026-12-13T11:28:44Z">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repàs de mates</title>
 <meta name="claude:search" content="Web d'estudi per a repassar matemàtiques de primària i ESO, amb exercicis generats amb números nous, explicacions pas a pas, geometria interactiva amb transportador i quadrícula, sessió diària amb repetició espaiada i informe per a pares. Aspecte de quadern quadriculat blau.">
@@ -60,6 +60,8 @@ main{padding:26px 0 40px}
 .stat span{font-size:14px;color:var(--mute);font-weight:700}
 h2.sec{font-size:24px;margin:34px 0 4px;font-weight:900}
 .secp{margin:0 0 14px;color:var(--mute)}
+details.prevBox>summary{cursor:pointer;list-style-position:inside}details.prevBox>summary::marker{color:var(--c)}
+.cursf{display:grid;gap:12px;margin:12px 0}.cursf label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;font-weight:800}.cursf select{padding:10px;border-radius:10px;font:inherit;border:2px solid var(--line)}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .un{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .un.cur{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
@@ -326,7 +328,7 @@ body{padding-bottom:76px}
   <div class="card">
    <h3 style="margin:0">Últimes sessions</h3>
    <ul class="log" id="log"></ul>
-   <div class="row" style="margin-top:12px"><button class="btn alt" id="goRep">Informe per a pares</button></div>
+   <div class="row" style="margin-top:12px"><button class="btn alt" id="goRep">Informe per a pares</button><button class="btn alt" id="goCurs">🎓 Curs actual (pare)</button></div>
    <div class="row opts" style="margin-top:12px"><label><input type="checkbox" id="optBig"> Lletra més gran</label><label><input type="checkbox" id="optHc"> Alt contrast</label><label><input type="checkbox" id="optSnd"> Sons i animació en encertar</label></div>
    <div class="row" style="margin-top:12px" id="resetRow"></div>
    <div class="row" style="margin-top:8px"><button class="btn alt sm" id="expBtn">Guarda una còpia del progrés (fitxer)</button><button class="btn alt sm" id="impBtn">Recupera una còpia</button><input type="file" id="impF" accept=".json,application/json" hidden><span class="note" id="ioMsg"></span></div>

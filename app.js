@@ -1,7 +1,7 @@
 // Unitats sense fitxes impreses (només a la web): pensament computacional i proves de competència
 const NOFX=new Set(['PC','CP']);
 // Fitxes de classe en PDF per unitat (alumne:unitat → carpeta).
-const CLASSE={'Marc:1':'fitxes-classe/5e-u1-nombres-naturals','Marc:2':'fitxes-classe/5e-u2-multiplicacio-potencies','Marc:3':'fitxes-classe/5e-u3-divisio-multiples-divisors','Marc:4':'fitxes-classe/5e-u4-figures-geometriques','Marc:5':'fitxes-classe/5e-u5-fraccions-comparacio','Marc:6':'fitxes-classe/5e-u6-fraccions-suma-resta','Marc:7':'fitxes-classe/5e-u7-nombres-decimals','Marc:8':'fitxes-classe/5e-u8-operacions-decimals','Marc:9':'fitxes-classe/5e-u9-unitats-mesura','Marc:10':'fitxes-classe/5e-u10-arees','Marc:11':'fitxes-classe/5e-u11-sistema-sexagesimal','Marc:12':'fitxes-classe/5e-u12-probabilitat-estadistica','Emma:12':'fitxes-classe/1eso-u12-estadistica-probabilitat','Emma:11':'fitxes-classe/1eso-u11-funcions','Emma:10':'fitxes-classe/1eso-u10-perimetres-arees','Emma:9':'fitxes-classe/1eso-u9-quadrilaters-circumferencia','Emma:8':'fitxes-classe/1eso-u8-triangles','Emma:7':'fitxes-classe/1eso-u7-rectes-angles','Emma:6':'fitxes-classe/1eso-u6-proporcionalitat','Emma:5':'fitxes-classe/1eso-u5-algebra','Emma:4':'fitxes-classe/1eso-u4-decimals','Emma:2':'fitxes-classe/1eso-u2-enters','Emma:1':'fitxes-classe/1eso-u1-divisibilitat','Emma:3':'fitxes-classe/1eso-u3-fraccions'};
+const CLASSE={'M:1':'fitxes-classe/5e-u1-nombres-naturals','M:2':'fitxes-classe/5e-u2-multiplicacio-potencies','M:3':'fitxes-classe/5e-u3-divisio-multiples-divisors','M:4':'fitxes-classe/5e-u4-figures-geometriques','M:5':'fitxes-classe/5e-u5-fraccions-comparacio','M:6':'fitxes-classe/5e-u6-fraccions-suma-resta','M:7':'fitxes-classe/5e-u7-nombres-decimals','M:8':'fitxes-classe/5e-u8-operacions-decimals','M:9':'fitxes-classe/5e-u9-unitats-mesura','M:10':'fitxes-classe/5e-u10-arees','M:11':'fitxes-classe/5e-u11-sistema-sexagesimal','M:12':'fitxes-classe/5e-u12-probabilitat-estadistica','E:12':'fitxes-classe/1eso-u12-estadistica-probabilitat','E:11':'fitxes-classe/1eso-u11-funcions','E:10':'fitxes-classe/1eso-u10-perimetres-arees','E:9':'fitxes-classe/1eso-u9-quadrilaters-circumferencia','E:8':'fitxes-classe/1eso-u8-triangles','E:7':'fitxes-classe/1eso-u7-rectes-angles','E:6':'fitxes-classe/1eso-u6-proporcionalitat','E:5':'fitxes-classe/1eso-u5-algebra','E:4':'fitxes-classe/1eso-u4-decimals','E:2':'fitxes-classe/1eso-u2-enters','E:1':'fitxes-classe/1eso-u1-divisibilitat','E:3':'fitxes-classe/1eso-u3-fraccions'};
 // Aplicació: perfils, unitats, sessions amb repetició espaiada, errades, teoria, informe.
 {
 const $=s=>document.querySelector(s);
@@ -11,6 +11,7 @@ const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
 const KEY='repas-mates-v1';
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.p)S={who:'Marc',plus:{},unit:{},p:{}};
+S.curs=S.curs||{};
 /* perfils extra (a banda de Marc i Emma): usen les unitats del curs triat */
 S.extra=S.extra||[];const BASES=Object.keys(UN);for(const x of S.extra)if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b];if(!UN[S.who])S.who=BASES[0];
 for(const w of Object.keys(UN))S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},S.p[w]||{});
@@ -26,9 +27,16 @@ const weekN=p=>p.wk&&p.wk.w===weekNo()?p.wk.n:0;
 const rseed=()=>Math.floor(Math.random()*2**31);
 /* unitats de l'alumne actual */
 function units(who){who=who||S.who;const U=UN[who];const base=U.u.map(([id,n,gs])=>({id,n,gs,L:U.L,plus:false}));
- return S.plus[who]?base.concat(U.plus.u.map(([id,n,gs])=>({id,n,gs,L:U.plus.L,plus:true}))):base}
+ const pv=(U.prev?U.prev.u:[]).map(([id,n,gs])=>({id,n,gs,L:U.prev.L,plus:false,prev:true}));
+ return (S.plus[who]?base.concat(U.plus.u.map(([id,n,gs])=>({id,n,gs,L:U.plus.L,plus:true}))):base).concat(pv)}
+/* les fitxes impreses (sèries A i B) estan congelades amb els cursos de 2026-27: Marc = 5è (+ Avançat 6è), Emma = 1r ESO (+ Avançat 2n ESO).
+   fxQ dona la part «a=…&u=…» de la fitxa d'una unitat segons el seu nivell, o '' si no n'hi ha. */
+const FXK={M:['Marc',''],P:['Marc','A'],E:['Emma',''],F:['Emma','A']};
+const fxQ=u=>{const k=FXK[u.L],n=u.id.replace(/^[AR]/,'');return k&&/^\d+$/.test(n)&&!NOFX.has(u.id)?`a=${k[0]}&u=${k[1]}${n}`:''};
+/* etiqueta curta d'una unitat: «Unitat 3», «Avançat 3», «Repàs 3» */
+const uTag=u=>u.plus?'Avançat '+u.id.slice(1):u.prev?'Repàs '+u.id.slice(1):/^\d/.test(u.id)?'Unitat '+u.id:u.id;
 const skills=u=>u.gs.filter(g=>G[g]).map(g=>g+'|'+u.L);
-const allSkills=()=>[...new Set(units().flatMap(skills))];
+const allSkills=()=>[...new Set(units().flatMap(u=>u.prev?skills(u).filter(k=>P().sk[k]):skills(u)))];
 const gOf=k=>G[k.split('|')[0]],LOf=k=>k.split('|')[1];
 const st=k=>P().sk[k];
 const lvl=k=>{const s=st(k);return s?Math.min(s.b,4)/4:0};
@@ -56,7 +64,7 @@ function nextAction(){const p=P();if(p.saved)return['resume','Continua on ho vas
  if(p.err.length)return['err',`Repassa les errades (${p.err.length})`,'Ja has fet la sessió d\'hui. Ara toca arreglar el que ha costat.'];
  return['prob','Fes un repte de problemes','Ja ho has fet tot per hui! Si vols més: fàcil → mitjà → difícil.']}
 /* ---------- premis i rècords (premis.js) ---------- */
-function pctx(){const q=P().qz||{};const qr=Object.values(q.rec||{}).filter(x=>typeof x==='number');return{streak:streak(),trophies:units().filter(u=>mastery(u)>=.8).map(u=>(u.plus?'Avançat ':/^\d/.test(u.id)?'Unitat ':'')+u.id+': '+u.n),
+function pctx(){const q=P().qz||{};const qr=Object.values(q.rec||{}).filter(x=>typeof x==='number');return{streak:streak(),trophies:units().filter(u=>!u.prev&&mastery(u)>=.8).map(u=>uTag(u)+': '+u.n),
  extra:[['rep','Escalador','🧗','reptes de problemes superats',[1,5,15,40],c=>c.r.ladder||0,'repte de problemes superat'],['qz','Calculista','⏱️','nivells del Quinzet jugats',[1,3,6,12],()=>Object.keys(q.rec||{}).length,'nivell del Quinzet jugat']],
  records:[['⏱️ Millor Quinzet',qr.length?Math.max(...qr):null,true]]}}
 /* ---------- calendari d'exàmens de l'escola (calendari.js) ---------- */
@@ -76,18 +84,19 @@ function pzRender(){if(!window.PREMIS)return;const p=P(),c=pctx();const nw=PREMI
  $('#pzCard').innerHTML=`<h3 style="margin:0 0 6px">🏆 Els meus premis</h3><div class="pzhome"><span class="pzc">${PREMIS.count(p,c)}</span><span style="font-weight:800">medalles i trofeus</span><button class="btn alt sm" id="pzOpen">Obri la vitrina</button></div>${nw.length?`<p class="note"><b>Nou!</b> ${nw.map(esc).join(' · ')}</p>`:''}<p class="pznext">${PREMIS.next(p,c)}</p>`}
 function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAction();
  $('#goNext').innerHTML=`<span class="gn1">▶ ${esc(na[1])}</span><span class="gn2">${esc(na[2])}</span>`;$('#goNext').dataset.act=na[0];
- $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';$('#fxLink').href='fitxes.html?a='+S.who;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${encodeURIComponent(S.who)}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');$('#triExams').innerHTML=['1r','2n','3r'].map((t,i)=>{const lx=(P().ex||[]).filter(e=>e.u==='T'+(i+1)).pop();return`<button class="btn alt" data-xu="T${i+1}">Examen del ${t} trimestre${lx?` · últim: ${M.fmt(lx.nota)}`:''}</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl('T'+(i+1))}">🖨️ Imprimix-lo</a>`}).join('');
+ $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';const FK=FXK[UN[S.who].L]||FXK.M;$('#fxLink').href='fitxes.html?a='+FK[0];const triOK=i=>UN[S.who].u.some(([id])=>/^\d+$/.test(id)&&+id>i*4&&+id<=i*4+4),triFx=!FK[1];$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>!triOK(i)||!triFx?'':`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${FK[0]}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');$('#triExams').innerHTML=['1r','2n','3r'].map((t,i)=>{if(!triOK(i))return'';const lx=(P().ex||[]).filter(e=>e.u==='T'+(i+1)).pop();return`<button class="btn alt" data-xu="T${i+1}">Examen del ${t} trimestre${lx?` · últim: ${M.fmt(lx.nota)}`:''}</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl('T'+(i+1))}">🖨️ Imprimix-lo</a>`}).join('');
  $('#stStreak').textContent=streak();$('#stDone').textContent=p.n;$('#stAcc').textContent=p.n?Math.round(p.ok/p.n*100)+'%':'–';
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';{const eu=errExUrl();$('#errEx').innerHTML=eu?`<a class="btn alt sm" style="text-decoration:none;display:inline-flex;align-items:center" href="${eu}">🖨️ Examen de les meues errades</a>`:''}$('#goErr').disabled=!p.err.length;
  const us=units(),cu=curUnit();
  $('#unitSub').textContent=`Els exercicis seguixen les unitats del curs. Tria la unitat que fan ara a classe i la sessió d'hui en traurà més.`;
  $('#unitRow').innerHTML=`<label for="unitSel">Ara a classe estem en la</label><select id="unitSel">${UN[S.who].u.map(([id,n])=>`<option value="${id}" ${id===cu?'selected':''}>${/^\d/.test(id)?'unitat '+id+': ':''}${esc(n)}</option>`).join('')}</select>`;
- const card=u=>{const m=mastery(u),ks=skills(u),seen=ks.filter(k=>st(k)).length,num=/^\d+$/.test(u.id),fet=num&&!u.plus&&/^\d+$/.test(cu)&&+u.id<+cu;return`<div class="un ${u.id===cu&&!u.plus?'cur':''} ${num?'':'xtra'} ${u.plus?'plusu':''}"><h3 data-tu="${u.id}" style="cursor:pointer" title="Obri el tema"><span class="nb">${u.id}</span>${esc(u.n)}${u.id===cu&&!u.plus?'<span class="badge cur">▶ a classe</span>':''}${fet?'<span class="badge fet" title="Ja l\'heu fet a classe">✓ feta</span>':''}${!num?'<span class="badge">extra</span>':''}${m>=.8?'<span class="badge m">🏅</span>':''}</h3>
+ const card=u=>{const m=mastery(u),ks=skills(u),seen=ks.filter(k=>st(k)).length,num=/^\d+$/.test(u.id),fet=num&&!u.plus&&/^\d+$/.test(cu)&&+u.id<+cu;return`<div class="un ${u.id===cu&&!u.plus?'cur':''} ${num||u.plus||u.prev?'':'xtra'} ${u.plus||u.prev?'plusu':''}"><h3 data-tu="${u.id}" style="cursor:pointer" title="Obri el tema"><span class="nb">${u.plus||u.prev?u.id.slice(1):u.id}</span>${esc(u.n)}${u.id===cu&&!u.plus?'<span class="badge cur">▶ a classe</span>':''}${fet?'<span class="badge fet" title="Ja l\'heu fet a classe">✓ feta</span>':''}${!num&&!u.plus&&!u.prev?'<span class="badge">extra</span>':''}${m>=.8?'<span class="badge m">🏅</span>':''}</h3>
   <div class="bar"><i style="width:${Math.round(m*100)}%"></i></div><p class="meta">${ks.length} tipus d'exercici · ${seen?`${Math.round(m*100)}% dominat`:'sense començar'}</p>
-  <div class="row"><button class="btn" data-pu="${u.id}">Practica</button><button class="btn alt" data-tu="${u.id}">Obri el tema</button><button class="btn alt" data-xu="${u.id}">Examen</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl(u.id+':10')}">🖨️ Examen per imprimir</a>${NOFX.has(u.id)?'':`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?a=${S.who}&u=${u.id}">Fitxes</a>`}</div></div>`};
- $('#units').innerHTML=us.filter(u=>!u.plus).map(card).join('');
- const pl=us.filter(u=>u.plus);$('#plusBox').innerHTML=pl.length?`<h2 class="sec">${UN[S.who].plus.nom}</h2><p class="secp">Per a anar més enllà del curs.</p><div class="units">${pl.map(card).join('')}</div>`:'';
+  <div class="row"><button class="btn" data-pu="${u.id}">Practica</button><button class="btn alt" data-tu="${u.id}">Obri el tema</button><button class="btn alt" data-xu="${u.id}">Examen</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl(u.id+':10')}">🖨️ Examen per imprimir</a>${!fxQ(u)?'':`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="fitxes.html?${fxQ(u)}">Fitxes</a>`}</div></div>`};
+ $('#units').innerHTML=us.filter(u=>!u.plus&&!u.prev).map(card).join('');
+ const pl=us.filter(u=>u.plus),pv=us.filter(u=>u.prev);$('#plusBox').innerHTML=(pl.length?`<h2 class="sec">${UN[S.who].plus.nom}</h2><p class="secp">Per a anar més enllà del curs.</p><div class="units">${pl.map(card).join('')}</div>`:'')
+  +(pv.length?`<details class="prevBox" ${S.prevOpen&&S.prevOpen[S.who]?'open':''}><summary class="sec">${UN[S.who].prev.nom}</summary><p class="secp">Les unitats del curs passat, per a repassar. El que ja havies fet continua guardat i la sessió d'hui te'l torna a preguntar de tant en tant.</p><div class="units">${pv.map(card).join('')}</div></details>`:'');
  $('#log').innerHTML=p.log.slice(-6).reverse().map(l=>`<li><span>${l.d} · ${esc(l.t)}</span><b>${l.ok}/${l.n}</b></li>`).join('')||'<li>Encara no hi ha cap sessió.</li>';
  calRender();pzRender();
  resetUI(false)}
@@ -126,7 +135,7 @@ function mixOpen(){const l0=document.querySelector('#mbox .mixl'),sc=l0?l0.scrol
  modal(`<h2>Examen a mida</h2><div class="row" style="margin:0 0 8px"><button type="button" class="btn ${MIXM==='n'?'':'alt'} sm" data-mxm="n">Tria quantes de cada unitat</button><button type="button" class="btn ${MIXM==='r'?'':'alt'} sm" data-mxm="r">🎲 Mescla a l'atzar les que tries</button></div>
  <p class="note" style="margin:0 0 8px"><label style="font-weight:800">Durada: <select id="mixDur">${EXAM.DUR.map(([m,n])=>`<option value="${n}" ${n===MIXN?'selected':''}>${m} (${n} preguntes)</option>`).join('')}</select></label> Sempre val 10 punts. El temps aproximat ix a l'examen, segons els exercicis que toquen.</p>
  <p class="note" style="margin:0 0 8px">${MIXM==='r'?`Marca les unitats que vols. La web reparte les ${MIXN} preguntes a l'atzar (almenys una de cada si n'hi ha prou), i cada examen nou ix diferent.`:`Tria quantes preguntes vols de cada unitat. En total han de ser <b>${MIXN}</b>.`}</p>
- <div class="mixl">${us.map(u=>`<div class="mixr"><span><b>${u.plus?'Avançat '+esc(u.id):esc(u.id)}</b> ${esc(u.n)}</span><span class="mixn">${MIXM==='r'?`<button type="button" class="btn ${MIXR.has(u.id)?'':'alt'} sm" data-mxr="${u.id}" aria-pressed="${MIXR.has(u.id)}">${MIXR.has(u.id)?'✓ Triada':'Tria-la'}</button>`:`<button type="button" class="btn alt sm" data-mx="${u.id}|-1" aria-label="Una menys">−</button><b>${MIX[u.id]||0}</b><button type="button" class="btn alt sm" data-mx="${u.id}|1" aria-label="Una més">+</button>`}</span></div>`).join('')}</div>
+ <div class="mixl">${us.map(u=>`<div class="mixr"><span><b>${esc(uTag(u))}</b> ${esc(u.n)}</span><span class="mixn">${MIXM==='r'?`<button type="button" class="btn ${MIXR.has(u.id)?'':'alt'} sm" data-mxr="${u.id}" aria-pressed="${MIXR.has(u.id)}">${MIXR.has(u.id)?'✓ Triada':'Tria-la'}</button>`:`<button type="button" class="btn alt sm" data-mx="${u.id}|-1" aria-label="Una menys">−</button><b>${MIX[u.id]||0}</b><button type="button" class="btn alt sm" data-mx="${u.id}|1" aria-label="Una més">+</button>`}</span></div>`).join('')}</div>
  <p style="font-weight:800;margin:10px 0">${MIXM==='r'?(MIXR.size?`${MIXR.size} unitat${MIXR.size>1?'s':''} · durada ${durOf(MIXN)} (${MIXN} preguntes): a punt!`:'Marca almenys una unitat.'):tot===MIXN?`${MIXN} preguntes: a punt!`:tot<MIXN?`Portes ${tot} de ${MIXN}: en falten ${MIXN-tot}.`:`Portes ${tot}: en sobren ${tot-MIXN}.`}</p>
  <div class="row">${ready?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl(sp)}&n=${MIXN}">🖨️ Imprimix</a><button class="btn alt" id="mixGo">Fes-lo en pantalla</button>`:''}${MIXM==='r'?`<button class="btn alt" id="mixAll">Totes</button>`:''}<button class="btn alt" id="mixReset">Torna a començar</button><button class="btn alt" id="mixClose">Tanca</button></div>`);const l1=document.querySelector('#mbox .mixl');if(l1)l1.scrollTop=sc;
  const sd=document.getElementById('mixDur');if(sd)sd.onchange=()=>{MIXN=+sd.value;mixOpen()}}
@@ -235,7 +244,7 @@ const TIPS={'Nombres':['Confondre el lloc d\'una xifra amb el seu valor (el 8 de
  'Vertader o fals':['Contestar sense comprovar-ho amb un exemple.'],'Raonament':['Calcular de seguida sense pensar primer si el resultat ha de ser gran o menut.'],"Troba l'error":['Mirar només el resultat final i no cada línia.']};
 function showResum(id){const u=findU(id);if(!u)return;const ks=skills(u);
  const hs=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
- $('#rsLabel').textContent=(u.plus?UN[S.who].plus.nom:'Unitat '+u.id)+' · Full resum';
+ $('#rsLabel').textContent=(u.plus?UN[S.who].plus.nom:u.prev?UN[S.who].prev.nom:'Unitat '+u.id)+' · Full resum';
  $('#rsOut').innerHTML=`<div class="rs"><h1>${esc(u.n)}</h1><p class="note">${UN[S.who].curs} · teoria i un exemple resolt de cada tipus d'exercici</p>${ks.map(k=>{const g=gOf(k);let pb;try{const R=M.rng(hs(k+u.id));R.d=2;pb=g.g(R,LOf(k))}catch(e){pb=null}
   const fig=pb&&(pb.proto!=null?W.proto(pb.proto):pb.fig);
   return`<div class="rsk"><h3>${esc(g.n)}</h3><ul>${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>${pb?`<div class="rex"><b>Exemple:</b> ${pb.q}${fig?`<div>${fig}</div>`:''}<ol>${(pb.st||[]).map(x=>`<li>${x}</li>`).join('')}</ol><b>Solució:</b> ${M.show(pb.a)}</div>`:''}</div>`}).join('')}</div>`;
@@ -243,7 +252,7 @@ function showResum(id){const u=findU(id);if(!u)return;const ks=skills(u);
 function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skills(u),kset=new Set(ks);
  const n=ks.reduce((a,k)=>a+(st(k)?st(k).n:0),0),ok=ks.reduce((a,k)=>a+(st(k)?st(k).ok:0),0),m=mastery(u);
  const exs=(p.ex||[]).filter(e=>e.u===u.id),lx=exs[exs.length-1],errs=p.err.filter(e=>kset.has(e.k)),hx=(p.hx||[]).filter(e=>kset.has(e.k));
- $('#uLabel').textContent=u.plus?UN[S.who].plus.nom:'Unitat '+u.id;$('#uTitle').textContent=u.n;
+ $('#uLabel').textContent=u.plus?UN[S.who].plus.nom:u.prev?UN[S.who].prev.nom:'Unitat '+u.id;$('#uTitle').textContent=u.n;
  const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']].filter(x=>x[0]!=='uFxA'||!NOFX.has(u.id));
  $('#uGo').innerHTML=`<div class="ustats"><div class="stat"><b>${Math.round(m*100)}%</b><span>dominat</span></div><div class="stat"><b>${n}</b><span>exercicis</span></div><div class="stat"><b>${n?Math.round(ok/n*100)+'%':'–'}</b><span>encerts</span></div><div class="stat"><b>${lx?M.fmt(lx.nota):'–'}</b><span>últim examen</span></div></div>
   <div class="bar" style="margin:10px 0 14px"><i style="width:${Math.round(m*100)}%"></i></div>
@@ -267,8 +276,8 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  const bs=[...new Set(ks.map(k=>gOf(k).b))].filter(b=>TIPS[b]);
  if(bs.length)h+=`<p class="note" style="margin-top:12px">Compte amb estes errades típiques:</p><ul class="th">${bs.flatMap(b=>TIPS[b]).slice(0,8).map(t=>`<li>${t}</li>`).join('')}</ul>`;
  $('#uInfo').innerHTML=h;
- $('#uFx').innerHTML=NOFX.has(u.id)?'':`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20. També les pots <b>fer en pantalla</b>: obri una fitxa i prem «✍️ Respon en pantalla» (amb borrador i nota).</p><p class="note" style="margin:4px 0"><b>Sèrie A</b></p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div><p class="note" style="margin:10px 0 4px"><b>Sèrie B</b> · amb els tipus d'exercici nous (pintar, ordenar, taules, gràfiques…)</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes-b.html?a=${S.who}&u=${u.id}&f=${i+1}">Fitxa B${i+1}</a>`).join('')}</div>`;
- const FC=CLASSE[S.who+':'+u.id];if(FC){let R={};try{R=((JSON.parse(localStorage.getItem('repas-mates-classe'))||{})[S.who]||{})[FC]||{}}catch(e){}const fx=t=>[1,2,3,4].slice(0,t==='M'?2:4).map(i=>{const r=R[t+i];return`<a href="classe.html?u=${encodeURIComponent(FC)}&f=${t}${i}">✏️ Fitxa ${t}${i}${r&&r.best!=null?` · nota ${M.fmt(Math.round(r.best*10)/10)}`:''}</a>`}).join('');
+ $('#uFx').innerHTML=!fxQ(u)?'':`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20. També les pots <b>fer en pantalla</b>: obri una fitxa i prem «✍️ Respon en pantalla» (amb borrador i nota).</p><p class="note" style="margin:4px 0"><b>Sèrie A</b></p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes.html?${fxQ(u)}&f=${i+1}">Fitxa ${i+1}</a>`).join('')}</div><p class="note" style="margin:10px 0 4px"><b>Sèrie B</b> · amb els tipus d'exercici nous (pintar, ordenar, taules, gràfiques…)</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes-b.html?${fxQ(u)}&f=${i+1}">Fitxa B${i+1}</a>`).join('')}</div>`;
+ const FC=CLASSE[u.L+':'+u.id.replace(/^[AR]/,'')];if(FC){let R={};try{R=((JSON.parse(localStorage.getItem('repas-mates-classe'))||{})[S.who]||{})[FC]||{}}catch(e){}const fx=t=>[1,2,3,4].slice(0,t==='M'?2:4).map(i=>{const r=R[t+i];return`<a href="classe.html?u=${encodeURIComponent(FC)}&f=${t}${i}">✏️ Fitxa ${t}${i}${r&&r.best!=null?` · nota ${M.fmt(Math.round(r.best*10)/10)}`:''}</a>`}).join('');
  $('#uFx').innerHTML=`<h3 class="usec" id="uFxC">Fitxes de classe</h3><p class="note" style="margin:0 0 6px"><b>Fes-les ací mateix</b>: toca una fitxa, escriu les respostes (tens el borrador per a fer els càlculs) i prem «Corregeix». També les pots imprimir en PDF.</p>${[['E','exercicis','Exercicis'],['P','problemes','Problemes'],['M','mixtes','Mixtes']].map(([k,f,t])=>`<p class="note" style="margin:8px 0 4px"><b>${t}</b></p><div class="fxn" style="display:flex;flex-wrap:wrap">${fx(k)}<a href="${FC}/${f}.pdf" target="_blank" rel="noopener">🖨️ PDF</a><a href="${FC}/solucions-${f}.pdf" target="_blank" rel="noopener">🖨️ Solucions</a></div>`).join('')}`+$('#uFx').innerHTML}
  $('#uSkills').innerHTML=`<h3 class="usec" id="uTeo">Teoria i tipus d'exercici</h3><p class="note">Tria el tipus d'exercici que vols practicar. Cada un té la teoria i un exemple resolt.</p>`+ks.map(k=>{const g=gOf(k),s=st(k);const lv=s?(s.b>=3?'<span class="badge m">dominat</span>':`<span class="badge">${s.ok}/${s.n}</span>`):'<span class="badge">nou</span>';return`<div class="skill" data-k="${k}"><h3>${esc(g.n)} ${lv}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="ex" hidden></div><div class="row" style="margin-top:10px"><button class="btn alt sm" data-ex="${k}">Exemple resolt</button><button class="btn sm" data-sk="${k}">Practica això</button></div></div>`}).join('');
@@ -287,8 +296,8 @@ function renderReport(){const cur=S.who;let h='';
  for(const who of Object.keys(UN)){S.who=who;const p=P();
   h+=`<h2>${who} · ${UN[who].curs}</h2><p>${p.n} exercicis, ${p.n?Math.round(p.ok/p.n*100):0}% d'encerts · ${streak()} dies seguits · ${weekN(p)} de ${GOAL} sessions esta setmana · ${p.err.length} errades pendents.</p>`;
   h+=`<h3>Unitats${S.unit[who]?` (a classe: unitat ${S.unit[who]})`:''}</h3><table><tr><th>Unitat</th><th>Dominat</th><th>Exercicis</th><th>Encerts</th></tr>`;
-  for(const u of units(who)){const ks=skills(u),n=ks.reduce((a,k)=>a+(st(k)?st(k).n:0),0),ok=ks.reduce((a,k)=>a+(st(k)?st(k).ok:0),0);if(!n&&u.plus)continue;
-   h+=`<tr><td>${u.plus?'Avançat ':''}${u.id}. ${esc(u.n)}</td><td class="n">${Math.round(mastery(u)*100)}%</td><td class="n">${n}</td><td class="n">${n?Math.round(ok/n*100)+'%':'–'}</td></tr>`}
+  for(const u of units(who)){const ks=skills(u),n=ks.reduce((a,k)=>a+(st(k)?st(k).n:0),0),ok=ks.reduce((a,k)=>a+(st(k)?st(k).ok:0),0);if(!n&&(u.plus||u.prev))continue;
+   h+=`<tr><td>${u.plus||u.prev?esc(uTag(u))+'. ':u.id+'. '}${esc(u.n)}</td><td class="n">${Math.round(mastery(u)*100)}%</td><td class="n">${n}</td><td class="n">${n?Math.round(ok/n*100)+'%':'–'}</td></tr>`}
   h+='</table>';
   const weak=allSkills().filter(k=>st(k)&&st(k).n>=3&&st(k).ok/st(k).n<.6).sort((a,b)=>st(a).ok/st(a).n-st(b).ok/st(b).n).slice(0,8);
   h+=`<h3>On costa més</h3>${weak.length?`<table><tr><th>Tipus d'exercici</th><th>Encerts</th></tr>${weak.map(k=>`<tr><td>${esc(gOf(k).n)}</td><td class="n">${st(k).ok}/${st(k).n}</td></tr>`).join('')}</table>`:'<p class="note">Encara no hi ha prou dades o ho porta tot bé.</p>'}`;
@@ -333,6 +342,8 @@ function modal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;const i=
 function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
 /* 12. qui eres? (cada vegada que s'obri, si no s'ha demanat recordar-ho) */
 const COL={Marc:'#2e7d32',Emma:'#0f7f86'};
+/* curs actual de cada xiquet: el canvia el pare a mà a final de curs. El progrés es guarda per nivell, així que no es perd res. */
+function cursUI(){const N=window.NIVELLS,C=window.CURSOS;modal(`<h2>🎓 Curs actual</h2><p>Tria el curs que fa cada un. Canvia'l a mà quan acabe el curs.</p><div class="cursf">${Object.keys(window.CURS_DEF).map(w=>`<label for="curs_${w}">${esc(w)}<select id="curs_${w}">${N.map(L=>`<option value="${L}" ${L===window.cursDe(w)?'selected':''}>${C[L].curs}</option>`).join('')}</select></label>`).join('')}</div><p class="note">No es perd res: el que ha fet en altres cursos queda guardat. Les unitats del curs passat ixen a «Repàs del curs passat» i les del curs següent a «Avançat». La unitat «a classe» torna a ser la 1.</p><div class="row" style="margin-top:14px"><button class="btn" id="cursOk">Guarda</button><button class="btn alt" id="cursNo">Torna</button></div>`)}
 function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).filter(w=>w!=='Visitant').map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">Visitant<small>prova-la sense guardar res</small></button></div><p style="text-align:center;margin:10px 0 0"><button class="btn alt" id="segPare">Sóc el pare</button></p>`)}
 /* canviar de perfil: Marc i Emma demanen el PIN (una vegada per pestanya) */
 function posaQui(n){const fes=()=>{S.who=n;save();try{sessionStorage.setItem('rm-who','1')}catch(x){}closeModal();renderHome();show('home');if(window.SEG)SEG.perfil(n)};if(window.SEG)SEG.porta(n,fes);else fes()}
@@ -382,17 +393,17 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'pinCancel':closeModal();break;
   case'mixBtn':mixOpen();break;case'mixReset':MIX={};MIXR=new Set();mixOpen();break;case'mixAll':units().forEach(u=>MIXR.add(u.id));mixOpen();break;case'mixClose':closeModal();break;
   case'mixGo':{const sp=mixSpec();closeModal();start('exam','MIX:'+sp+'|'+MIXN);break}
-  case'addWho':modal(`<h2>Visitant</h2><p>Pots provar la web lliurement. No es guarda el progrés.</p><p>Quin curs vols provar?</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${BASES.map(b=>`<option value="${b}">${UN[b].curs}</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="visitOk">Comença</button><button class="btn alt" id="visitBack">Torna</button></div>`);break;
+  case'addWho':modal(`<h2>Visitant</h2><p>Pots provar la web lliurement. No es guarda el progrés.</p><p>Quin curs vols provar?</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${window.NIVELLS.map(L=>`<option value="${L}">${window.CURSOS[L].curs}</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="visitOk">Comença</button><button class="btn alt" id="visitBack">Torna</button></div>`);break;
   case'visitBack':askWho();break;
   case'segPare':if(window.SEG)SEG.panell();break;
-  case'visitOk':{const b=$('#nwBase').value;UN.Visitant=Object.assign({},UN[b],{curs:UN[b].curs+' · visitant'});S.p.Visitant={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};posaQui('Visitant');break}
+  case'visitOk':{const b=$('#nwBase').value;const VU=window.unitatsDe(b);UN.Visitant=Object.assign({},VU,{curs:VU.curs+' · visitant',prev:{L:b,nom:'',u:[]}});S.p.Visitant={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};posaQui('Visitant');break}
   case'delWho':{const n=S.who;S.extra=S.extra.filter(x=>x.n!==n);delete S.p[n];delete UN[n];S.who=BASES[0];save();renderHome();show('home');break}
   case'scratchBtn':case'abScratch':$('#scratch').hidden?scOpen():scHide();break;
   case'rsPrint':window.print();break;case'rsBack':goBack();break;
   case'abBack':goBack();break;case'abHelp':helpStep();break;case'abMain':if(Q&&Q.done)$('#next').click();else submit();break;
   case'goNext':{const a=t.dataset.act;if(a==='resume')resumeSession();else if(a==='calx'){const ce=CAL.soon(S,S.who);P().calx=today();save();start('exam',calArg(ce))}else start(a);break}
   case'pzOpen':modal(PREMIS.html(P(),pctx())+'<div class="row" style="margin-top:12px"><button class="btn" id="pzClose">Tanca</button></div>');break;case'pzClose':closeModal();break;
-  case'calAdd':modal(CAL.form(units().map(u=>[u.id,(u.plus?'Avançat ':/^\d/.test(u.id)?'Unitat ':'')+u.id+': '+u.n])));break;case'calClose':closeModal();break;
+  case'calAdd':modal(CAL.form(units().filter(u=>!u.prev).map(u=>[u.id,uTag(u)+': '+u.n])));break;case'calClose':closeModal();break;
   case'calSave':{const r=CAL.read();if(r.err){$('#calMsg').textContent=r.err;break}CAL.add(S,S.who,r.e);save();closeModal();renderHome();break}
   case'goDaily':start('daily');break;case'goQz':if(window.QZ)QZ.home();break;case'goErr':start('err');break;case'goProb':start('prob');break;
   case'next':if(Q.kind==='prob'&&Q.i===Q.list.length-1&&!ladderNext()){finish();break}Q.i++;if(Q.i<Q.list.length)renderQ();else finish();break;
@@ -405,10 +416,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'expBtn':exportData();break;case'impBtn':$('#impF').click();break;
   case'again':start(Q.kind,Q.arg);break;
   case'goRep':withPin(renderReport);break;
+  case'goCurs':withPin(cursUI);break;case'cursNo':closeModal();break;
+  case'cursOk':{let ch=false;for(const w of Object.keys(window.CURS_DEF)){const el=document.getElementById('curs_'+w);if(!el)continue;const L=el.value;if(L!==window.cursDe(w)){S.curs[w]=L;S.unit[w]='1';ch=true}}save();closeModal();if(ch)location.reload();break}
   case'repPrint':case'uPrint':window.print();break;
   case'resetBtn':withPin(()=>resetUI(true));break;case'resetNo':resetUI(false);break;
   case'resetYes':S.p[S.who]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};save();renderHome();break;
   case'updGo':recarrega();break}});
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('prevBox')){S.prevOpen=S.prevOpen||{};S.prevOpen[S.who]=t.open;save()}},true);
 document.addEventListener('change',e=>{if(e.target.id==='plus'){S.plus[S.who]=e.target.checked;save();renderHome()}
  if(e.target.id==='unitSel'){S.unit[S.who]=e.target.value;save();renderHome()}});
 document.addEventListener('keydown',e=>{if(!$('#quiz').hidden&&Q&&Q.done&&e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#next').click()}

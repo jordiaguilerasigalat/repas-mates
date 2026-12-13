@@ -18,7 +18,8 @@ for(const g of M.G){if(ids.has(g.id))fail('id repetit',g.id);ids.add(g.id);
   if(!p.st||!p.st.length){fail(g.id,L,s,'sense passos');break}
   if(p.a.t==='mc'&&(p.a.i<0||new Set(p.a.o).size!==p.a.o.length||p.a.o.length<2)){fail(g.id,L,s,'opcions',p.a.o);break}
   const c=correct(p.a);if(c==null||!M.check(p.a,c)){fail(g.id,L,s,'la resposta correcta no passa',JSON.stringify(p.a));break}}}
-for(const w in UNITATS)for(const u of[...UNITATS[w].u,...UNITATS[w].plus.u])for(const g of u[2])if(!ids.has(g))fail('unitats.js:',w,u[0],'no existeix',g);
+for(const L in CURSOS)for(const u of CURSOS[L].u)for(const g of u[2])if(!ids.has(g))fail("unitats.js:",L,u[0],"no existeix",g);
+for(const w in UNITATS)for(const L of NIVELLS){const U=unitatsDe(L);if(!U.u.length||(L!==NIVELLS[NIVELLS.length-1]&&!U.plus.u.length)||(L!==NIVELLS[0]&&!U.prev.u.length))fail("unitatsDe",w,L)}
 // les fitxes congelades (fitxes/v1 = sèrie A, fitxes/v2 = sèrie B) no poden canviar
 for(const V of['v1','v2']){const crypto=require('crypto');for(const l of fs.readFileSync(path.join(d,'fitxes',V+'.sha256'),'utf8').trim().split('\n')){const[h,f]=l.split(/\s+/);const got=crypto.createHash('sha256').update(fs.readFileSync(path.join(d,'fitxes',V,f))).digest('hex');if(got!==h){console.log('ERROR fitxes/'+V+'/'+f+' ha canviat: les fitxes impreses ja no eixirien iguals');bad++}}}
 // Quinzet: es recalcula cada operació a partir del text; enteres o amb 1-2 decimals; sense negatius ni decimals si no s'activen

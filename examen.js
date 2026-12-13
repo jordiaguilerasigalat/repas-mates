@@ -11,7 +11,7 @@ const gid=k=>k.split('|')[0],Lof=k=>k.split('|')[1];
 const gen=(k,s,d)=>{const R=M.rng(s);R.d=d;return G[gid(k)].g(R,Lof(k))};
 const okType={};const usable=k=>{if(!(k in okType)){try{okType[k]=gen(k,12345,2).a.t!=='sim'}catch(e){okType[k]=false}}return okType[k]};
 // totes les unitats d'un alumne (curs i avançat)
-function units(UN,who){const U=UN[who];if(!U)return[];return U.u.map(([id,n,gs])=>({id,n,gs,L:U.L,plus:false})).concat(U.plus.u.map(([id,n,gs])=>({id,n,gs,L:U.plus.L,plus:true})))}
+function units(UN,who){const U=UN[who];if(!U)return[];return U.u.map(([id,n,gs])=>({id,n,gs,L:U.L,plus:false})).concat(U.plus.u.map(([id,n,gs])=>({id,n,gs,L:U.plus.L,plus:true})),((U.prev||{}).u||[]).map(([id,n,gs])=>({id,n,gs,L:U.prev.L,plus:false,prev:true})))}
 const skills=u=>u.ks?u.ks.filter(k=>G[gid(k)]).filter(usable):u.gs.filter(g=>G[g]).map(g=>g+'|'+u.L).filter(usable);
 // «1:4,3:3» → [{id:'1',n:4},{id:'3',n:3}]; «T2» → les 4 unitats del trimestre amb 3+3+2+2
 // durada → nombre de preguntes (sempre 10 punts). Jordi (13/12): exàmens més curts o més llargs.
@@ -39,9 +39,9 @@ function parse(t,us,seed,n){t=String(t||'');n=+n||0;
  return t.split(',').map(x=>{const[id,n]=x.split(':');const u=us.find(v=>v.id===id);return u&&+n>0?{u,n:Math.min(10,+n)}:null}).filter(Boolean)}
 function title(t,parts){if(String(t)==='E'){const u=parts[0]&&parts[0].u;return u&&u.eu?`Errades de la unitat ${u.eu}`:'Les meues errades'}
  const m=String(t).match(/^T([123])$/);if(m){const i=+m[1]-1;return`${['1r','2n','3r'][i]} trimestre (unitats ${i*4+1}-${i*4+4})`}
- if(/^R:/.test(t))return'Mesclat a l\'atzar · '+parts.map(p=>`${p.u.plus?'avançat ':'unitat '}${p.u.id} (${p.n})`).join(', ');
- if(parts.length===1){const u=parts[0].u;return`${u.plus?'Avançat':'Unitat'} ${u.id}: ${u.n}`}
- return'Mesclat · '+parts.map(p=>`${p.u.plus?'avançat ':'unitat '}${p.u.id} (${p.n})`).join(', ')}
+ if(/^R:/.test(t))return'Mesclat a l\'atzar · '+parts.map(p=>`${p.u.plus?'avançat '+p.u.id.slice(1):p.u.prev?'repàs '+p.u.id.slice(1):'unitat '+p.u.id} (${p.n})`).join(', ');
+ if(parts.length===1){const u=parts[0].u;return`${u.plus?'Avançat '+u.id.slice(1):u.prev?'Repàs '+u.id.slice(1):'Unitat '+u.id}: ${u.n}`}
+ return'Mesclat · '+parts.map(p=>`${p.u.plus?'avançat '+p.u.id.slice(1):p.u.prev?'repàs '+p.u.id.slice(1):'unitat '+p.u.id} (${p.n})`).join(', ')}
 // estructura: quins tipus d'exercici van a cada pregunta i quants punts valen
 function plan(parts,seed){const R=M.rng(hash('pla'+seed));const N=parts.reduce((a,p)=>a+p.n,0);
  const P=parts.map(p=>{const ks=skills(p.u);return{only:!!p.u.only,left:p.n,prob:R.sh(ks.filter(k=>PROB.test(k))),curt:R.sh(ks.filter(k=>!PROB.test(k)&&CURT.test(k))),core:R.sh(ks.filter(k=>!PROB.test(k)&&!CURT.test(k))),all:R.sh(ks.filter(k=>!PROB.test(k))),used:new Set(),L:p.u.L}});

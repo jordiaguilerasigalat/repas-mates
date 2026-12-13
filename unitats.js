@@ -1,7 +1,10 @@
-// Unitats del curs de cada alumne i habilitats (generador + nivell) de cada unitat.
+// Unitats de cada curs i habilitats (generador + nivell) de cada unitat.
 // Nivells: M = 5è, P = 6è, E = 1r ESO, F = 2n ESO.  Per a afegir una habilitat a una unitat, afig el seu id a la llista.
-window.UNITATS={
- Marc:{curs:'5è de primària',L:'M',u:[
+// El curs actual de cada xiquet es tria a «Curs actual (pare)» i es guarda a localStorage (repas-mates-v1 → curs).
+// Les unitats amb número són les del curs; les altres (PC, CP) són extra. Quan un curs es fa servir com a «Avançat» o
+// «Repàs del curs passat», només en surten les unitats amb número, amb l'id prefixat (A1, A2… / R1, R2…).
+window.CURSOS={
+ M:{curs:"5è de primària",u:[
   ['1','Els nombres naturals',['n_valor','n_llegir','n_descompon','n_antpost','n_ordenar','n_buit','n_serie','n_entre','n_arrod','n_romans','n_romans2','c_desenes','pr_compra','rv_estima','i_enunciat','pr_dades','z_temp']],
   ['2','La multiplicació i les potències',['o_distrib','o_factcomu','o_mult','o_multzeros','o_pot','o_comb','o_parentesis','o_estima','c_mental','pr_passos','te_comb','rv_operacio','rv_estima','x_combmc','x_potmc','pg_compra','i_enunciat','r_raona','es_problema']],
   ['3','La divisió. Múltiples i divisors',['o_div','n_multiples','n_divisors','c_mental','pr_repartir','pr_passos','vf_nat','fl_flaix','rv_operacio','s_multiples','pg_repartir','i_enunciat','r_raona']],
@@ -15,16 +18,18 @@ window.UNITATS={
   ['11','El sistema sexagesimal',['s_temps','s_angles','g_angletipus','g_angmesura','g_angfer','g_anglecalc','vf_geo','rv_horari','r_llegir','r_posar','r_durada','r_calendari','pr_angles']],
   ['12','Probabilitat i estadística',['e_possible','e_prob','e_freq','e_mitjana','e_grafic','g_coord','rv_grafic','e_moda','e_taulafreq','b_barres','pr_dades','e_pictograma','pb_espai','pb_arbre','pb_taula','pb_simula','e_poligon','e_histo','e_quingrafic','e_enquesta','e_engany']],
   ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
-  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]],
- plus:{L:'P',nom:'Avançat · 6è',u:[
-  ['A1','Enters i potències',['z_pot01','vf_enters','z_comparar','z_suma','z_llevar','z_mult','pr_enters','o_pot','o_parentesis','x_entersmc','nl_enters','x_potmc','x_combmc','z_temp']],
-  ['A2','Divisibilitat',['n_primers','n_factor','n_mcd','n_mcm','pr_mcmmcd','x_mcdmcm','s_primers','s_multiples']],
-  ['A3','Fraccions',['f_simpl','f_comparar','f_suma','f_mult','pr_fraccio','x_fsummc','s_fraceq','nl_frac']],
-  ['A4','Decimals i percentatges',['d_mult','d_div','p_percent','p_augment','pr_percent','x_percmc','m_fdp','pg_percent','nl_dec']],
-  ['A5','Proporcionalitat',['p_prop','p_directa','p_repart','p_percent','pr_prop','pg_viatge','pg_fraccio','pg_percent']],
-  ['A6','Geometria i mesura',['g_anglecalc','a_area','a_circ','m_sup','g_coord','c_elements','c_desenv','k_triangle','pr_roda','g_gir','g_mosaic','g_semblant','g_cardinal']],
-  ['A7','Estadística i probabilitat',['e_mitjana','e_freq','e_prob','e_grafic','b_barres','pr_dades','r_calendari','e_moda','pb_arbre','pb_taula','pb_recompte','e_histo','e_acum','e_engany']]]}},
- Emma:{curs:'1r d\'ESO',L:'E',u:[
+  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]]},
+ P:{curs:"6è de primària",u:[
+  ['1','Enters i potències',['z_pot01','vf_enters','z_comparar','z_suma','z_llevar','z_mult','pr_enters','o_pot','o_parentesis','x_entersmc','nl_enters','x_potmc','x_combmc','z_temp']],
+  ['2','Divisibilitat',['n_primers','n_factor','n_mcd','n_mcm','pr_mcmmcd','x_mcdmcm','s_primers','s_multiples']],
+  ['3','Fraccions',['f_simpl','f_comparar','f_suma','f_mult','pr_fraccio','x_fsummc','s_fraceq','nl_frac']],
+  ['4','Decimals i percentatges',['d_mult','d_div','p_percent','p_augment','pr_percent','x_percmc','m_fdp','pg_percent','nl_dec']],
+  ['5','Proporcionalitat',['p_prop','p_directa','p_repart','p_percent','pr_prop','pg_viatge','pg_fraccio','pg_percent']],
+  ['6','Geometria i mesura',['g_anglecalc','a_area','a_circ','m_sup','g_coord','c_elements','c_desenv','k_triangle','pr_roda','g_gir','g_mosaic','g_semblant','g_cardinal']],
+  ['7','Estadística i probabilitat',['e_mitjana','e_freq','e_prob','e_grafic','b_barres','pr_dades','r_calendari','e_moda','pb_arbre','pb_taula','pb_recompte','e_histo','e_acum','e_engany']],
+  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
+  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]]},
+ E:{curs:"1r d'ESO",u:[
   ['1','Divisibilitat',['o_pot','n_multiples','n_divisors','n_primers','n_factor','n_mcd','n_mcm','n_xifra','pr_mcmmcd','z_pot01','vf_divis','te_pot','fl_flaix','x_mcdmcm','s_multiples','s_primers','x_potmc','r_raona']],
   ['2','Nombres enters',['z_comparar','z_suma','z_llevar','z_mult','z_pot','z_comb','z_claudators','pr_enters','vf_enters','te_comb','fl_flaix','n_ordtoca','x_entersmc','s_enters','nl_enters','r_raona']],
   ['3','Fraccions',['f_unitat','f_equiv','f_simpl','f_comparar','f_suma','f_mult','f_comb','f_parentesis','f_recta','f_dun','pr_fraccio','vf_frac','te_frac','rv_grafic','f_pinta','f_ordtoca','x_fsummc','s_fraceq','nl_frac','pg_fraccio']],
@@ -38,13 +43,31 @@ window.UNITATS={
   ['11','Funcions',['g_coord','fn_quadrant','fn_taula','fn_grafica','p_directa','g_traslada','fn_expressio','fn_punt','pr_tarifa','t_terme']],
   ['12','Estadística i probabilitat',['e_variables','e_freq','e_grafic','e_mitjana','e_possible','e_prob','rv_grafic','e_moda','e_taulafreq','b_barres','pr_dades','e_histograma','pb_espai','pb_arbre','pb_taula','pb_simula','pb_recompte','e_poligon','e_acum','e_quingrafic','e_engany','e_enquesta']],
   ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
-  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]],
- plus:{L:'F',nom:'Avançat · 2n ESO',u:[
-  ['A1','Enters, fraccions i potències',['z_claudators','z_comb','z_pot','f_comb','f_parentesis','o_pot','x_potmc','x_fsummc','x_entersmc','n_cientifica','z_potneg','d_generatriu','n_irracional']],
-  ['A2','Proporcionalitat i percentatges',['p_repart','p_augment','pr_percent','pr_prop','x_percmc','pg_percent','pg_viatge','pr_dades','pg_fraccio','p_interes']],
-  ['A3','Àlgebra: polinomis i equacions',['q_notables','a_eq','q_eq2inc','q_eq2','pr_equacio','x_eqmc','t_terme','pg_equacio','m_expr']],
-  ['A4','Sistemes d\'equacions',['q_sistema','q_sisgrafic','q_sistipus','pr_sistema','pr_tarifa','fn_punt','pg_equacio','x_eqmc']],
-  ['A5','Pitàgores, semblança i Tales',['g_pitag','g_esrect','g_tales','g_escala','k_triangle','k_mitja','pr_pitag','k_passos','g_semblant','g_gir']],
-  ['A6','Cossos geomètrics i volums',['v_volum','v_unitats','v_superficie','pr_volum','c_elements','c_desenv','x_unitmc','pr_roda','x_areamc']],
-  ['A7','Funcions lineals',['fn_lineal','fn_taula','fn_grafica','p_directa','pr_tarifa','t_figures','t_terme','fn_punt']],
-  ['A8','Estadística',['e_mitjana','e_freq','e_grafic','e_prob','b_barres','pr_dades','e_moda','e_taulafreq','e_acum','e_histo','pb_recompte','pb_arbre','pb_taula','e_engany']]]}}};
+  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]]},
+ F:{curs:"2n d'ESO",u:[
+  ['1','Enters, fraccions i potències',['z_claudators','z_comb','z_pot','f_comb','f_parentesis','o_pot','x_potmc','x_fsummc','x_entersmc','n_cientifica','z_potneg','d_generatriu','n_irracional']],
+  ['2','Proporcionalitat i percentatges',['p_repart','p_augment','pr_percent','pr_prop','x_percmc','pg_percent','pg_viatge','pr_dades','pg_fraccio','p_interes']],
+  ['3','Àlgebra: polinomis i equacions',['q_notables','a_eq','q_eq2inc','q_eq2','pr_equacio','x_eqmc','t_terme','pg_equacio','m_expr']],
+  ['4','Sistemes d\'equacions',['q_sistema','q_sisgrafic','q_sistipus','pr_sistema','pr_tarifa','fn_punt','pg_equacio','x_eqmc']],
+  ['5','Pitàgores, semblança i Tales',['g_pitag','g_esrect','g_tales','g_escala','k_triangle','k_mitja','pr_pitag','k_passos','g_semblant','g_gir']],
+  ['6','Cossos geomètrics i volums',['v_volum','v_unitats','v_superficie','pr_volum','c_elements','c_desenv','x_unitmc','pr_roda','x_areamc']],
+  ['7','Funcions lineals',['fn_lineal','fn_taula','fn_grafica','p_directa','pr_tarifa','t_figures','t_terme','fn_punt']],
+  ['8','Estadística',['e_mitjana','e_freq','e_grafic','e_prob','b_barres','pr_dades','e_moda','e_taulafreq','e_acum','e_histo','pb_recompte','pb_arbre','pb_taula','e_engany']],
+  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
+  ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]]}
+};
+/* ordre dels cursos (de menor a major) i curs per defecte de cada xiquet (curs 2026-27) */
+window.NIVELLS=['M','P','E','F'];
+window.CURS_DEF={Marc:'M',Emma:'E'};
+window.CURS_CURT={M:'5è',P:'6è',E:'1r ESO',F:'2n ESO'};
+/* unitats d'un xiquet segons el curs: u = el curs, plus = el següent (Avançat), prev = l'anterior (Repàs del curs passat) */
+window.unitatsDe=function(L){const C=window.CURSOS,N=window.NIVELLS,i=N.indexOf(L),nx=N[i+1],pv=N[i-1];
+ const num=(u,p)=>u.filter(x=>/^\d+$/.test(x[0])).map(([id,n,gs])=>[p+id,n,gs]);
+ return{curs:C[L].curs,L,u:C[L].u,
+  plus:nx?{L:nx,nom:'Avançat · '+window.CURS_CURT[nx],u:num(C[nx].u,'A')}:{L,nom:'Avançat',u:[]},
+  prev:pv?{L:pv,nom:'Repàs del curs passat · '+window.CURS_CURT[pv],u:num(C[pv].u,'R')}:{L,nom:'',u:[]}}};
+/* curs triat per a cada xiquet (o el de per defecte) */
+window.cursDe=function(who){let c={};try{c=(JSON.parse(localStorage.getItem('repas-mates-v1'))||{}).curs||{}}catch(e){}
+ const L=c[who];return window.CURSOS[L]?L:window.CURS_DEF[who]};
+window.UNITATS={};for(const w of Object.keys(window.CURS_DEF))window.UNITATS[w]=window.unitatsDe(window.cursDe(w));
+
