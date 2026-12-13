@@ -138,7 +138,7 @@ add({id:'te_dec',b:'Troba l\'error',n:'Troba l\'error: operacions amb decimals',
 /* ---------- potències d'exponent 0 i 1 ---------- */
 add({id:'z_pot01',b:'Potències',n:'Potències d\'exponent 0 i 1',
  th:['a<sup>1</sup> = a: el nombre es queda igual.','a<sup>0</sup> = 1 per a qualsevol a ≠ 0.','Compte: −a<sup>0</sup> = −1, però (−a)<sup>0</sup> = 1.'],
- g(R,L){const neg=L==='E'||L==='F';const a=R.i(2,25),b=R.i(2,25),c=R.i(2,12),t=R.i(0,neg?4:2);
+ g(R,L){const neg='EFGH'.includes(L);const a=R.i(2,25),b=R.i(2,25),c=R.i(2,12),t=R.i(0,neg?4:2);
   if(t===0){const v=1+b;return{q:`Calcula: <b>${pw(a,0)} + ${pw(b,1)}</b>`,a:{t:'num',v},st:[`${pw(a,0)} = 1 i ${pw(b,1)} = ${b}.`,`1 + ${b} = <b>${v}</b>`]}}
   if(t===1){const v=a*1+c;return{q:`Calcula: <b>${pw(a,1)} · ${pw(b,0)} + ${pw(c,1)}</b>`,a:{t:'num',v},st:[`${pw(a,1)} = ${a}, ${pw(b,0)} = 1, ${pw(c,1)} = ${c}.`,`${a} · 1 + ${c} = <b>${v}</b>`]}}
   if(t===2){const v=(1+c)**2;return{q:`Calcula: <b>(${pw(a,0)} + ${pw(c,1)})<sup>2</sup></b>`,a:{t:'num',v},st:[`Dins del parèntesi: 1 + ${c} = ${1+c}.`,`${pw(1+c,2)} = <b>${v}</b>`]}}

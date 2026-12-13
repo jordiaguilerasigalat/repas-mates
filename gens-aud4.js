@@ -36,7 +36,7 @@ add({id:'e_histograma',b:'Estadística',n:'Llegir histogrames',
 /* ================= raonament ================= */
 add({id:'r_raona',b:'Raonament',n:'Raona sense fer tot el càlcul',
  th:['Abans de calcular, <b>estima</b>: arrodonix i mira si el resultat ha de ser més gran o més menut.','Per a justificar que una cosa <b>no</b> sempre és certa, n\'hi ha prou amb un exemple que no la complix.','Pensa quina operació va primer i per què.'],
- g(R,L){const E=L==='E'||L==='F',t=R.i(0,E?5:3);
+ g(R,L){const E='EFGH'.includes(L),t=R.i(0,E?5:3);
   if(t===0){const a=R.i(31,89)*10+R.i(1,9),b=R.i(11,49),lim=Math.round(a/100)*100*Math.round(b/10)*10,ok=a*b>lim;
    return{q:`Sense fer la multiplicació exacta: <b>${fmt(a)} × ${b}</b> és més gran o més menut que <b>${fmt(lim)}</b>?`,a:mc(R,ok?'Més gran':'Més menut',[ok?'Més menut':'Més gran','No es pot saber sense calcular-ho']),st:[`Arrodonim: ${fmt(a)} ≈ ${fmt(Math.round(a/100)*100)} i ${b} ≈ ${Math.round(b/10)*10} → ${fmt(lim)}.`,`Exacte: ${fmt(a*b)}, que és <b>${ok?'més gran':'més menut'}</b>.`]}}
   if(t===1){const T=R.p([['La suma de dos nombres senars és sempre…','parell',['senar','depén dels nombres'],'Senar + senar: les dos unitats que sobren fan una parella. Exemple: 3 + 5 = 8.'],['El producte de dos nombres parells és sempre…','parell',['senar','depén dels nombres'],'Si un factor ja és parell, el producte és múltiple de 2. Exemple: 4 × 6 = 24.'],['La suma d\'un parell i un senar és sempre…','senar',['parell','depén dels nombres'],'Al parell li sumem un senar: sobra una unitat. Exemple: 4 + 3 = 7.']]);

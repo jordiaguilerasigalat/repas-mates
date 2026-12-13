@@ -11,7 +11,7 @@ const js=e=>e.replace(/(\d)[\u00a0 ](?=\d{3}\b)/g,"$1").replace(/(\d)\.(?=\d{3}\
 const NOVAL=[/\b(avui|aquests?|aquesta|aquelles?|vuit|divuit|dinou|disset|nois?|noies?|petit[ae]?s?|sortir)\b/i,/\b[Dd]ivideix|\b[Rr]eparteix|\b[Rr]edueix|\b[Ss]erveix|\b[Pp]refereix|\b[Dd]óna\b/,
  /\bde (agost|abril|octubre|octàgon|enneàgon|hexàgon|heptàgon|iogurts?|ous)\b/,/\b[Ee]l (incentre|ortocentre)\b/,/\ba les 1\b/,/\bles milers\b/,/\b1 (boles|blaves|roges|verdes|trossos|zeros|llocs)\b/,/\b(?:[Ee]n|d'en) (?:Pau|Marc|Jaume|Biel|Joan|Hugo|Lluís)\b/,/milers? d'euros/];
 const lang=(t,where)=>{for(const r of NOVAL){const m=t.match(r);if(m){fail('llengua',where,JSON.stringify(m[0]),t.slice(0,90));return}}};
-for(const g of M.G)for(const L of['M','P','E','F'])for(let s=1;s<=N;s++){const R=M.rng(s*104729+L.charCodeAt(0));R.d=1+s%3;let p;try{p=g.g(R,L)}catch(e){continue}
+for(const g of M.G)for(const L of['M','P','E','F','G'])for(let s=1;s<=N;s++){const R=M.rng(s*104729+L.charCodeAt(0));R.d=1+s%3;let p;try{p=g.g(R,L)}catch(e){continue}
  const all=[p.q,...(p.st||[]),...((p.a&&p.a.o)||[]),...((p.a&&p.a.f)||[]).map(f=>f.l)].map(txt).join(' | ');lang(all,g.id);
  if(p.a&&p.a.t==='num'&&Math.abs(p.a.v*1e6-Math.round(p.a.v*1e6))>1e-4)fail('decimals infinits',g.id,L,p.a.v);
  if(p.a&&p.a.t==='vf'){const q=txt(p.q).replace(/^Vertader o fals\??/,'').trim().replace(/\.$/,'');const m=q.match(/^([−\d\s.,+×·:()\[\]\-*]+?)\s*(=|>|<)\s*([−\d\s.,+×·:()\[\]\-*]+)$/);
