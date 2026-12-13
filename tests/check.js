@@ -17,6 +17,7 @@ for(const g of M.G){if(ids.has(g.id))fail('id repetit',g.id);ids.add(g.id);
   const str=JSON.stringify(p);if(/undefined|NaN|Infinity|\[object/.test(str)){fail(g.id,L,s,'text estrany',str.slice(0,200));break}
   if(!p.st||!p.st.length){fail(g.id,L,s,'sense passos');break}
   if(p.a.t==='mc'&&(p.a.i<0||new Set(p.a.o).size!==p.a.o.length||p.a.o.length<2)){fail(g.id,L,s,'opcions',p.a.o);break}
+  if(p.a.t==='sel'&&(!p.a.ok.length||p.a.ok.length===p.a.o.length)){fail(g.id,L,s,'«marca totes» sense cap correcta (no es pot contestar) o amb totes correctes');break}
   const c=correct(p.a);if(c==null||!M.check(p.a,c)){fail(g.id,L,s,'la resposta correcta no passa',JSON.stringify(p.a));break}}}
 for(const L in CURSOS)for(const u of CURSOS[L].u)for(const g0 of u[2]){const g=g0.split("|")[0];if(!ids.has(g))fail("unitats.js:",L,u[0],"no existeix",g)}
 for(const w in UNITATS)for(const L of NIVELLS){const U=unitatsDe(L);if(!U.u.length||(L!==NIVELLS[NIVELLS.length-1]&&!U.plus.u.length)||(L!==NIVELLS[0]&&!U.prev.u.length))fail("unitatsDe",w,L)}

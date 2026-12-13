@@ -74,7 +74,7 @@ W.point=function(h,a){const lo=a.min,hi=a.max,n=hi-lo,C=Math.min(40,400/n),o=34,
 /* quadrícula per a pintar quadrets: toca (o arrossega) per a pintar o esborrar */
 W.paint=function(h,a){const C=a.C||30,o=8;const fx=new Set((a.fix||[]).map(c=>c[0]+','+c[1]));const on=new Set();
  h.innerHTML=`<div class="ans">${M.gridSVG(a,[])}</div><p class="wtip">Toca els quadrets per a pintar-los (torna a tocar per a esborrar). <span class="pcnt"></span></p>`;
- const svg=h.querySelector('svg');svg.classList.add('w');svg.style.touchAction='none';svg.style.cursor='pointer';svg.style.maxWidth='520px';svg.style.width='100%';
+ const svg=h.querySelector('svg');svg.classList.add('w');svg.style.touchAction='none';svg.style.cursor='pointer';svg.style.maxWidth='min(520px,100%)';svg.style.width='100%';
  const g=document.createElementNS('http://www.w3.org/2000/svg','g');svg.insertBefore(g,svg.querySelector('line'));
  const draw=()=>{g.innerHTML=[...on].map(k=>{const[x,y]=k.split(',').map(Number);return`<rect x="${o+x*C}" y="${o+y*C}" width="${C}" height="${C}" fill="var(--c)" fill-opacity=".7"/>`}).join('');h.querySelector('.pcnt').textContent=on.size?`Has pintat ${on.size} quadret${on.size>1?'s':''}.`:''};
  const cellAt=e=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;const x=Math.floor(((e.clientX-r.left)/r.width*vb.width-o)/C),y=Math.floor(((e.clientY-r.top)/r.height*vb.height-o)/C);return x>=0&&y>=0&&x<a.nx&&y<a.ny?x+','+y:null};

@@ -50,7 +50,7 @@ W.nl=function(h,a){const W0=40,W1=620,Y=80,n=Math.round((a.max-a.min)*a.div),X=k
 
 /* ---------- fes el gràfic de barres ---------- */
 W.bars=function(h,a){const cw=Math.min(90,520/a.cats.length),o=50,H=220,top=20,X0=o+10,sc=H/a.max,v=a.cats.map(()=>0);
- const Wd=X0+cw*a.cats.length+20;let s=`<svg class="w fig" viewBox="0 0 ${Wd} ${H+top+50}" style="max-width:${Wd}px" aria-label="Gràfic de barres: arrossega cada barra">`;
+ const Wd=X0+cw*a.cats.length+20;let s=`<svg class="w fig" viewBox="0 0 ${Wd} ${H+top+50}" style="max-width:min(${Wd}px,100%)" aria-label="Gràfic de barres: arrossega cada barra">`;
  for(let y=0;y<=a.max;y+=a.step){const yy=top+H-y*sc;s+=`<line x1="${o}" y1="${yy}" x2="${Wd-10}" y2="${yy}" stroke="#dfe3ee"/><text x="${o-6}" y="${yy}" text-anchor="end" dominant-baseline="middle" font-size="13" fill="currentColor">${y}</text>`}
  s+=`<line x1="${o}" y1="${top}" x2="${o}" y2="${top+H}" stroke="currentColor" stroke-width="2"/><line x1="${o}" y1="${top+H}" x2="${Wd-10}" y2="${top+H}" stroke="currentColor" stroke-width="2"/>`;
  a.cats.forEach((c,j)=>{s+=`<rect class="bar" data-j="${j}" x="${X0+j*cw+cw*.15}" width="${cw*.7}" y="${top+H}" height="0" fill="${PC[j%PC.length]}" fill-opacity=".8"/><text x="${X0+j*cw+cw/2}" y="${top+H+20}" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${c}</text><text class="bv" data-j="${j}" x="${X0+j*cw+cw/2}" y="${top+H-6}" text-anchor="middle" font-size="13" font-weight="900" fill="currentColor"></text>`});
@@ -64,9 +64,9 @@ function clockFace(r,cx,cy){let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="
  for(let k=0;k<60;k++){const an=k*6*Math.PI/180,l=k%5?5:12;s+=`<line x1="${cx+Math.sin(an)*r*.94}" y1="${cy-Math.cos(an)*r*.94}" x2="${cx+Math.sin(an)*(r*.94-l)}" y2="${cy-Math.cos(an)*(r*.94-l)}" stroke="#1d2033" stroke-width="${k%5?1:3}"/>`}
  for(let k=1;k<=12;k++){const an=k*30*Math.PI/180;s+=`<text x="${cx+Math.sin(an)*r*.72}" y="${cy-Math.cos(an)*r*.72}" text-anchor="middle" dominant-baseline="central" font-size="${r*.17}" font-weight="900" fill="#1d2033">${k}</text>`}return s}
 const hand=(cx,cy,deg,L,w,col,id)=>{const an=deg*Math.PI/180;return`<line ${id?`id="${id}"`:''} x1="${cx}" y1="${cy}" x2="${cx+Math.sin(an)*L}" y2="${cy-Math.cos(an)*L}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`};
-M.clockSVG=(h,m,sz=200)=>{const r=sz/2-6,c=sz/2;return`<svg class="fig" viewBox="0 0 ${sz} ${sz}" style="max-width:${sz}px" role="img" aria-label="Rellotge">${clockFace(r,c,c)}${hand(c,c,(h%12)*30+m/2,r*.5,7,'#1d2033')}${hand(c,c,m*6,r*.8,4,'#1f5fbf')}<circle cx="${c}" cy="${c}" r="6" fill="#1d2033"/></svg>`};
+M.clockSVG=(h,m,sz=200)=>{const r=sz/2-6,c=sz/2;return`<svg class="fig" viewBox="0 0 ${sz} ${sz}" style="max-width:min(${sz}px,100%)" role="img" aria-label="Rellotge">${clockFace(r,c,c)}${hand(c,c,(h%12)*30+m/2,r*.5,7,'#1d2033')}${hand(c,c,m*6,r*.8,4,'#1f5fbf')}<circle cx="${c}" cy="${c}" r="6" fill="#1d2033"/></svg>`};
 W.clock=function(h,a){const S=240,r=S/2-8,c=S/2;let hh=0,mm=0,which='m',touched=false;
- h.innerHTML=`<div class="row" style="gap:6px;margin-bottom:6px"><button type="button" class="btn alt sm" data-hand="h">Agulla curta (hores)</button><button type="button" class="btn alt sm" data-hand="m">Agulla llarga (minuts)</button></div><svg class="w fig" viewBox="0 0 ${S} ${S}" style="max-width:${S}px" aria-label="Rellotge: mou les agulles">${clockFace(r,c,c)}<g id="hd"></g><circle cx="${c}" cy="${c}" r="7" fill="#1d2033"/></svg><p class="wtip">Tria una agulla i toca o arrossega sobre el rellotge.</p>`;
+ h.innerHTML=`<div class="row" style="gap:6px;margin-bottom:6px"><button type="button" class="btn alt sm" data-hand="h">Agulla curta (hores)</button><button type="button" class="btn alt sm" data-hand="m">Agulla llarga (minuts)</button></div><svg class="w fig" viewBox="0 0 ${S} ${S}" style="max-width:min(${S}px,100%)" aria-label="Rellotge: mou les agulles">${clockFace(r,c,c)}<g id="hd"></g><circle cx="${c}" cy="${c}" r="7" fill="#1d2033"/></svg><p class="wtip">Tria una agulla i toca o arrossega sobre el rellotge.</p>`;
  const svg=h.querySelector('svg');const draw=()=>{svg.querySelector('#hd').innerHTML=hand(c,c,hh*30+mm/2,r*.5,8,which==='h'?'#c2410c':'#1d2033')+hand(c,c,mm*6,r*.8,5,which==='m'?'#c2410c':'#1f5fbf');h.querySelectorAll('[data-hand]').forEach(b=>b.classList.toggle('on',b.dataset.hand===which))};
  h.querySelector('.row').onclick=e=>{const b=e.target.closest("[data-hand]");if(b&&!svg.dataset.lock){which=b.dataset.hand;draw()}};
  drag(svg,p=>{touched=true;let deg=Math.atan2(p.x-c,-(p.y-c))*180/Math.PI;if(deg<0)deg+=360;if(which==='m')mm=Math.round(deg/30)*5%60;else hh=Math.round((deg-mm/2)/30+12)%12;draw()});draw();
@@ -75,7 +75,7 @@ W.clock=function(h,a){const S=240,r=S/2-8,c=S/2;let hh=0,mm=0,which='m',touched=
 /* ---------- comprovació, solució i resposta donada ---------- */
 const ck=M.check,sh=M.show;const near=(x,v,t)=>Math.abs(x-v)<=(t||1e-9);
 M.check=function(a,v){switch(a.t){
- case'vf':if(!v||v.c!==a.i)return false;if(a.i===1&&a.fix){const x=M.parse(v.v);return!isNaN(x)&&near(x,a.fix.v,a.fix.tol)}return true;
+ case'vf':if(!v||v.c!==a.i)return false;if(a.i===1&&a.fix){if(window.EQ){const r=EQ.numAns(v.v,a.fix.v,{tol:a.fix.tol,unit:a.u||null});if(r.ok!=null)return r.ok}const x=M.parse(v.v);return!isNaN(x)&&near(x,a.fix.v,a.fix.tol)}return true;
  case'sel':return Array.isArray(v)&&v.length===a.ok.length&&a.ok.slice().sort((x,y)=>x-y).every((x,i)=>x===v[i]);
  case'match':return Array.isArray(v)&&v.every((x,i)=>x===a.want[i]);
  case'nl':return Array.isArray(v)&&v.every((x,i)=>x!=null&&near(x,a.items[i].v,1e-6));

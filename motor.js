@@ -5,7 +5,11 @@
 (function(){
 // signe menys tipogràfic (−) als textos, encara que el generador escriga un guionet
 const MINUS=t=>typeof t==='string'?t.replace(/(^|[\s(\[=×:+·>,;])-(?=\d)/g,'$1−'):t;
-const M=window.M={G:[],add(g){const f=g.g;const own=/R\.d\b/.test(f.toString());g.g=function(R,L){const bz0=R.bz;R.bz=own?0:R.d;let p;try{p=f.call(this,R,L)}finally{R.bz=bz0}if(p){p.q=MINUS(p.q);if(p.st)p.st=p.st.map(MINUS);if(p.a&&p.a.t==='mc')p.a.o=p.a.o.map(MINUS);if(p.a&&p.a.t==='multi')p.a.f.forEach(x=>x.l=MINUS(x.l))}return p};M.G.push(g)}};
+const M=window.M={G:[],add(g){const f=g.g;const own=/R\.d\b/.test(f.toString());g.g=function(R,L){const bz0=R.bz;R.bz=own?0:R.d;let p;try{p=f.call(this,R,L)}finally{R.bz=bz0}if(p){p.q=MINUS(p.q);if(p.st)p.st=p.st.map(MINUS);if(p.a&&p.a.t==='mc')p.a.o=p.a.o.map(MINUS);if(p.a&&p.a.t==='multi')p.a.f.forEach(x=>x.l=MINUS(x.l));if(p.a)ROT(p.a)}return p};M.G.push(g)}};
+/* «ordena» i «relaciona»: si per atzar ja ixen en l'ordre bo (o cada parella a la mateixa altura), es giren un lloc perquè no siga tocar-los de dalt a baix */
+function ROT(a){const id=w=>w.every((x,i)=>x===i);
+ if(a.t==='order'&&a.items&&a.items.length>1&&id(a.want)){const n=a.items.length;a.items=a.items.slice(1).concat(a.items[0]);a.want=a.want.map(j=>(j-1+n)%n);if(a.ans)a.ans=a.want.slice()}
+ if(a.t==='match'&&a.r&&a.r.length>1&&id(a.want)){const n=a.r.length;a.r=a.r.slice(1).concat(a.r[0]);a.want=a.want.map(j=>(j-1+n)%n);if(a.ans)a.ans=a.want.slice()}}
 
 /* ---------- aleatori amb llavor (per a poder repetir l'exercici fallat) ---------- */
 M.rng=function(seed){let a=seed>>>0;
@@ -171,7 +175,7 @@ M.gridSVG=(a,cells,col)=>{const C=a.C||30,o=8,W=a.nx*C+2*o,H=a.ny*C+2*o;let s=''
  if(a.ax&&a.ax.v!=null)s+=`<line x1="${o+a.ax.v*C}" y1="${o-6}" x2="${o+a.ax.v*C}" y2="${o+a.ny*C+6}" stroke="#d23b2a" stroke-width="3" stroke-dasharray="8 5"/>`;
  if(a.ax&&a.ax.h!=null)s+=`<line x1="${o-6}" y1="${o+a.ax.h*C}" x2="${o+a.nx*C+6}" y2="${o+a.ax.h*C}" stroke="#d23b2a" stroke-width="3" stroke-dasharray="8 5"/>`;
  if(a.pt)s+=`<circle cx="${o+a.pt[0]*C}" cy="${o+a.pt[1]*C}" r="6" fill="#d23b2a" stroke="#fff" stroke-width="2"/>`;
- return`<svg class="fig gsol" viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(W,420)}px">${s}</svg>`};
+ return`<svg class="fig gsol" viewBox="0 0 ${W} ${H}" style="max-width:min(${Math.min(W,420)}px,100%)">${s}</svg>`};
 (function(){const ck=M.check,sh=M.show;
  M.check=function(a,inp){if(a.t==='order')return Array.isArray(inp)&&inp.length===a.want.length&&inp.every((x,i)=>x===a.want[i]);if(a.t!=='paint')return ck(a,inp);if(!inp)return false;
   if(a.want){const k=c=>c[0]+','+c[1];const w=new Set(a.want.map(k));return inp.length===w.size&&inp.every(c=>w.has(k(c)))}
