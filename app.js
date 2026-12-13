@@ -158,7 +158,7 @@ function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!$('#scratch'
  if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else if(it.qn){$('#qLabel').textContent=`${Q.label} · pregunta ${it.qn}${it.al?' '+it.al+')':''} de 10`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
  $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'')+(it.pt?'  · '+EXAM.pts(it.pt):'');
  $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';$('#qGrid').classList.toggle('hasfig',!!fig||/<table|<svg/.test(pb.q));
- const h=$('#qA');Q.w=(W[pb.a.t]||W.num)(h,pb.a,pb,submit);
+ const h=$('#qA');delete h.dataset.lock;Q.w=(W[pb.a.t]||W.num)(h,pb.a,pb,submit);
  if(!Q.w.auto)h.insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:12px"><button class="btn" id="chk">Comprova</button></div>`);
  const c=$('#chk');if(c)c.onclick=submit;
  keypad(h);
