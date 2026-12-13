@@ -17,7 +17,16 @@ S.extra=S.extra||[];const BASES=Object.keys(UN);for(const x of S.extra)if(UN[x.b
 for(const w of Object.keys(UN))S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},S.p[w]||{});
 let lastReal=S.who;
 /* «Visitant» no guarda res: el seu progrés només viu mentre la pestanya està oberta */
-const save=()=>{try{let o=S;if(S.who!=='Visitant')lastReal=S.who;if(S.p.Visitant||S.who==='Visitant'){o=Object.assign({},S,{p:Object.assign({},S.p),who:lastReal});delete o.p.Visitant}localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+/* mode pare: el que fa el pare dins de Marc o Emma és de prova. Es guarden els ajustos (S.curs, S.plus, S.qzCfg, calendari…), però el progrés (S.p) queda com estava.
+   save(true) sí que guarda el progrés: esborrar, recuperar una còpia, esborrar registres de l'informe. */
+var pinOK=false;
+const esPare=()=>window.SEG&&SEG.connectat?SEG.esPare():pinOK;
+const stored=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const save=force=>{try{let o=S;if(S.who!=='Visitant')lastReal=S.who;if(S.p.Visitant||S.who==='Visitant'){o=Object.assign({},S,{p:Object.assign({},S.p),who:lastReal});delete o.p.Visitant}
+ if(force!==true&&esPare()){const sp=stored().p||{};o=Object.assign({},o,{p:Object.assign({},o.p)});for(const w in o.p)if(sp[w])o.p[w]=sp[w]}
+ localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+/* torna a llegir el progrés guardat (descarta les proves del pare) */
+function fromStore(){const sp=stored().p||{};for(const w of Object.keys(S.p))if(w!=='Visitant'&&sp[w])S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},sp[w])}
 const triat=()=>{try{return sessionStorage.getItem('rm-who')==='1'}catch(e){return false}};
 if(window.SEG)SEG.qui(()=>triat()?S.who:'');
 const P=()=>S.p[S.who];
@@ -57,9 +66,9 @@ const dOf=k=>{const s=P().sk[k];const b=s?s.b:0;return b<=1?1:b<=3?2:3};
 const gen=(k,seed,d)=>{const g=gOf(k);const R=M.rng(seed);R.d=d||dOf(k);return g.g(R,LOf(k))};
 
 /* ---------- capçalera i inici ---------- */
-function renderHead(){document.body.dataset.who=S.who;const ex=S.extra.some(x=>x.n===S.who);document.body.style.setProperty('--c',ex?'#7a3fb8':'');document.body.style.setProperty('--band',ex?'#6a34a3':'');if(!ex){document.body.style.removeProperty('--c');document.body.style.removeProperty('--band')}
- $('#who').innerHTML=Object.keys(UN).filter(w=>w!=='Visitant'||S.who==='Visitant').map(w=>`<button class="chip ${w===S.who?'on':''}" data-w="${esc(w)}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')+`<button class="chip" id="addWho" title="Entra com a visitant">+ Visitant</button>`;
- $("#sub").textContent=UN[S.who].curs;
+function renderHead(){const PV=VIEW==='pare',PM=esPare();document.body.dataset.who=PV?'Pare':S.who;const ex=S.extra.some(x=>x.n===S.who);document.body.style.setProperty('--c',ex?'#7a3fb8':'');document.body.style.setProperty('--band',ex?'#6a34a3':'');if(!ex){document.body.style.removeProperty('--c');document.body.style.removeProperty('--band')}
+ $('#who').innerHTML=(PM?`<button class="chip ${PV?'on':''}" id="pareTab">👨‍👧 Panell del pare</button>`:'')+Object.keys(UN).filter(w=>w!=='Visitant'||(S.who==='Visitant'&&!PM)).map(w=>`<button class="chip ${w===S.who&&!PV?'on':''}" data-w="${esc(w)}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')+(PM?'':`<button class="chip" id="addWho" title="Entra com a visitant">+ Visitant</button>`);
+ $("#sub").textContent=PV?'Panell del pare':UN[S.who].curs+(PM?' · 👀 mode pare (de prova, no compta)':'');$('#plus').parentElement.hidden=PV;
  $('#plus').checked=!!S.plus[S.who];$('#plusTxt').textContent=`Mostra també el nivell avançat (${UN[S.who].plus.nom.split('· ')[1]})`}
 function nextAction(){const p=P();if(p.saved)return['resume','Continua on ho vas deixar',`${p.saved.label} · exercici ${p.saved.i+1} de ${p.saved.list.length}`];
  if(p.dd!==today())return['daily','Fes la sessió d\'hui','10 exercicis variats, uns 10 minuts'];
@@ -108,7 +117,7 @@ let VIEW='home',VARG=null,NAV=[],BACKING=false;
 function show(v,arg){if(!BACKING&&(v!==VIEW||arg!==VARG)){if(VIEW!=='end'&&!(VIEW==='quiz'&&v==='end')){NAV.push({v:VIEW,a:VARG});try{history.pushState({n:NAV.length},'')}catch(e){}}}
  if(window.visita&&v!=='home'&&(v!==VIEW||arg!==VARG))visita('mates/'+v+((v==='unit'||v==='resum')&&arg?'/'+arg:''));
  if(v==='home')NAV=[];VIEW=v;VARG=arg??null;
- for(const s of['home','quiz','end','unit','report','resum','qz'])$('#'+s).hidden=s!==v;if(v!=='qz'&&window.QZ){QZ.stop();document.body.classList.remove('qzp')}document.body.classList.toggle('v-quiz',v==='quiz');if(v!=='quiz')scReset();$('#backF').hidden=v==='home';window.scrollTo(0,0)}
+ for(const s of['home','quiz','end','unit','report','resum','qz','pare'])$('#'+s).hidden=s!==v;try{sessionStorage.setItem('rm-pv',v==='pare'?'1':'')}catch(e){}if(v!=='qz'&&window.QZ){QZ.stop();document.body.classList.remove('qzp')}document.body.classList.toggle('v-quiz',v==='quiz');if(v!=='quiz')scReset();$('#backF').hidden=v==='home'||v==='pare';window.scrollTo(0,0)}
 /* tornar arrere: botó flotant i botó del navegador */
 function goBack(){if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q.done)){askLeave();return}
  if(VIEW==='qz'&&VARG&&window.QZ){BACKING=true;try{QZ.home()}finally{BACKING=false}return}
@@ -123,9 +132,9 @@ function resumeSession(){const sv=P().saved;if(!sv)return;delete P().saved;save(
  Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],label:sv.label,snap:window.PREMIS?PREMIS.snap(P(),pctx()):null,t0:Date.now(),med0:new Set(sv.med0||[])};show('quiz');renderQ()}
 function leaveQuiz(keep){if(keep)saveSession();if(Q)Q.asked=true;$('#leave').hidden=true;goBack()}
 /* còpia del progrés en un fitxer */
-function exportData(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');const d=new Date();
+function exportData(){if(esPare())fromStore();const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');const d=new Date();
  a.href=URL.createObjectURL(b);a.download=`repas-mates-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function importData(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.p)throw 0;for(const w in UN)if(o.p[w])S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},o.p[w]);save();renderHome();$('#ioMsg').textContent='Progrés recuperat.'}catch(e){$('#ioMsg').textContent='Eixe fitxer no és una còpia vàlida.'}};r.readAsText(f)}
+function importData(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.p)throw 0;for(const w in UN)if(o.p[w])S.p[w]=Object.assign({sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null},o.p[w]);save(true);if(VIEW==='pare'){renderPare();$('#pIoMsg').textContent='Progrés recuperat.'}else{renderHome();$('#ioMsg').textContent='Progrés recuperat.'}}catch(e){$(VIEW==='pare'?'#pIoMsg':'#ioMsg').textContent='Eixe fitxer no és una còpia vàlida.'}};r.readAsText(f)}
 const findU=id=>units().find(u=>u.id===id);
 /* exàmens a mida: tria temes i quantes preguntes de cada un (10 en total) */
 const exUrl=t=>`examen.html?a=${encodeURIComponent(S.who)}&t=${encodeURIComponent(t)}`;
@@ -294,8 +303,8 @@ function example(k){const box=document.querySelector(`.skill[data-k="${k}"] .ex`
 const delBtn=(who,k,i)=>`<button class="btn alt sm rdel" data-rdel="${esc(who)}|${k}|${i}" title="Esborra este registre">🗑</button>`;
 function delRec(who,k,i){const p=S.p[who];if(!p)return;const L={log:p.log,ex:p.ex||[],qz:(p.qz&&p.qz.hist)||[]};const it=L[k][i];if(!it)return;L[k].splice(i,1);
  if(it.id)for(const x in L){const j=L[x].findIndex(e=>e.id===it.id);if(j>=0)L[x].splice(j,1)}
- if(p.qz&&window.QZ)QZ.recalc(p.qz);save()}
-function renderReport(){const cur=S.who;let h='';
+ if(p.qz&&window.QZ)QZ.recalc(p.qz);save(true)}
+function renderReport(){if(esPare())fromStore();const cur=S.who;let h='';
  for(const who of Object.keys(UN)){S.who=who;const p=P();
   h+=`<h2>${who} · ${UN[who].curs}</h2><p>${p.n} exercicis, ${p.n?Math.round(p.ok/p.n*100):0}% d'encerts · ${streak()} dies seguits · ${weekN(p)} de ${GOAL} sessions esta setmana · ${p.err.length} errades pendents.</p>`;
   h+=`<h3>Unitats${S.unit[who]?` (a classe: unitat ${S.unit[who]})`:''}</h3><table><tr><th>Unitat</th><th>Dominat</th><th>Exercicis</th><th>Encerts</th></tr>`;
@@ -349,9 +358,19 @@ const COL={Marc:'#2e7d32',Emma:'#0f7f86'};
 function cursUI(){const N=window.NIVELLS,C=window.CURSOS;modal(`<h2>🎓 Curs actual</h2><p>Tria el curs que fa cada un. Canvia'l a mà quan acabe el curs.</p><div class="cursf">${Object.keys(window.CURS_DEF).map(w=>`<label for="curs_${w}">${esc(w)}<select id="curs_${w}">${N.map(L=>`<option value="${L}" ${L===window.cursDe(w)?'selected':''}>${C[L].curs}</option>`).join('')}</select></label>`).join('')}</div><p class="note">No es perd res: el que ha fet en altres cursos queda guardat. Les unitats del curs passat ixen a «Repàs del curs passat» i les del curs següent a «Avançat». La unitat «a classe» torna a ser la 1.</p><div class="row" style="margin-top:14px"><button class="btn" id="cursOk">Guarda</button><button class="btn alt" id="cursNo">Torna</button></div>`)}
 function askWho(){modal(`<h2>Qui eres?</h2><div class="who2">${Object.keys(UN).filter(w=>w!=='Visitant').map(w=>`<button data-pick="${esc(w)}" style="background:${COL[w]||'#7a3fb8'}">${esc(w)}<small>${UN[w].curs}</small></button>`).join('')}<button id="addWho" style="background:#5d6280">Visitant<small>prova-la sense guardar res</small></button></div><p style="text-align:center;margin:10px 0 0"><button class="btn alt" id="segPare">Sóc el pare</button></p>`)}
 /* canviar de perfil: Marc i Emma demanen el PIN (una vegada per pestanya) */
-function posaQui(n){const fes=()=>{S.who=n;save();try{sessionStorage.setItem('rm-who','1')}catch(x){}closeModal();renderHome();show('home');if(window.SEG)SEG.perfil(n)};if(window.SEG)SEG.porta(n,fes);else fes()}
+function posaQui(n){const fes=()=>{if(esPare())fromStore();S.who=n;save();try{sessionStorage.setItem('rm-who','1')}catch(x){}closeModal();show('home');renderHome();if(window.SEG)SEG.perfil(n)};if(window.SEG)SEG.porta(n,fes);else fes()}
+/* 12b. panell del pare: pestanya de dalt en mode pare, amb tots els ajustos */
+function openPare(){closeModal();fromStore();show('pare');renderHead();renderPare()}
+window.obrePare=()=>withPin(openPare);
+function renderPare(){const K=Object.keys(UN).filter(w=>w!=='Visitant');
+ $('#pareOut').innerHTML=`<div class="card"><p style="margin-top:0">Toca <b>${K.map(esc).join('</b> o <b>')}</b> a les pestanyes de dalt per a veure la web tal com la veuen. No et demanarà el PIN mentre esta pestanya estiga oberta.</p><p class="note" style="margin-bottom:0">El que faces dins dels seus perfils és de prova: no canvia el seu progrés i el seguiment el marca com a teu. Els ajustos (curs, nivell avançat, Quinzet, calendari) sí que es guarden.</p></div>
+ <h2 class="sec">Seguiment</h2><div class="card"><div class="row"><button class="btn" id="pRep">📋 Informe per a pares</button>${window.SEG&&SEG.connectat?'<button class="btn alt" id="pVis">📊 Visites i activitat</button>':''}</div></div>
+ <h2 class="sec">Curs i nivell</h2><div class="card"><div class="row"><button class="btn alt" id="pCurs">🎓 Curs actual</button></div>${K.map(w=>`<label class="plus" style="display:block;margin-top:10px;color:inherit"><input type="checkbox" data-pplus="${esc(w)}" ${S.plus[w]?'checked':''}> ${esc(w)}: mostra també el nivell avançat (${esc(UN[w].plus.nom.split('· ')[1]||'')})</label>`).join('')}</div>
+ <h2 class="sec">Quinzet</h2><div class="card"><div class="row">${K.map(w=>`<button class="btn alt" data-pqz="${esc(w)}">⏱️ Ajustos del Quinzet · ${esc(w)}</button>`).join('')}</div></div>
+ <h2 class="sec">Progrés</h2><div class="card"><div class="row">${K.map(w=>`<button class="btn alt" data-preset="${esc(w)}">Esborra el progrés de ${esc(w)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn alt sm" data-pio="exp">Guarda una còpia del progrés (fitxer)</button><button class="btn alt sm" data-pio="imp">Recupera una còpia</button><span class="note" id="pIoMsg"></span></div></div>
+ <div class="row" style="margin-top:16px"><button class="btn alt" id="pareSurt">Surt del mode pare</button></div>`}
 /* 13. PIN de pares: protegix l'informe, esborrar el progrés i recuperar còpies */
-let pinOK=false;
 function withPin(fn){if(window.SEG&&SEG.connectat)return SEG.pare(fn);if(pinOK)return fn();
  if(!S.pin){modal(`<h2>PIN de pares</h2><p>Crea un PIN de 4 xifres. Es demanarà per a obrir l'informe i per a esborrar el progrés.</p><input class="pin" id="pin1" inputmode="numeric" maxlength="4" autocomplete="off"><p>Pista per si l'oblides (opcional):</p><input id="pinHint" style="width:100%;padding:8px;border-radius:10px;border:2px solid var(--line)"><div class="row" style="margin-top:14px"><button class="btn" id="pinSet">Guarda el PIN</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg"></p>`);PINFN=fn;return}
  modal(`<h2>PIN de pares</h2><input class="pin" id="pin2" inputmode="numeric" maxlength="4" autocomplete="off"><div class="row" style="margin-top:14px"><button class="btn" id="pinGo">Entra</button><button class="btn alt" id="pinCancel">Cancel·la</button></div><p class="note" id="pinMsg">${S.pinHint?'Pista: '+esc(S.pinHint):''}</p>`);PINFN=fn}
@@ -375,7 +394,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
  if(t.dataset.rdel){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Esborra?';t.classList.remove('alt');return}const[w,k,i]=t.dataset.rdel.split('|');delRec(w,k,+i);const y=scrollY;renderReport();scrollTo(0,y);return}
  if(t.dataset.go){e.preventDefault();const el=document.getElementById(t.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});return}
  if(t.dataset.pick){posaQui(t.dataset.pick);return}
- if(t.dataset.w){if(t.dataset.w!==S.who)posaQui(t.dataset.w);return}
+ if(t.dataset.w){if(t.dataset.w!==S.who||VIEW==='pare')posaQui(t.dataset.w);return}
+ if(t.dataset.preset){const w=t.dataset.preset;if(!t.dataset.sure){t.dataset.sure='1';t.textContent=`Segur? Esborra tot el de ${w}`;t.classList.remove('alt');return}S.p[w]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};save(true);renderPare();return}
+ if(t.dataset.pqz){fromStore();S.who=t.dataset.pqz;try{sessionStorage.setItem('rm-who','1')}catch(x){}save();if(window.QZ){QZ.home();renderHead();QZ.settings()}return}
+ if(t.dataset.pio){t.dataset.pio==='exp'?exportData():$('#impF').click();return}
  if(t.dataset.pu){start('unit',t.dataset.pu);return}
  if(t.dataset.xu){start('exam',t.dataset.xu);return}
  if(t.dataset.mxm){MIXM=t.dataset.mxm;mixOpen();return}
@@ -398,7 +420,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'mixGo':{const sp=mixSpec();closeModal();start('exam','MIX:'+sp+'|'+MIXN);break}
   case'addWho':modal(`<h2>Visitant</h2><p>Pots provar la web lliurement. No es guarda el progrés.</p><p>Quin curs vols provar?</p><select id="nwBase" style="width:100%;padding:10px;border-radius:10px;font:inherit">${window.NIVELLS.map(L=>`<option value="${L}">${window.CURSOS[L].curs}</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="visitOk">Comença</button><button class="btn alt" id="visitBack">Torna</button></div>`);break;
   case'visitBack':askWho();break;
-  case'segPare':if(window.SEG)SEG.panell();break;
+  case'segPare':withPin(openPare);break;
+  case'pareTab':openPare();break;case'pRep':renderReport();break;case'pCurs':cursUI();break;case'pVis':if(window.SEG)SEG.panell();break;
+  case'pareSurt':if(window.SEG&&SEG.surtPare)SEG.surtPare();pinOK=false;fromStore();try{sessionStorage.removeItem('rm-who')}catch(x){}show('home');renderHome();askWho();break;
   case'visitOk':{const b=$('#nwBase').value;const VU=window.unitatsDe(b);UN.Visitant=Object.assign({},VU,{curs:VU.curs+' · visitant',prev:{L:b,nom:'',u:[]}});S.p.Visitant={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};posaQui('Visitant');break}
   case'delWho':{const n=S.who;S.extra=S.extra.filter(x=>x.n!==n);delete S.p[n];delete UN[n];S.who=BASES[0];save();renderHome();show('home');break}
   case'scratchBtn':case'abScratch':$('#scratch').hidden?scOpen():scHide();break;
@@ -423,16 +447,17 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w],
   case'cursOk':{let ch=false;for(const w of Object.keys(window.CURS_DEF)){const el=document.getElementById('curs_'+w);if(!el)continue;const L=el.value;if(L!==window.cursDe(w)){S.curs[w]=L;S.unit[w]='1';ch=true}}save();closeModal();if(ch)location.reload();break}
   case'repPrint':case'uPrint':window.print();break;
   case'resetBtn':withPin(()=>resetUI(true));break;case'resetNo':resetUI(false);break;
-  case'resetYes':S.p[S.who]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};save();renderHome();break;
+  case'resetYes':S.p[S.who]={sk:{},err:[],log:[],days:[],n:0,ok:0,wk:null};save(true);renderHome();break;
   case'updGo':recarrega();break}});
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('prevBox')){S.prevOpen=S.prevOpen||{};S.prevOpen[S.who]=t.open;save()}},true);
-document.addEventListener('change',e=>{if(e.target.id==='plus'){S.plus[S.who]=e.target.checked;save();renderHome()}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pplus){S.plus[e.target.dataset.pplus]=e.target.checked;save();return}
+ if(e.target.id==='plus'){S.plus[S.who]=e.target.checked;save();renderHome()}
  if(e.target.id==='unitSel'){S.unit[S.who]=e.target.value;save();renderHome()}});
 document.addEventListener('keydown',e=>{if(!$('#quiz').hidden&&Q&&Q.done&&e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('#next').click()}
  if(!$('#quiz').hidden&&Q&&!Q.done&&Q.w&&Q.w.auto&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opt')[+e.key-1];if(b)b.click()}});
 
 if(window.QZ)QZ.init({get S(){return S},P,save,show,today,UN,withPin,modal,closeModal,back:goBack,hideBack:h=>{$('#backF').hidden=h;document.body.classList.toggle('qzp',h)}});
-applyOpt();renderHome();show('home');if(!triat()&&location.hash!=='#prova')askWho();
+{let pv=false;try{pv=sessionStorage.getItem('rm-pv')==='1'}catch(e){}applyOpt();renderHome();show('home');if(esPare()&&(pv||!triat()))openPare();else if(!triat()&&location.hash!=='#prova')askWho()}
 const APPV=document.querySelector('meta[name=app-version]').content;
 {const u=document.querySelector('meta[name=app-updated]');const d=u&&u.content?new Date(u.content):null;if(d&&!isNaN(d)){const f=new Intl.DateTimeFormat('ca-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);$('#updAt').textContent='Última actualització: '+f.replace(',',' a les')}}
 /* versió nova: a l'inici (sense res a mitges) es recarrega sola; en un exercici, avís amb botó «Actualitza» */

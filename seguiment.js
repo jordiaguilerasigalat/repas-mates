@@ -8,7 +8,9 @@ var URLS='https://script.google.com/macros/s/AKfycbx2Mx1J1Xz_gpoNf2t8CRVxCIcQJkq
 var APP=location.pathname.indexOf('mates')>=0?'mates':'llengues';
 var PROTEGITS=['Marc','Emma'];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
-function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
+/* mode pare: una vegada posada la clau, en esta pestanya el pare entra a Marc i Emma sense PIN. El que fa ix marcat com a seu (pare=1). */
+function esPare(){return ss('seg-pare-ok')==='1'}
 function rnd(n){var c='abcdefghijkmnpqrstuvwxyz23456789',s='';for(var i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var actiu=!!URLS&&location.protocol==='https:'&&location.hash!=='#prova';
@@ -21,7 +23,7 @@ function tipus(){var u=navigator.userAgent||'';if(/iPad|Tablet/.test(u)||(/Andro
 var quiFn=function(){return''};
 /* ---------- cua d'enviament (funciona sense connexió: s'envia quan torna) ---------- */
 function cua(){try{return JSON.parse(ls('seg-cua')||'[]')}catch(e){return[]}}
-function posa(ev){if(!actiu)return;ev.app=APP;ev.aparell=aparell;ev.disp=tipus();ev.nav=navegador();ev.sessio=sessio;ev.hora=new Date().toISOString();ev.pare=ls('seg-pare')==='1'?1:'';
+function posa(ev){if(!actiu)return;ev.app=APP;ev.aparell=aparell;ev.disp=tipus();ev.nav=navegador();ev.sessio=sessio;ev.hora=new Date().toISOString();ev.pare=(ls('seg-pare')==='1'||esPare())?1:'';
  if(ev.qui==null)ev.qui=quiFn()||'';var c=cua();c.push(ev);if(c.length>300)c=c.slice(-300);ls('seg-cua',JSON.stringify(c));programa()}
 var tEnv=null;function programa(){clearTimeout(tEnv);tEnv=setTimeout(function(){envia(false)},2500)}
 function envia(beacon){if(!actiu)return;var c=cua();if(!c.length)return;var n=c.length,body=JSON.stringify({accio:'escriu',evs:c});
@@ -51,7 +53,7 @@ function hash(t){if(!(window.crypto&&crypto.subtle))return Promise.resolve(t);re
 function obert(nom){return ss('seg-obert')==='|'+nom}
 function obri(nom){ss('seg-obert','|'+nom)}
 function porta(nom,ok,cancel){
- if(!URLS||PROTEGITS.indexOf(nom)<0||obert(nom)){obri(nom);return ok()}
+ if(!URLS||PROTEGITS.indexOf(nom)<0||obert(nom)||esPare()){obri(nom);return ok()}
  var f=finestra('seg-pin','<h2>Hola, '+esc(nom)+'!</h2><p>Escriu el teu PIN</p><form><input type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN"><p class="seg-msg"></p><button class="seg-b" type="submit">Entra</button><button class="seg-b alt" type="button" data-x>No sóc '+esc(nom)+'</button></form>');
  var inp=f.querySelector('input'),msg=f.querySelector('.seg-msg'),fails=0,ocup=false;setTimeout(function(){inp.focus()},50);
  function tanca(){f.remove()}
@@ -68,7 +70,7 @@ function pare(fn){
  var f=finestra('seg-pin','<h2>Només per al pare</h2><p>Escriu la teua clau (la mateixa del botó «Pare»).</p><form><input type="password" autocomplete="current-password" aria-label="Clau" style="letter-spacing:normal;font-size:1.1em"><p class="seg-msg"></p><button class="seg-b" type="submit">Entra</button><button class="seg-b alt" type="button" data-x>Cancel·la</button></form>');
  var inp=f.querySelector('input'),msg=f.querySelector('.seg-msg');f.querySelector('[data-x]').onclick=function(){f.remove()};
  function prova(c){msg.textContent='Comprovant…';hash('clau:'+c).then(function(h){crida({accio:'llig',clau:c,dies:1}).then(function(r){
-   if(r&&!r.error){ss('seg-pare-ok','1');ls('seg-clau-h',h);f.remove();fn()}else{msg.textContent='Clau incorrecta.';inp.value=''}
+   if(r&&!r.error){ss('seg-pare-ok','1');ss('seg-clau-s',c);ls('seg-clau-h',h);f.remove();fn()}else{msg.textContent='Clau incorrecta.';inp.value=''}
   }).catch(function(){if(ls('seg-clau-h')===h){ss('seg-pare-ok','1');f.remove();fn()}else msg.textContent='Sense connexió amb el full.'})})}
  f.querySelector('form').onsubmit=function(e){e.preventDefault();if(inp.value)prova(inp.value)};
  var rec=ls('seg-clau');if(rec){inp.value=rec;prova(rec)}else setTimeout(function(){inp.focus()},50)}
@@ -78,16 +80,16 @@ function dt(iso){var d=new Date(iso);return d.toLocaleDateString('ca-ES',{weekda
 function durada(s){s=Math.round(s||0);if(s<60)return s+' s';var m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
 var ESTAT={dies:7,qui:'',meus:true};
 function panell(){
- var clau=ls('seg-clau');
+ var clau=ls('seg-clau')||ss('seg-clau-s');
  if(!URLS){finestra('seg-pin','<h2>Panell del pare</h2><p>Encara no està connectat al full de Google.</p><button class="seg-b" data-x>Tanca</button>').querySelector('[data-x]').onclick=function(e){e.target.closest('.seg-ov').remove()};return}
  var f=finestra('seg-pin','<h2>Panell del pare</h2><form><input type="password" autocomplete="current-password" placeholder="Clau" aria-label="Clau"><label class="seg-small" style="display:block;margin:8px 0"><input type="checkbox" style="width:auto"> Recorda-la en este aparell</label><p class="seg-msg"></p><button class="seg-b" type="submit">Entra</button><button class="seg-b alt" type="button" data-x>Tanca</button></form>');
  var inp=f.querySelector('input[type=password]'),rec=f.querySelector('input[type=checkbox]'),msg=f.querySelector('.seg-msg');
  f.querySelector('[data-x]').onclick=function(){f.remove()};
  function prova(c){msg.textContent='Carregant…';crida({accio:'llig',clau:c,dies:120}).then(function(r){
    if(!r||r.error){ls('seg-clau',null);msg.textContent=r&&r.error==='clau'?'Clau incorrecta.':'No s\'ha pogut llegir el full.';return}
-   if(rec.checked||clau)ls('seg-clau',c);ss('seg-pare-ok','1');hash('clau:'+c).then(function(h){ls('seg-clau-h',h)});f.remove();mostra(r.files||[])}).catch(function(){msg.textContent='Sense connexió amb el full.'})}
+   if(rec.checked||ls('seg-clau'))ls('seg-clau',c);ss('seg-pare-ok','1');ss('seg-clau-s',c);hash('clau:'+c).then(function(h){ls('seg-clau-h',h)});f.remove();mostra(r.files||[])}).catch(function(){msg.textContent='Sense connexió amb el full.'})}
  f.querySelector('form').onsubmit=function(e){e.preventDefault();if(inp.value)prova(inp.value)};
- if(clau){rec.checked=true;prova(clau)}else setTimeout(function(){inp.focus()},50)}
+ if(clau){rec.checked=!!ls('seg-clau');prova(clau)}else setTimeout(function(){inp.focus()},50)}
 function mostra(files){
  var f=finestra('',''),box=f.firstChild;
  function pinta(){
@@ -126,7 +128,7 @@ function mostra(files){
   h+='<p class="seg-small">Les dades són al teu full de Google. Ací es mostren els últims 120 dies com a màxim.</p>';
   box.innerHTML=h}
  pinta();
- box.addEventListener('click',function(e){var t=e.target;if(t.dataset.x!=null)return f.remove();if(t.dataset.oblida!=null){ls('seg-clau',null);return f.remove()}
+ box.addEventListener('click',function(e){var t=e.target;if(t.dataset.x!=null)return f.remove();if(t.dataset.oblida!=null){ls('seg-clau',null);ss('seg-clau-s',null);return f.remove()}
   if(t.dataset.d){ESTAT.dies=+t.dataset.d;pinta()}else if(t.dataset.q!=null){ESTAT.qui=t.dataset.q;pinta()}else if(t.dataset.meus!=null){ESTAT.meus=t.checked;pinta()}});
  box.addEventListener('change',function(e){var a=e.target.dataset&&e.target.dataset.ap;if(!a)return;var n=noms();var v=e.target.value.trim().slice(0,40);if(v)n[a]=v;else delete n[a];ls('seg-noms',JSON.stringify(n))})}
 /* ---------- API per a l'aplicació ---------- */
@@ -140,6 +142,8 @@ window.SEG={
   errades:(o.errades||[]).slice(0,30).map(function(x){return{p:curt(x.p),r:curt(x.r,120),c:curt(x.c,120)}})})},
  panell:panell,
  pare:pare,
+ esPare:esPare,
+ surtPare:function(){ss('seg-pare-ok',null);ss('seg-clau-s',null);ss('seg-obert',null)},
  connectat:!!URLS
 };
 posa({tipus:'obri',qui:''});envia(false);

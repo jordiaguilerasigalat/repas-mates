@@ -199,6 +199,6 @@ function bind(){
   else if(e.key==='Escape'){e.preventDefault();stop();C.back()}})}
 
 window.QZ={op,NIVS,DEF,SETS,TRACK,SIG,fmt,
- init(ctx){C=ctx;bind()},home,stop,report,recalc,
+ init(ctx){C=ctx;bind()},home,stop,report,recalc,settings,
  playing:()=>!!P};
 })();
