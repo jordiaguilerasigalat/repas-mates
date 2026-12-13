@@ -66,7 +66,9 @@ h2.sec{font-size:24px;margin:34px 0 4px;font-weight:900}
 .un h3{margin:0;font-size:17px;line-height:1.25;font-weight:800}
 .un h3 .nb{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--c);font-weight:900;margin-right:8px;padding:0 6px}
 .badge{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 9px;background:var(--soft);color:var(--mute);margin-left:6px;vertical-align:2px}
-.badge.cur{background:var(--c);color:#fff}.badge.m{background:#ffe9a8;color:#7a5400}
+.badge.cur{background:var(--c);color:#fff}.badge.fet{background:#e6f5ec;color:#1d6b3e}
+.un.xtra{background:#fbf7ff;border-color:#d9c7f0}.un.xtra h3 .nb{background:#7a3fb8;color:#fff}.un.xtra .bar i{background:#7a3fb8}
+.un.plusu h3 .nb{background:#fff1d6;color:#8a5a00}.badge.m{background:#ffe9a8;color:#7a5400}
 .bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .4s}
 .meta{font-size:14px;color:var(--mute);margin:0}
@@ -210,7 +212,8 @@ body{padding-bottom:76px}
 .leave .row{margin-top:8px}
 .resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;border:2px solid var(--c)}
 @media print{.backF,header,footer,.qtop .row,#thBtns,.upd,#repBtns{display:none!important}.sheet{border:0;background:none;padding:0}body{background:#fff;color:#000}}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero.pzcal{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:18px}
+@media(max-width:760px){.hero,.hero.pzcal{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.today{grid-template-columns:minmax(0,1fr)}.today svg{display:none}.sheet{padding:18px 12px 18px 36px;background-image:linear-gradient(90deg,transparent 24px,var(--margin) 24px,var(--margin) 26px,transparent 26px),linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .opt.pick{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}.vfx{margin-top:10px;flex-wrap:wrap;gap:8px;align-items:center}.vfl{font-weight:800;width:100%}
@@ -275,6 +278,7 @@ body{padding-bottom:76px}
  <section id="home">
   <button class="gonext" id="goNext"></button>
   <div id="resume"></div>
+  <div id="calBan"></div>
   <div class="hero">
    <div class="card today">
     <div>
@@ -295,8 +299,11 @@ body{padding-bottom:76px}
     </div>
     <p class="week" id="week"></p>
     <p class="note" id="errTxt"></p>
+    <div class="row" id="errEx"></div>
    </div>
   </div>
+
+  <div class="hero pzcal"><div class="card" id="pzCard"></div><div class="card" id="calCard"></div></div>
 
   <h2 class="sec">Unitats del curs</h2>
   <p class="secp" id="unitSub"></p>
@@ -311,8 +318,9 @@ body{padding-bottom:76px}
   <p class="note" style="margin:12px 0 6px">Examen del trimestre (10 preguntes de les quatre unitats, nota sobre 10), en pantalla o imprés:</p><div class="row" id="triExams"></div>
 
   <h2 class="sec">Exàmens a mida</h2>
-  <p class="secp">Exàmens de 10 preguntes (10 punts): 2 de 0,5 punts, 6 d'1 punt amb apartats (a, b, c, d) i 2 problemes d'1,5 punts. Es poden imprimir en diversos models (A, B, C, D), amb les solucions dins, en full a part o sense. Tria les unitats i quantes preguntes vols de cada una.</p>
-  <div class="row"><button class="btn" id="mixBtn">Prepara un examen mesclat</button></div>
+  <p class="secp">Exàmens de 10 preguntes (10 punts): 2 de 0,5 punts, 6 d'1 punt amb apartats (a, b, c, d) i 2 problemes d'1,5 punts. Es poden imprimir en diversos models (A, B, C, D), amb les solucions dins, en full a part o sense. Tria les unitats i quantes preguntes vols de cada una, o mescla-les a l'atzar.</p>
+  <div class="row"><button class="btn" id="mixBtn">Prepara un examen a mida</button><a class="btn alt" id="corrLink" href="examen.html?corr=1" style="text-decoration:none;display:inline-flex;align-items:center">✏️ Corregix un examen imprés</a></div>
+  <p class="note" style="margin-top:8px">Pots mesclar a l'atzar les unitats que tries i triar la durada (curta, mitjana o llarga). Per a corregir un examen fet en paper, escriu el codi que hi ha al peu i el que ha contestat: la web posa la nota.</p>
 
   <h2 class="sec">Progrés</h2>
   <div class="card">
@@ -398,7 +406,7 @@ body{padding-bottom:76px}
 <script src="gens-alg.js"></script>
 <script src="gens-extra.js"></script><script src="gens-formats.js"></script><script src="gens-real.js"></script><script src="gens-geo2.js"></script><script src="gens-2eso.js"></script><script src="gens-more.js"></script><script src="gens-aud3.js"></script><script src="gens-aud4.js"></script><script src="gens-cur.js"></script>
 <script src="unitats.js"></script><script src="quinzet.js"></script>
-<script src="widgets.js"></script><script src="ext.js"></script><script src="equiv.js"></script><script src="examen.js"></script>
+<script src="widgets.js"></script><script src="ext.js"></script><script src="equiv.js"></script><script src="examen.js"></script><script src="premis.js"></script><script src="calendari.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
