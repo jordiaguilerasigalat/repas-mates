@@ -12,7 +12,7 @@ const gen=(k,s,d)=>{const R=M.rng(s);R.d=d;return G[gid(k)].g(R,Lof(k))};
 const okType={};const usable=k=>{if(!(k in okType)){try{okType[k]=gen(k,12345,2).a.t!=='sim'}catch(e){okType[k]=false}}return okType[k]};
 // totes les unitats d'un alumne (curs i avançat)
 function units(UN,who){const U=UN[who];if(!U)return[];return U.u.map(([id,n,gs])=>({id,n,gs,L:U.L,plus:false})).concat(U.plus.u.map(([id,n,gs])=>({id,n,gs,L:U.plus.L,plus:true})),((U.prev||{}).u||[]).map(([id,n,gs])=>({id,n,gs,L:U.prev.L,plus:false,prev:true})))}
-const skills=u=>u.ks?u.ks.filter(k=>G[gid(k)]).filter(usable):u.gs.filter(g=>G[g]).map(g=>g+'|'+u.L).filter(usable);
+const skills=u=>u.ks?u.ks.filter(k=>G[gid(k)]).filter(usable):u.gs.map(g=>g.includes('|')?g:g+'|'+u.L).filter(k=>G[gid(k)]).filter(usable);
 // «1:4,3:3» → [{id:'1',n:4},{id:'3',n:3}]; «T2» → les 4 unitats del trimestre amb 3+3+2+2
 // durada → nombre de preguntes (sempre 10 punts). Jordi (13/12): exàmens més curts o més llargs.
 // Jordi: durada qualitativa (curta, mitjana, llarga); el temps aproximat es calcula amb els exercicis que han eixit.

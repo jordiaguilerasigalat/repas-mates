@@ -1,5 +1,6 @@
 // Unitats de cada curs i habilitats (generador + nivell) de cada unitat.
 // Nivells: M = 5è, P = 6è, E = 1r ESO, F = 2n ESO.  Per a afegir una habilitat a una unitat, afig el seu id a la llista.
+// «id|M» força un nivell per a eixa habilitat (p. ex. a 6è, o_comb|M perquè no isquen nombres negatius).
 // El curs actual de cada xiquet es tria a «Curs actual (pare)» i es guarda a localStorage (repas-mates-v1 → curs).
 // Les unitats amb número són les del curs; les altres (PC, CP) són extra. Quan un curs es fa servir com a «Avançat» o
 // «Repàs del curs passat», només en surten les unitats amb número, amb l'id prefixat (A1, A2… / R1, R2…).
@@ -20,14 +21,19 @@ window.CURSOS={
   ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
   ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]]},
  P:{curs:"6è de primària",u:[
-  ['1','Enters i potències',['z_pot01','vf_enters','z_comparar','z_suma','z_llevar','z_mult','pr_enters','o_pot','o_parentesis','x_entersmc','nl_enters','x_potmc','x_combmc','z_temp']],
-  ['2','Divisibilitat',['n_primers','n_factor','n_mcd','n_mcm','pr_mcmmcd','x_mcdmcm','s_primers','s_multiples']],
-  ['3','Fraccions',['f_simpl','f_comparar','f_suma','f_mult','pr_fraccio','x_fsummc','s_fraceq','nl_frac']],
-  ['4','Decimals i percentatges',['d_mult','d_div','p_percent','p_augment','pr_percent','x_percmc','m_fdp','pg_percent','nl_dec']],
-  ['5','Proporcionalitat',['p_prop','p_directa','p_repart','p_percent','pr_prop','pg_viatge','pg_fraccio','pg_percent']],
-  ['6','Geometria i mesura',['g_anglecalc','a_area','a_circ','m_sup','g_coord','c_elements','c_desenv','k_triangle','pr_roda','g_gir','g_mosaic','g_semblant','g_cardinal']],
-  ['7','Estadística i probabilitat',['e_mitjana','e_freq','e_prob','e_grafic','b_barres','pr_dades','r_calendari','e_moda','pb_arbre','pb_taula','pb_recompte','e_histo','e_acum','e_engany']],
-  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit']],
+  ['1','Nombres naturals, potències i arrel quadrada',['n_valor','n_llegir','n_descompon','n_arrod','n_romans2','n_pot10','o_pot','z_pot01','x_potmc','te_pot','n_arrel','o_comb|M','o_parentesis|M','o_distrib','o_factcomu','o_estima','c_mental','x_combmc','vf_nat','pr_passos','rv_operacio','i_enunciat','r_raona']],
+  ['2','Divisibilitat',['n_multiples','n_divisors','n_primers','n_factor','n_mcd','n_mcm','n_xifra','pr_mcmmcd','x_mcdmcm','s_multiples','s_primers','vf_divis','pr_repartir','fl_flaix']],
+  ['3','Nombres enters',['z_temp','z_comparar','nl_enters','z_suma','pr_enters','x_entersmc','vf_enters','g_coord','fn_quadrant','s_enters']],
+  ['4','Fraccions',['f_lectura','f_unitat','f_divisio','f_equiv','f_simpl','f_comparar','f_ordenar','f_ordtoca','f_mixt','f_dun','f_recta|M','nl_frac','f_pinta','s_fraceq','vf_frac','pr_fraccio','pg_fraccio']],
+  ['5','Operacions amb fraccions',['f_suma','f_mult','x_fsummc','te_frac','f_dun','f_mixt','vf_frac','pr_fraccio','pg_fraccio']],
+  ['6','Nombres decimals',['d_valor','d_descompon','d_comparar','d_arrod','d_frac','d_suma','d_mult','d_div','d_parentesis','d_estima','x_decmc','te_dec','vf_dec','nl_dec','d_recta','pr_dec','di_canvi']],
+  ['7','Proporcionalitat i percentatges',['p_prop','p_directa','p_repart','p_percent','p_augment','m_fdp','x_percmc','pr_prop','pr_percent','pg_percent','pg_viatge','rv_oferta','g_escala']],
+  ['8','Unitats de mesura',['m_adequada','m_conv','m_complexa','m_comparar','m_ordmesures','m_unitats','m_sup','v_unitats','x_unitmc','m_estima','s_temps','r_durada','pr_mesura']],
+  ['9','Angles, polígons i moviments',['s_angles','g_angletipus','g_angmesura','g_angfer','g_anglecalc','g_triangles','g_quadri','g_regular','g_concau','g_circ','g_rectes','g_simetria','g_simcompleta','g_traslada','g_gir','g_moviment','g_semblant','g_mosaic','pr_angles','vf_geo','m_figura','s_figures']],
+  ['10','Perímetres i àrees',['a_perim','a_area','a_circ','a_compost','a_quad','g_comptaarea','g_pintaarea','x_areamc','pr_area','pr_geofig','pr_roda']],
+  ['11','Cossos geomètrics i volum',['c_elements','c_desenv','v_ortoedre','v_unitats','pr_volum']],
+  ['12','Estadística i probabilitat',['e_freq','e_taulafreq','e_mitjana','e_moda','e_grafic','b_barres','e_histo','e_poligon','e_quingrafic','e_engany','e_enquesta','rv_grafic','pr_dades','e_possible','e_prob','pb_espai','pb_arbre','pb_taula','pb_simula','pb_recompte']],
+  ['PC','Pensament computacional i estratègies',['pc_robot','pc_algorisme','pc_ordena','pc_error','pc_nim','pc_blocs','es_problema','es_sentit','t_figures']],
   ['CP','Proves de competència',['cp_excursio','cp_horari','cp_tarifa','cp_recepta','cp_planol','cp_grafic','rv_oferta','rv_taula']]]},
  E:{curs:"1r d'ESO",u:[
   ['1','Divisibilitat',['o_pot','n_multiples','n_divisors','n_primers','n_factor','n_mcd','n_mcm','n_xifra','pr_mcmmcd','z_pot01','vf_divis','te_pot','fl_flaix','x_mcdmcm','s_multiples','s_primers','x_potmc','r_raona']],

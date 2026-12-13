@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitxes de mates per curs</title>
+<meta name="claude:search" content="Fitxes de matemàtiques per imprimir, 20 per unitat del curs, generades amb exercicis variats i problemes, amb solucionari pas a pas al final. Es tria l'alumne i la unitat i s'imprimixen en fulls DIN A4.">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2033;--mute:#5d6280;--line:#d9dce8;--soft:#f2f5fb;--c:#1e6b34;--paper:#fff;--ok:#1d8a4e}
+body[data-who=Emma]{--c:#0f7f86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#eef1f7;color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif}
+button,select{font:inherit}
+.bar{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar h1{margin:0 12px 0 0;font-size:24px;font-weight:900}
+.bar select{border:0;border-radius:10px;padding:8px 10px;min-height:44px;font-weight:700;max-width:100%}
+.bar label{display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px}
+.bar input{width:20px;height:20px}
+.btn{border:0;border-radius:12px;padding:8px 16px;min-height:44px;font-weight:900;background:#fff;color:var(--c);cursor:pointer}
+.bar a{color:#fff;font-weight:800}
+.pages{padding:20px 0 60px}
+.nums{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:14px max(4vw,16px) 0}
+.nums button{min-width:46px;min-height:44px;border:2px solid #d0d6e6;background:#fff;border-radius:10px;font-weight:900;color:var(--ink);cursor:pointer}
+.nums button.on{background:var(--c);border-color:var(--c);color:#fff}
+.nums button.all{padding:0 12px;font-weight:700}
+@media print{.nums{display:none}}
+@media screen and (max-width:600px){.page{padding:6mm 4mm;overflow-x:auto}.nm span{width:110px!important}}
+.backF{position:fixed;right:14px;bottom:14px;z-index:45;background:var(--c);color:#fff;border:0;border-radius:99px;padding:12px 18px;font:800 17px Nunito,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
+.page{background:var(--paper);width:min(210mm,100% - 24px);margin:0 auto 20px;padding:14mm 14mm 12mm;box-shadow:0 2px 12px rgba(0,0,0,.08);border-radius:4px}
+.hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:3px solid var(--c);padding-bottom:6px;margin-bottom:10px}
+.hd h2{margin:0;font-size:20px;font-weight:900;color:var(--c)}
+.hd p{margin:2px 0 0;font-size:13px;color:var(--mute);font-weight:700}
+.nm{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.nm span{display:inline-block;border-bottom:1.5px solid var(--ink);width:150px;margin-left:4px}
+.dots{color:var(--c);letter-spacing:2px;font-size:15px}
+ol.ex{margin:0;padding-left:1.6em;display:grid;gap:4px}
+ol.ex>li{break-inside:avoid;padding:6px 0;border-bottom:1px dashed var(--line)}
+ol.ex>li::marker{font-weight:900;color:var(--c)}
+.kind{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:none;display:block}
+.qq{font-weight:700;font-size:15.5px}
+.qq b{color:var(--ink)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-weight:900}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px 1px}.fr>span:last-child{padding:1px 3px 0}
+svg.fig{display:block;max-width:100%;height:auto;max-height:105px;width:auto;color:var(--ink);margin:4px 0}
+svg.fig.sm{max-height:110px}
+.fig.w{max-height:210px;border:1px solid var(--line);border-radius:6px}
+.tb{border-collapse:collapse;margin:6px 0;font-size:14px}.tb th,.tb td{border:1.5px solid var(--line);padding:3px 9px;text-align:center}
+.blank{display:inline-block;border-bottom:1.5px solid var(--ink);min-width:110px;height:1.2em;margin:4px 6px 0 0;vertical-align:bottom}
+.bf{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:middle;margin-top:4px}.bf i{display:block;width:44px;height:22px;border:1.5px solid var(--ink);border-radius:4px}.bf hr{width:52px;border:0;border-top:2px solid var(--ink);margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;font-weight:700}
+.opts>span::before{content:"☐ ";color:var(--mute)}
+.work{height:30px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:12px 12px;border-radius:4px;margin-top:6px;opacity:.7}
+.work.big{height:58px}
+.sol h2{color:var(--ok)}
+.sol ol{padding-left:1.6em;margin:0;font-size:13.5px;display:grid;gap:6px}
+.sol .fx{break-inside:avoid;margin-bottom:10px}
+.sol h3{margin:8px 0 4px;font-size:15px;color:var(--c)}
+.sol .st{color:var(--mute);font-size:12.5px}
+.ft{font-size:11px;color:var(--mute);margin-top:8px;text-align:right}
+@media print{body{background:#fff}.bar,.backF{display:none!important}.pages{padding:0}.page{box-shadow:none;margin:0;width:auto;padding:0;page-break-after:always;border-radius:0}@page{size:A4;margin:12mm}}
+.mode{display:inline-flex;background:rgba(255,255,255,.18);border-radius:12px;padding:3px;gap:3px}
+.mode button{border:0;border-radius:9px;min-height:38px;padding:0 12px;font:inherit;font-weight:800;background:transparent;color:#fff;cursor:pointer}
+.mode button.on{background:#fff;color:var(--c)}
+.pnav{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px auto;flex-wrap:wrap}.pnav:last-child{margin-bottom:90px}
+.pnav button{min-height:46px;padding:0 18px;border:2px solid var(--c);background:#fff;color:var(--c);border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
+.pnav button:disabled{opacity:.35;cursor:default}
+.pnav span{font-weight:800;color:var(--mute)}
+@media(max-width:700px){.bar{position:static}body.una .nums{display:none}}
+@media print{.pnav,.mode{display:none!important}}
+</style>
+<script defer src="visites.js"></script>
+</head>
+<body data-who="Marc">
+<div class="bar">
+ <h1>Fitxes de mates</h1>
+ <select id="who" aria-label="Alumne"></select>
+ <select id="unit" aria-label="Unitat"></select>
+ <select id="which" aria-label="Fitxa"></select>
+ <span class="mode" role="group" aria-label="Com vols veure les fitxes"><button type="button" data-m="una">Una a una</button><button type="button" data-m="totes">Totes alhora</button></span>
+ <label><input type="checkbox" id="sol" checked> Solucionari</label>
+ <button class="btn" id="print">Imprimix</button>
+ <button class="btn" id="resp">✍️ Respon en pantalla</button>
+ <button class="btn" id="scB">✏️ Borrador</button>
+
+ <a href="index.html">Torna a la web</a>
+</div>
+<nav class="nums" id="nums" aria-label="Fitxes de la unitat"></nav>
+<div class="pages" id="out"></div>
+
+<script>
+/* Cada curs té els seus generadors congelats a fitxes/<curs>/ (vegeu el LLIG-ME.md de la carpeta). ?c=6e */
+window.CURSF={'6e':["motor.js", "gens-num.js", "gens-marc.js", "gens-fra.js", "gens-geo.js", "gens-alg.js", "gens-extra.js", "gens-formats.js", "gens-real.js", "gens-geo2.js", "gens-2eso.js", "gens-more.js", "gens-6e.js", "unitats.js", "widgets.js"]};
+(function(){let c='6e';try{const q=new URLSearchParams(location.search).get('c');if(window.CURSF[q])c=q}catch(e){}window.CURSC=c;
+ for(const f of window.CURSF[c])document.write('<script src="fitxes/'+c+'/'+f+'"><\/script>')})();
+</script>
+<script src="equiv.js"></script><script src="respon.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);const G={};M.G.forEach(g=>G[g.id]=g);const UN=window.UNITATS;
+const NFX=20,NEX=8;
+try{const st=JSON.parse(localStorage.getItem('repas-mates-v1'));for(const x of (st&&st.extra)||[])if(UN[x.b]&&!UN[x.n])UN[x.n]=UN[x.b]}catch(e){}
+let who=Object.keys(UN)[0],U0='',F0='';const FX=window.FX_={};let RM=false;try{RM=localStorage.getItem('repas-mates-fxresp')==='1'}catch(e){}try{const q=new URLSearchParams(location.search);if(q.get('r'))RM=q.get('r')==='1';if(UN[q.get('a')])who=q.get('a');U0=q.get('u')||'';F0=q.get('f')||''}catch(e){}
+const unitsOf=w=>{const b=UN[w].u.map(([id,n,gs])=>({id,n,gs,L:UN[w].L}));
+ const tri=[[1,4],[5,8],[9,12]].map(([a,z],i)=>{const ps=b.filter(u=>+u.id>=a&&+u.id<=z);return{id:'T'+(i+1),n:`Repàs del ${['1r','2n','3r'][i]} trimestre (unitats ${a}-${z})`,gs:ps.flatMap(u=>u.gs),parts:ps.map(u=>u.gs),L:UN[w].L,tri:1}});
+ return b.concat(tri,UN[w].plus.u.map(([id,n,gs])=>({id,n,gs,L:UN[w].plus.L,plus:1})))};
+const lab=u=>u.tri?'Repàs trimestral':u.plus?'Avançat':'Unitat '+u.id;
+// FITXES CONGELADES PER CURS: no canvies fitxa() ni els fitxers de fitxes/<curs>/ (vegeu el seu LLIG-ME.md). fitxa() és la mateixa que la de la sèrie A.
+// llavor fixa: la mateixa fitxa sempre ix igual (per a poder tornar-la a imprimir)
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function fitxa(w,u,n){const R=M.rng(hash(w+u.id+'#'+n));const gs=u.gs.filter(g=>G[g]);const prob=gs.filter(g=>g.startsWith('pr_')),rest=gs.filter(g=>!g.startsWith('pr_'));
+ const lvl=n<=7?1:n<=14?2:3;const list=[];let pool=R.sh(rest.length?rest:gs);
+ if(u.parts){for(const ps of u.parts){const ok=ps.filter(g=>G[g]);const pr=ok.filter(g=>g.startsWith('pr_')||g.startsWith('rv_')),nr=ok.filter(g=>!pr.includes(g));const sh=R.sh(nr);list.push(sh[0]);list.push(lvl===3&&pr.length?R.p(pr):sh[1]||sh[0])}
+  return{lvl,ex:list.map((g,i)=>{const R2=M.rng(hash(w+u.id+n+'-'+i));R2.d=lvl;const p=G[g].g(R2,u.L);return{g,p}})}}
+ while(list.length<NEX-(prob.length?(lvl===3?2:1):0)){if(!pool.length)pool=R.sh(rest.length?rest:gs);list.push(pool.shift())}
+ if(prob.length){const pp=R.sh(prob);list.push(pp[0]);if(lvl===3)list.push(pp[1]||pp[0])}
+ return{lvl,ex:list.map((g,i)=>{const R2=M.rng(hash(w+u.id+n+'-'+i));R2.d=lvl;const p=G[g].g(R2,u.L);return{g,p}})}}
+// versió impresa de cada tipus de resposta
+function staticW(t,a,p){const d=document.createElement('div');W[t](d,a,p,()=>{});d.querySelectorAll('.wtip,#mk,#hd,#rc,#mv').forEach(e=>e.remove());const s=d.querySelector('svg');if(s){s.removeAttribute('tabindex');s.removeAttribute('style');s.classList.add('w')}return d.innerHTML}
+function ansBox(p){const a=p.a,u=p.u||a.u||'';
+ switch(a.t){
+  case'mc':return`<div class="opts">${a.o.map(o=>`<span>${o}</span>`).join('')}</div>`;
+  case'frac':return`<div><span class="bf"><i></i><hr><i></i></span></div>`;
+  case'multi':return`<div>${a.f.map(f=>`${f.l?`<small><b>${f.l}</b></small> `:''}<span class="blank"></span>`).join(' ')}</div>`;
+  case'angle':return`<div class="work big"></div><p class="kind">Fes-ho amb el transportador i el regle en el quadern o en el requadre.</p>`;
+  case'rect':case'line':case'point':return staticW(a.t,a,p);
+  case'paint':return M.gridSVG(a,[]);
+  case'order':return`<div class="opts">${a.items.map(o=>`<span>${o}</span>`).join('')}</div><div><span class="blank" style="width:80%"></span></div>`;
+  default:return`<div><span class="blank"></span>${u?` <b>${u}</b>`:''}</div>`}}
+function page(w,u,n){const f=fitxa(w,u,n);FX[n]=f;const dots='●'.repeat(f.lvl)+'○'.repeat(3-f.lvl);
+ return`<section class="page"><div class="hd"><div><h2>${u.tri?u.n:lab(u)+' · '+u.n}</h2><p>Fitxa ${n} de ${NFX} · ${UN[w].curs} · dificultat <span class="dots">${dots}</span></p></div><div class="nm">Nom:<span></span><br><br>Data:<span style="width:90px"></span></div></div>
+ <ol class="ex">${f.ex.map(({g,p},i)=>{const fig=p.proto!=null?W.proto(p.proto):p.fig||'';const big=g.startsWith('pr_')||['o_mult','o_div','o_comb','z_comb','f_comb','a_eq','o_multzeros','d_div','d_mult'].includes(g);
+  return`<li><span class="kind">${G[g].n}</span><div class="qq">${p.q}</div>${fig}${RM?RESP.slot(n,i):ansBox(p)+(p.a.t==='angle'||['rect','line','point'].includes(p.a.t)?'':`<div class="work ${big?'big':''}"></div>`)}</li>`}).join('')}</ol>${RM?RESP.foot(n):''}
+ <p class="ft">Repàs de mates · ${w}</p></section>`}
+function solPage(w,u,ns){return`<section class="page sol"><div class="hd"><div><h2>Solucionari · ${u.tri?u.n:lab(u)+' · '+u.n}</h2><p>${UN[w].curs}</p></div></div>
+ ${ns.map(n=>{const f=fitxa(w,u,n);return`<div class="fx"><h3>Fitxa ${n}</h3><ol>${f.ex.map(({p})=>`<li><b>${M.show(p.a)}</b>${p.st&&p.st.length>1?`<div class="st">${p.st.slice(-2).join(' · ')}</div>`:''}</li>`).join('')}</ol></div>`}).join('')}</section>`}
+function render(){document.body.dataset.who=who;const us=unitsOf(who);const uid=$('#unit').value||us[0].id;const u=us.find(x=>x.id===uid)||us[0];
+ const wh=$('#which').value||'all';const ns=wh==='all'?Array.from({length:NFX},(_,i)=>i+1):[+wh];
+ $('#nums').innerHTML=Array.from({length:NFX},(_,i)=>`<button data-n="${i+1}" class="${wh==String(i+1)?'on':''}">${i+1}</button>`).join('')+`<button class="all ${wh==='all'?'on':''}" data-n="all">Totes</button>`;
+ {const l=document.getElementById('toB');if(l)l.href=`fitxes-b.html?a=${encodeURIComponent(who)}&u=${uid}${wh!=='all'?'&f='+wh:''}`}const one=wh!=='all',k=+wh,nav=one?`<div class="pnav"><button type="button" data-go="${k-1}" ${k<=1?'disabled':''}>← Anterior</button><span>${k} de ${NFX}</span><button type="button" data-go="${k+1}" ${k>=NFX?'disabled':''}>Següent →</button></div>`:'';
+ document.body.classList.toggle('una',one);document.querySelectorAll('.mode [data-m]').forEach(b=>b.classList.toggle('on',(b.dataset.m==='una')===one));
+ $('#out').innerHTML=nav+ns.map(n=>page(who,u,n)).join('')+(!RM&&$('#sol').checked?solPage(who,u,ns):'')+nav;$('#resp').textContent=RM?'🖨️ Torna al mode imprimir':'✍️ Respon en pantalla';if(RM)RESP.mount($('#out'),FX,'A|'+who+'|'+u.id,render)}
+function fillSel(){$('#who').innerHTML=Object.keys(UN).map(w=>`<option ${w===who?'selected':''}>${w}</option>`).join('');
+ $('#unit').innerHTML=unitsOf(who).map(u=>`<option value="${u.id}">${u.tri?u.n:(u.plus?'Avançat '+u.id.slice(1):'Unitat '+u.id)+': '+u.n}</option>`).join('');
+ $('#which').innerHTML=`<option value="all">Totes (${NFX} fitxes)</option>`+Array.from({length:NFX},(_,i)=>`<option value="${i+1}">Fitxa ${i+1}</option>`).join('')}
+$('#who').onchange=e=>{who=e.target.value;fillSel();render()};$('#unit').onchange=render;$('#which').onchange=()=>{vista($('#which').value==='all'?'totes':'una');render()};$('#sol').onchange=render;
+$('#print').onclick=()=>window.print();
+$('#resp').onclick=()=>{RM=!RM;try{localStorage.setItem('repas-mates-fxresp',RM?'1':'0')}catch(e){}render()};$('#scB').onclick=()=>Borrador.toggle();
+let LAST1='1';const vista=v=>{try{localStorage.setItem('repas-mates-fxvista',v)}catch(e){}};
+$('.mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;vista(b.dataset.m);if(b.dataset.m==='totes'){if($('#which').value!=='all')LAST1=$('#which').value;$('#which').value='all'}else if($('#which').value==='all')$('#which').value=LAST1;render()};
+$('#out').addEventListener('click',e=>{const b=e.target.closest('.pnav [data-go]');if(!b||b.disabled)return;$('#which').value=b.dataset.go;render();window.scrollTo(0,0)});
+$('#nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#which').value=b.dataset.n;vista(b.dataset.n==='all'?'totes':'una');render();window.scrollTo(0,0)};
+fillSel();if(U0&&unitsOf(who).some(u=>u.id===U0))$('#unit').value=U0;let V0=null;try{V0=localStorage.getItem('repas-mates-fxvista')}catch(e){}if(!V0)V0=matchMedia('(max-width:700px)').matches?'una':'totes';
+$('#which').value=F0&&+F0>=1&&+F0<=NFX?F0:(U0||V0==='una'?'1':'all');render();
+}
+</script>
+<button class="backF" id="backF" aria-label="Torna a la pàgina anterior">← Torna</button>
+<script>document.getElementById('backF').onclick=()=>{if(history.length>1&&document.referrer)history.back();else location.href='index.html'}</script>
+<script src="borrador.js"></script>
+</body>
+</html>
