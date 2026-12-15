@@ -53,4 +53,10 @@ for(const V of['v1','v2','6e','2eso','3eso','4eso']){const crypto=require('crypt
  if(M.check({t:'num',v:0.75},'3/4',{q:'Escriu en decimal: <span class="fr"><span>3</span><span>4</span></span>'}))fail('conversió fracció→decimal copiada');
  if(M.check({t:'frac',n:3,d:4},{n:'0,75',d:''},{q:'Escriu 0,75 en forma de fracció'}))fail('conversió decimal→fracció copiada');
  if(EQ.unitOf('A (cm²)')!=='cm²'||EQ.unitOf('base')!==null||EQ.unitOf('°')!=='°')fail('EQ.unitOf')}
+// caselles múltiples (Jordi 15/12): cada casella per separat, avís del + només a la casella bona, solució sense «=:»
+{const a={t:'multi',f:[{l:'12 + (+12) =',v:24},{l:'10 % de 80 =',v:8},{l:'(−6)<sup>2</sup> =',v:36}]};
+ const r=M.judge(a,['24','102,5','+36']);if(r.ok||r.each.join()!=='true,false,true'||r.notes.length!==1||!/\(−6\)/.test(r.notes[0]))fail('multi per casella',JSON.stringify(r));
+ if(M.judge(a,['24','8','+35']).notes.length)fail('avís del + en una resposta errònia');
+ if(EQ.numAns('+41',40).notes.length||EQ.fracAns('+3','5',{n:2,d:5}).notes.length)fail('avís del + en una resposta errònia (num/frac)');
+ if(/=:/.test(M.show(a)))fail('solució amb «=:»',M.show(a))}
 console.log(`${M.G.length} generadors, ${N} casos per nivell: ${bad?bad+' errors':'tot correcte'}`);process.exit(bad?1:0);

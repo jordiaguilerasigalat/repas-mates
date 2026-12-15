@@ -47,18 +47,20 @@ const fmt=x=>window.M&&M.fmt?M.fmt(x):String(x).replace('.',',');
 
 // Corregix un número escrit (casella de número). Torna {ok, notes:[]}; ok=null si no és un número.
 // want: valor; tol; unit: unitat esperada (o null); q: enunciat
-EQ.numAns=(s,want,o)=>{o=o||{};const notes=[];if(EQ.plus(s))notes.push(EQ.PLUS);
+// L'avís del + només ix si la resposta és correcta (Jordi 15/12: mai si està malament per altre motiu)
+EQ.numAns=(s,want,o)=>{o=o||{};const notes=[];const pl=()=>{if(EQ.plus(s))notes.unshift(EQ.PLUS)};
  let{v,u}=EQ.split(s);
  if(isNaN(v)||(u&&/^\//.test(u))){const f=EQ.frac(s);if(!f)return{ok:null,notes:[]};
   if(!near(f.v,want,o.tol||1e-9))return{ok:false,notes:[]};
   if(EQ.conv(want,o.q,false))return{ok:false,notes:['El valor és el mateix, però ací cal escriure-ho com a '+(Number.isInteger(want)?'nombre':'nombre decimal')+': '+fmt(want)+'.']};
-  notes.push('Està bé, però cal expressar-ho com a '+(Number.isInteger(want)?'nombre':'nombre decimal')+': '+fmt(want)+'.');return{ok:true,notes}}
+  notes.push('Està bé, però cal expressar-ho com a '+(Number.isInteger(want)?'nombre':'nombre decimal')+': '+fmt(want)+'.');pl();return{ok:true,notes}}
  if(u){if(!o.unit)return{ok:null,notes:[]};
   if(!EQ.sameUnit(u,o.unit))return{ok:false,notes:near(v,want,o.tol)?['El número és correcte, però la unitat no: és '+o.unit+'.']:[]}}
- const ok=near(v,want,o.tol);
+ const ok=near(v,want,o.tol);if(ok)pl();
  return{ok,notes}};
 // Corregix una fracció escrita en dos caselles (o en una: «3/4», o un decimal al numerador).
-EQ.fracAns=(n,d,a,o)=>{o=o||{};const notes=[];if(EQ.plus([n,d]))notes.push(EQ.PLUS);
+EQ.fracAns=(n,d,a,o)=>{const r=fracAns0(n,d,a,o);if(r.ok&&EQ.plus([n,d]))r.notes.unshift(EQ.PLUS);return r};
+const fracAns0=(n,d,a,o)=>{o=o||{};const notes=[];
  const want=a.n/a.d;let N,D;
  const f=EQ.frac(n);if(f&&(!String(d).trim()||EQ.num(d)===1)){N=f.n;D=f.d}else{N=EQ.num(n);D=String(d).trim()?EQ.num(d):1}
  if(isNaN(N)||isNaN(D)||!D)return{ok:false,notes:[]};
@@ -76,6 +78,20 @@ M.plus=EQ.plus;M.PLUS=EQ.PLUS;
 // milers sense punt també a les fitxes congelades (els seus motors encara escriuen 40.000)
 {const f0=M.fmt;M.fmt=function(n,dec){return f0(n,dec).replace(/\d{1,3}(?:\.\d{3})+(?![\d])/g,x=>{x=x.replace(/\./g,'');return x.length>=5?x.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0'):x})}}
 const unitOf=(a,p)=>a.u||(p&&p.u)||null;
+// etiqueta d'una casella sense el «=» final («10 % de 80 =» → «10 % de 80»)
+const mlab=l=>String(l).replace(/\s*=\s*$/,'');
+// solució de les caselles múltiples: «12 + (+12) = 24», no «12 + (+12) =: 24»
+{const s0=M.show;M.show=function(a){if(a&&a.t==='multi')return a.f.map(f=>f.l?mlab(f.l)+(/=\s*$/.test(f.l)?' = ':': ')+M.fmt(f.v):M.fmt(f.v)).join(' · ');return s0(a)}}
+// caselles múltiples (activitat flaix...): avís que només compta si totes estan bé, i cada casella en verd o roig en corregir
+if(window.W&&W.multi){const m0=W.multi;W.multi=function(h,a,p,sub){const w=m0.apply(this,arguments);
+  if(a.f.length>1){const t=document.createElement('p');t.className='mtip';t.style.cssText='font-size:13px;font-weight:800;color:#8a5a00;margin:6px 0 0';
+   t.textContent='Compta com a bé només si totes les caselles estan bé.';h.querySelector('.ans').after(t)}
+  const l0=w.lock;w.lock=function(ok){l0.apply(this,arguments);let r=null;try{r=M.judge(a,w.get(),p)}catch(e){}
+   const is=h.querySelectorAll('.ans input');if(r&&r.each)is.forEach((i,j)=>i.classList.add(r.each[j]?'iok':'iko'))};
+  return w};
+ if(window.document&&!document.getElementById('mstyle')){const st=document.createElement('style');st.id='mstyle';
+  st.textContent='.ans.mf input.iok{border-color:#2e9e5b!important;background:#e6f5ec!important}.ans.mf input.iko{border-color:#c62828!important;background:#fdecec!important}';
+  (document.head||document.documentElement).appendChild(st)}}
 // M.judge: {ok, notes} amb els avisos; M.check continua tornant només sí/no
 M.judge=function(a,v,p){const q=p&&p.q;
  try{switch(a&&a.t){
@@ -83,8 +99,9 @@ M.judge=function(a,v,p){const q=p&&p.q;
  case'multi':{const rs=v.map((x,i)=>EQ.numAns(x,a.f[i].v,{tol:a.f[i].tol||a.tol,unit:a.f[i].u||null,q}));
   if(rs.some(r=>r.ok===null))return{ok:false,notes:[],bad:true};
   if(a.any){const nums=v.map(x=>{const f=EQ.frac(x);return f?f.v:EQ.split(x).v});const want=a.f.map(f=>f.v).sort((x,y)=>x-y),got=nums.slice().sort((x,y)=>x-y);
-   return{ok:want.every((w,i)=>near(w,got[i],a.tol)),notes:EQ.plus(v)?[EQ.PLUS]:[]}}
-  return{ok:rs.every(r=>r.ok),notes:[...new Set(rs.flatMap(r=>r.notes))]}}
+   const ok=want.every((w,i)=>near(w,got[i],a.tol));return{ok,notes:ok&&EQ.plus(v)?[EQ.PLUS]:[]}}
+  const lab=i=>a.f.length>1&&a.f[i].l?'<b>'+mlab(a.f[i].l)+'</b>: ':'';
+  return{ok:rs.every(r=>r.ok),each:rs.map(r=>!!r.ok),notes:rs.flatMap((r,i)=>r.notes.map(t=>lab(i)+t))}}
  case'frac':{const r=EQ.fracAns(v.n,v.d,a,{q});return r}
  case'txt':{const ok=a.v.some(x=>EQ.isHora(x)?EQ.hora(x)!=null&&EQ.hora(x)===EQ.hora(v):String(x).toUpperCase().replace(/\s+/g,'')===String(v).toUpperCase().replace(/\s+/g,''));return{ok,notes:[]}}
  }}catch(e){}
