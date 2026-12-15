@@ -55,10 +55,13 @@ const lvl=k=>{const s=st(k);return s?Math.min(s.b,4)/4:0};
 const mastery=u=>{const ks=skills(u);return ks.reduce((a,k)=>a+lvl(k),0)/ks.length};
 const curUnit=()=>S.unit[S.who]||'1';
 const streak=()=>{const ds=new Set(P().days);let d=today();if(!ds.has(d))d--;let n=0;while(ds.has(d)){n++;d--}return n};
-function record(k,ok,seed,helped,pb,given){const p=P(),d=today();const s=p.sk[k]||(p.sk[k]={b:0,d:d,n:0,ok:0,last:null});
- s.n++;p.n++;if(ok){s.ok++;p.ok++}
- if(ok&&!helped){s.b=Math.min(s.b+1,GAP.length-1);s.d=d+GAP[s.b]}else if(ok){s.d=d+1}else{s.b=Math.max(0,s.b-2);s.d=d+1}
- s.last=ok?1:0;if(window.PREMIS)PREMIS.answer(p,ok);
+/* half: encertat a la segona oportunitat (Jordi 15/12). Compta mig punt; per a la repetició espaiada és com un encert amb ajuda
+   (no puja de nivell i torna demà), no va a les errades pendents i es guarda a p.si (pestanya «Segons intents»). */
+function record(k,ok,seed,helped,pb,given,half){const p=P(),d=today();const s=p.sk[k]||(p.sk[k]={b:0,d:d,n:0,ok:0,last:null});
+ s.n++;p.n++;if(ok){const v=half?.5:1;s.ok+=v;p.ok+=v}
+ if(half){const dd=new Date();(p.si=p.si||[]).push({k,dt:`${dd.getDate()}/${dd.getMonth()+1}`,g:half.g,pb:pb?{q:pb.q,fig:pb.fig,a:pb.a,st:pb.st}:null});if(p.si.length>150)p.si.shift()}
+ if(ok&&!helped&&!half){s.b=Math.min(s.b+1,GAP.length-1);s.d=d+GAP[s.b]}else if(ok){s.d=d+1}else{s.b=Math.max(0,s.b-2);s.d=d+1}
+ s.last=ok?1:0;if(window.PREMIS&&!half)PREMIS.answer(p,ok);
  if(!ok){p.err=p.err.filter(e=>!(e.k===k&&e.s===seed));p.err.push({k,s:seed,g:given,pb:pb?{q:pb.q,fig:pb.fig,proto:pb.proto,a:pb.a,st:pb.st,u:pb.u}:null});if(p.err.length>40)p.err.shift();
   const dd=new Date();(p.hx=p.hx||[]).push({k,dt:`${dd.getDate()}/${dd.getMonth()+1}`,g:given,pb:pb?{q:pb.q,fig:pb.fig,a:pb.a,st:pb.st}:null});if(p.hx.length>150)p.hx.shift()}
  if(!p.days.includes(d)){p.days.push(d);if(p.days.length>400)p.days.shift()}save()}
@@ -96,7 +99,7 @@ function pzRender(){if(!window.PREMIS)return;const p=P(),c=pctx();const nw=PREMI
  $('#pzCard').innerHTML=`<h3 style="margin:0 0 6px">🏆 Els meus premis</h3><div class="pzhome"><span class="pzc">${PREMIS.count(p,c)}</span><span style="font-weight:800">medalles i trofeus</span><button class="btn alt sm" id="pzOpen">Obri la vitrina</button></div>${nw.length?`<p class="note"><b>Nou!</b> ${nw.map(esc).join(' · ')}</p>`:''}<p class="pznext">${PREMIS.next(p,c)}</p>`}
 function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAction();
  $('#goNext').innerHTML=`<span class="gn1">▶ ${esc(na[1])}</span><span class="gn2">${esc(na[2])}</span>`;$('#goNext').dataset.act=na[0];
- $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${sv.ok} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';const FK=FXK[UN[S.who].L]||FXK.M,FC0=FXC[UN[S.who].L];$('#fxLink').href=FC0?`fitxes-curs.html?c=${FC0[0]}`:'fitxes.html?a='+FK[0];const triOK=i=>UN[S.who].u.some(([id])=>/^\d+$/.test(id)&&+id>i*4&&+id<=i*4+4),triFx=!FK[1]||!!FC0;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>!triOK(i)||!triFx?'':`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${FC0?`fitxes-curs.html?c=${FC0[0]}&a=${encodeURIComponent(FC0[1])}`:`fitxes.html?a=${FK[0]}`}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');$('#triExams').innerHTML=['1r','2n','3r'].map((t,i)=>{if(!triOK(i))return'';const lx=(P().ex||[]).filter(e=>e.u==='T'+(i+1)).pop();return`<button class="btn alt" data-xu="T${i+1}">Examen del ${t} trimestre${lx?` · últim: ${M.fmt(lx.nota)}`:''}</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl('T'+(i+1))}">🖨️ Imprimix-lo</a>`}).join('');
+ $('#resume').innerHTML=sv?`<div class="card resume"><div><b>Tens una sessió guardada</b><br><span>${esc(sv.label)} · vas per l'exercici ${sv.i+1} de ${sv.list.length} (${M.fmt(sv.ok)} encerts)</span></div><div class="row"><button class="btn alt sm" id="resDel">Descarta-la</button></div></div>`:'';const FK=FXK[UN[S.who].L]||FXK.M,FC0=FXC[UN[S.who].L];$('#fxLink').href=FC0?`fitxes-curs.html?c=${FC0[0]}`:'fitxes.html?a='+FK[0];const triOK=i=>UN[S.who].u.some(([id])=>/^\d+$/.test(id)&&+id>i*4&&+id<=i*4+4),triFx=!FK[1]||!!FC0;$('#triLinks').innerHTML=['1r','2n','3r'].map((t,i)=>!triOK(i)||!triFx?'':`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${FC0?`fitxes-curs.html?c=${FC0[0]}&a=${encodeURIComponent(FC0[1])}`:`fitxes.html?a=${FK[0]}`}&u=T${i+1}">${t} trimestre (unitats ${i*4+1}-${i*4+4})</a>`).join('');$('#triExams').innerHTML=['1r','2n','3r'].map((t,i)=>{if(!triOK(i))return'';const lx=(P().ex||[]).filter(e=>e.u==='T'+(i+1)).pop();return`<button class="btn alt" data-xu="T${i+1}">Examen del ${t} trimestre${lx?` · últim: ${M.fmt(lx.nota)}`:''}</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl('T'+(i+1))}">🖨️ Imprimix-lo</a>`}).join('');
  $('#stStreak').textContent=streak();$('#stDone').textContent=p.n;$('#stAcc').textContent=p.n?Math.round(p.ok/p.n*100)+'%':'–';
  const wn=weekN(p);$('#week').innerHTML=`Objectiu de la setmana: ${Array.from({length:GOAL},(_,i)=>`<i class="${i<wn?'on':''}"></i>`).join('')} ${wn>=GOAL?'aconseguit! 🎉':`${wn} de ${GOAL} sessions`}`;
  $('#errTxt').textContent=p.err.length?`Tens ${p.err.length} exercici${p.err.length>1?'s':''} per a tornar a fer.`:'No tens errades pendents.';{const eu=errExUrl();$('#errEx').innerHTML=eu?`<a class="btn alt sm" style="text-decoration:none;display:inline-flex;align-items:center" href="${eu}">🖨️ Examen de les meues errades</a>`:''}$('#goErr').disabled=!p.err.length;
@@ -109,7 +112,7 @@ function renderHome(){renderHead();const p=P();const sv=p.saved;const na=nextAct
  $('#units').innerHTML=us.filter(u=>!u.plus&&!u.prev).map(card).join('');
  const pl=us.filter(u=>u.plus),pv=us.filter(u=>u.prev);$('#plusBox').innerHTML=(pl.length?`<h2 class="sec">${UN[S.who].plus.nom}</h2><p class="secp">Per a anar més enllà del curs.</p><div class="units">${pl.map(card).join('')}</div>`:'')
   +(pv.length?`<details class="prevBox" ${S.prevOpen&&S.prevOpen[S.who]?'open':''}><summary class="sec">${UN[S.who].prev.nom}</summary><p class="secp">Les unitats del curs passat, per a repassar. El que ja havies fet continua guardat i la sessió d'hui te'l torna a preguntar de tant en tant.</p><div class="units">${pv.map(card).join('')}</div></details>`:'');
- $('#log').innerHTML=p.log.slice(-6).reverse().map(l=>`<li><span>${l.d} · ${esc(l.t)}</span><b>${l.ok}/${l.n}</b></li>`).join('')||'<li>Encara no hi ha cap sessió.</li>';
+ $('#log').innerHTML=p.log.slice(-6).reverse().map(l=>`<li><span>${l.d} · ${esc(l.t)}</span><b>${M.fmt(l.ok)}/${l.n}</b></li>`).join('')||'<li>Encara no hi ha cap sessió.</li>';
  calRender();pzRender();
  resetUI(false)}
 function resetUI(ask){$('#resetRow').innerHTML=ask?`<span>Segur que vols esborrar tot el progrés de ${esc(S.who)}?</span><button class="btn sm" id="resetYes">Sí, esborra</button><button class="btn alt sm" id="resetNo">No</button>${S.extra.some(x=>x.n===S.who)?`<button class="btn alt sm" id="delWho">Esborra el perfil de ${esc(S.who)}</button>`:''}`:`<button class="btn alt sm" id="resetBtn">Esborra el progrés de ${esc(S.who)}</button>`}
@@ -127,9 +130,9 @@ window.addEventListener('popstate',()=>{if(VIEW==='quiz'&&Q&&!Q.asked&&(Q.i>0||Q
 function askLeave(){$('#leave').hidden=false;$('#leave').scrollIntoView({block:'nearest'})}
 /* guardar la sessió a mitges */
 function saveSession(){if(!Q)return;if(Q.kind==='prob'&&Q.done&&Q.i===Q.list.length-1&&!ladderNext())return;const i=Q.done?Q.i+1:Q.i;if(i>=Q.list.length)return;
- P().saved={kind:Q.kind,arg:Q.arg,label:Q.label,list:Q.list,i,ok:Q.ok,miss:Q.miss,med0:[...Q.med0],when:Date.now()};save()}
+ P().saved={kind:Q.kind,arg:Q.arg,label:Q.label,list:Q.list,i,ok:Q.ok,miss:Q.miss,half:Q.half,med0:[...Q.med0],when:Date.now()};save()}
 function resumeSession(){const sv=P().saved;if(!sv)return;delete P().saved;save();
- Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],label:sv.label,snap:window.PREMIS?PREMIS.snap(P(),pctx()):null,t0:Date.now(),med0:new Set(sv.med0||[])};show('quiz');renderQ()}
+ Q={kind:sv.kind,arg:sv.arg,list:sv.list,i:sv.i,ok:sv.ok,miss:sv.miss||[],half:sv.half||[],label:sv.label,snap:window.PREMIS?PREMIS.snap(P(),pctx()):null,t0:Date.now(),med0:new Set(sv.med0||[])};show('quiz');renderQ()}
 function leaveQuiz(keep){if(keep)saveSession();if(Q)Q.asked=true;$('#leave').hidden=true;goBack()}
 /* còpia del progrés en un fitxer */
 function exportData(){if(esPare())fromStore();const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');const d=new Date();
@@ -174,8 +177,8 @@ function start(kind,arg){let list=[],label='';const d=today();
   list=EXAM.list(parts,sd);label='Examen · '+EXAM.title(t,parts)}
  else if(kind==='skill'){list=Array.from({length:8},()=>({k:arg,s:rseed()}));label=gOf(arg).n}
  if(!list.length)return;
- Q={kind,arg,list,i:0,ok:0,miss:[],label,t0:Date.now(),med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
-function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!$('#scratch').hidden)setTimeout(scOpen,0);if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;
+ Q={kind,arg,list,i:0,ok:0,miss:[],half:[],label,t0:Date.now(),med0:new Set(units().filter(u=>mastery(u)>=.8).map(u=>u.id))};show('quiz');renderQ()}
+function renderQ(){const it=Q.list[Q.i];$('#leave').hidden=true;if(!$('#scratch').hidden)setTimeout(scOpen,0);if(!it.pb&&!it.d)it.d=dOf(it.k);const pb=it.pb?JSON.parse(JSON.stringify(it.pb)):gen(it.k,it.s,it.d);Q.pb=pb;Q.done=false;Q.helped=0;Q.t2=null;
  if(Q.kind==='prob'){$('#qLabel').textContent=`${Q.label} · nivell ${NIV[it.d]} (${it.d} de 3)`;$('#qProg').style.width=((it.d-1)/3*100)+'%'}else if(it.qn){$('#qLabel').textContent=`${Q.label} · pregunta ${it.qn}${it.al?' '+it.al+')':''} de 10`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}else{$('#qLabel').textContent=`${Q.label} · ${Q.i+1} de ${Q.list.length}`;$('#qProg').style.width=(Q.i/Q.list.length*100)+'%'}
  $('#qIns').textContent=(Q.kind==='skill'?'':gOf(it.k).n+'  ')+(it.d?'●'.repeat(it.d)+'○'.repeat(3-it.d):'')+(it.pt?'  · '+EXAM.pts(it.pt):'');
  $('#qQ').innerHTML=pb.q;const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;$('#qFig').innerHTML=fig?`<div class="figw">${fig}</div>`:'';$('#qGrid').classList.toggle('hasfig',!!fig||/<table|<svg/.test(pb.q));
@@ -198,7 +201,7 @@ function keypad(h){const ins=[...h.querySelectorAll('input.n')];if(!ins.length||
  const tg=document.createElement('button');tg.type='button';tg.className='kptg';tg.textContent=on?'Amaga el teclat':'Teclat en pantalla';
  tg.onclick=()=>{box.hidden=!box.hidden;S.kp=!box.hidden;save();tg.textContent=box.hidden?'Teclat en pantalla':'Amaga el teclat'};
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur.disabled)return;const k=b.dataset.k;
-  if(k==='del')cur.value=cur.value.slice(0,-1);else if(k==='next'){cur=ins[(ins.indexOf(cur)+1)%ins.length]}
+  if(k==='del')cur.value=cur.value.slice(0,-1);else if(k==='next'){let j=ins.indexOf(cur);for(let t=0;t<ins.length;t++){j=(j+1)%ins.length;if(!ins[j].disabled)break}cur=ins[j]}
   else if(k==='−'){cur.value=cur.value.startsWith('−')||cur.value.startsWith('-')?cur.value.slice(1):'−'+cur.value}else cur.value+=k;
   ins.forEach(i=>i.classList.toggle('kpcur',i===cur))});
  ins[0].classList.toggle('kpcur',on);const anchor=h.querySelector('.ans');anchor.after(box);box.before(tg)}
@@ -212,19 +215,29 @@ function submit(){if(Q.done)return;if(Q.w.empty()){const i=$('#qA input');if(i)i
  const bad=v=>v!=null&&String(v).trim()&&isNaN(EQ.num(v))&&!EQ.frac(v);const gv=Q.w.get();
  if(((Q.pb.a.t==='num'||Q.pb.a.t==='multi')&&M.badInput(Q.pb.a,gv,Q.pb))||(Q.pb.a.t==='frac'&&(bad(gv.n)||bad(gv.d)))){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Escriu la resposta amb xifres (per exemple 800000 o 3,5). Si poses la unitat, que siga la de l\'enunciat.</b>';return}
  if(M.needUnit(Q.pb.a,gv,Q.pb)){const tip=document.querySelector('#qA .wtip')||(()=>{const p=document.createElement('p');p.className='wtip';$('#qA .ans').after(p);return p})();tip.innerHTML='<b style="color:var(--bad)">Gairebé! Falta la unitat: escriu-la al costat del número per a continuar.</b>';const i=$('#qA input');if(i)i.focus();return}
- Q.done=true;const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv,pb),NOTES=M.notes(pb.a,gv,pb);it.r=ok;
- record(it.k,ok,it.s,Q.helped>0,pb,ok?null:givenTxt(pb.a,gv));if(ok){Q.ok++;if(it.re){P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s));if(window.PREMIS)PREMIS.fixed(P());save()}}else Q.miss.push({it,pb,g:givenTxt(pb.a,gv)});
+ const it=Q.list[Q.i],pb=Q.pb,ok=M.check(pb.a,gv,pb),NOTES=M.notes(pb.a,gv,pb);
+ // segona oportunitat (menys als exàmens): ni solució, ni explicació, ni avisos que la donen
+ if(!ok&&!Q.t2&&Q.kind!=='exam'&&EQ.retryOK($('#qA'))){Q.t2={g:givenTxt(pb.a,gv)};EQ.retry($('#qA'),pb.a,gv,pb);
+  document.querySelectorAll('#qA .wtip').forEach(e=>{if(!e.closest('.ans'))e.innerHTML=''});
+  // l'avís just davall de la resposta (al mòbil el quadre de baix queda amagat pel teclat en pantalla)
+  const hq=$('#qA'),an=hq.querySelector('.ans')||hq.querySelector('.opts')||hq.querySelector('svg.w');if(!hq.querySelector('.seg2')){const t=document.createElement('p');t.className='seg2';t.setAttribute('role','alert');t.textContent='🔁 '+EQ.SEG;if(an&&an.parentNode===hq)an.after(t);else hq.prepend(t)}
+  $('#fb').className='fb';$('#fb').innerHTML='';setTimeout(()=>beep(false),0);
+  const fi=[...$('#qA').querySelectorAll('input')].find(e=>!e.disabled&&e.offsetParent);if(fi)try{fi.focus({preventScroll:true})}catch(e){}
+  return}
+ Q.done=true;it.r=ok;const half=ok&&Q.t2?Q.t2:null;document.querySelectorAll('#qA .seg2').forEach(e=>e.remove());if(half)it.half=1;
+ const g2=givenTxt(pb.a,gv),gTxt=Q.t2&&!ok?`1r intent: ${Q.t2.g==null?'?':Q.t2.g} · 2n intent: ${g2==null?'?':g2}`:g2;
+ record(it.k,ok,it.s,Q.helped>0,pb,ok?null:gTxt,half);if(half)Q.half.push({it,pb,g:half.g});if(ok){Q.ok+=half?.5:1;if(it.re){P().err=P().err.filter(e=>!(e.k===it.k&&e.s===it.s));if(window.PREMIS)PREMIS.fixed(P());save()}}else Q.miss.push({it,pb,g:gTxt});
  Q.w.lock(ok);document.querySelectorAll('#qA .kp,#qA .kptg').forEach(e=>e.remove());const c=$('#chk');if(c)c.parentNode.remove();$('#helpBtn').hidden=true;$('#help').className='help';
  const fb=$('#fb');fb.className='fb show '+(ok?'good':'bad');setTimeout(()=>beep(ok),0);
- fb.innerHTML=`<strong class="t">${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(Q.helped?' (amb ajuda)':''):'No és correcte.'}</strong>${NOTES.map(t=>`<p class="why">💡 ${t}</p>`).join('')}${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
+ fb.innerHTML=`<strong class="t">${ok?(half?'Correcte a la segona! Compta mig punt.':PRAISE[Math.floor(Math.random()*PRAISE.length)])+(Q.helped?' (amb ajuda)':''):Q.t2?'Tampoc és correcte.':'No és correcte.'}</strong>${NOTES.map(t=>`<p class="why">💡 ${t}</p>`).join('')}${ok?'':`${pb.a.why&&pb.a.why[gv]?`<p class="why">⚠️ ${pb.a.why[gv]}</p>`:''}<p>La resposta és: <b>${M.show(pb.a)}</b></p>`}
   ${pb.st&&pb.st.length?`<details ${ok?'':'open'}><summary><b>Com es resol</b></summary><ol>${pb.st.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;
  const n=$('#next');n.hidden=false;n.textContent=Q.i+1<Q.list.length?'Següent':'Acaba';
  if(Q.kind==='prob'){n.textContent=ok?(it.d===3?'Acaba el repte 🏆':`Puja al nivell ${NIV[it.d+1]}`):'Un altre problema del mateix nivell';if(!ok)fb.insertAdjacentHTML('afterbegin','<p style="margin:0 0 6px"><b>Llig com es resol i torna-ho a provar amb un problema nou del mateix nivell.</b></p>')}
  n.focus()}
-function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.length,segons:(Date.now()-(Q.t0||Date.now()))/1000,errades:Q.miss.map(({it,pb,g})=>({p:gOf(it.k).n+': '+pb.q,r:g==null?'':String(g),c:M.show(pb.a)}))})}catch(e){}
+function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.length,segons:(Date.now()-(Q.t0||Date.now()))/1000,errades:Q.miss.map(({it,pb,g})=>({p:gOf(it.k).n+': '+pb.q,r:g==null?'':String(g),c:M.show(pb.a)})).concat(Q.half.map(({it,pb,g})=>({p:gOf(it.k).n+': '+pb.q,r:g==null?'':String(g),c:M.show(pb.a),s2:1})))})}catch(e){}
  const p=P(),d=new Date(),rid=Date.now();if(Q.kind==='daily')p.dd=today();p.log.push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,t:Q.label,ok:Q.ok,n:Q.list.length,u:(Q.kind==='unit'||Q.kind==='exam'||(Q.kind==='err'&&Q.arg))?Q.arg:(Q.kind==='skill'?(units().find(u=>skills(u).includes(Q.arg))||{}).id:undefined)});if(p.log.length>80)p.log.shift();
  const w0=weekN(p);if(Q.list.length>=5)p.wk={w:weekNo(),n:w0+1};save();let r=Q.ok/Q.list.length;
- $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${Q.ok}/${Q.list.length}`;
+ $('#eLabel').textContent=Q.label;$('#eScore').textContent=`${M.fmt(Q.ok)}/${Q.list.length}`;
  const lastIt=Q.list[Q.list.length-1],won=Q.kind==='prob'&&lastIt.r&&lastIt.d===3;if(Q.kind==='prob')$('#eScore').textContent=won?'🏆 Repte superat!':`Has arribat al nivell ${NIV[Math.max(...Q.list.map(x=>x.d))]}`;
  if(Q.kind==='exam'){const nota=Q.list.every(x=>x.pt)?Math.round(Q.list.reduce((a,x)=>a+(x.r?x.pt:0),0)*100)/100:Math.round(Q.ok/Q.list.length*100)/10;r=nota/10;(p.ex=p.ex||[]).push({id:rid,d:`${d.getDate()}/${d.getMonth()+1}`,u:Q.arg,t:Q.label.replace(/^Examen · /,''),nota});if(p.ex.length>60)p.ex.shift();save();
   $('#eScore').innerHTML=`Nota: ${M.fmt(nota)}<small style="font-size:.45em"> / 10</small>`}
@@ -232,7 +245,8 @@ function finish(){if(window.SEG)try{SEG.sessio({tema:Q.label,ok:Q.ok,n:Q.list.le
  if(window.PREMIS){PREMIS.session(p,Q.ok,Q.list.length,weekNo(),weekN(p)>=GOAL);if(won)p.rec.ladder=(p.rec.ladder||0)+1;const pr=PREMIS.check(p,pctx(),Q.snap);if(pr.rec.length)extra.push('🎉 Nou rècord: '+pr.rec.join(', ')+'!');extra.push(...pr.med);save()}
  else{const nm=units().filter(u=>mastery(u)>=.8&&!Q.med0.has(u.id));if(nm.length)extra.push('Nova medalla 🏅: '+nm.map(u=>u.n).join(', '))}
  $('#eMsg').textContent=Q.kind==='prob'?(won?`Has fet els tres nivells (fàcil, mitjà i difícil) en ${Q.list.length} problemes.`+(Q.list.length===3?' Sense cap errada! 🎉':''):'Torna-ho a provar amb un repte nou.'):(Q.kind==='exam'?(r>=.9?'Excel·lent! ':r>=.7?'Notable! ':r>=.5?'Aprovat. ':'Encara no està aprovat. ')+(r<1?'Mira a baix què has fallat i repassa-ho. ':''):'')+(Q.kind==='exam'?'':(r===1?'Perfecte! Ho domines.':r>=.8?'Molt bé! Quasi tot correcte.':r>=.5?'Bé! Repassa les que has fallat.':'Cal repassar-ho una mica més. Les errades tornaran a eixir.'))+(extra.length?' '+extra.join(' '):'');
- $('#again').textContent=Q.kind==='exam'?'Un altre examen':Q.kind==='prob'?'Un altre repte (problemes nous)':'Una altra ronda';$('#eMiss').innerHTML=Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'';
+ $('#again').textContent=Q.kind==='exam'?'Un altre examen':Q.kind==='prob'?'Un altre repte (problemes nous)':'Una altra ronda';$('#eMiss').innerHTML=(Q.miss.length?'<li><b>Per a repassar</b></li>'+Q.miss.map(({it,pb})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'')
+  +(Q.half.length?`<li><b>🔁 Segons intents</b> <small>(bé a la segona: mig punt cada un)</small></li>`+Q.half.map(({it,pb,g})=>`<li><small>${esc(gOf(it.k).n)}</small><br>${pb.q}<br><small>La primera vegada vas posar:</small> <b style="color:var(--bad)">${esc(g==null?'?':String(g))}</b> · <small>Resposta:</small> <b>${M.show(pb.a)}</b></li>`).join(''):'');
  show('end')}
 
 /* ---------- teoria i exemples de la unitat ---------- */
@@ -263,9 +277,9 @@ function showResum(id){const u=findU(id);if(!u)return;const ks=skills(u);
  show('resum',id)}
 function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skills(u),kset=new Set(ks);
  const n=ks.reduce((a,k)=>a+(st(k)?st(k).n:0),0),ok=ks.reduce((a,k)=>a+(st(k)?st(k).ok:0),0),m=mastery(u);
- const exs=(p.ex||[]).filter(e=>e.u===u.id),lx=exs[exs.length-1],errs=p.err.filter(e=>kset.has(e.k)),hx=(p.hx||[]).filter(e=>kset.has(e.k));
+ const exs=(p.ex||[]).filter(e=>e.u===u.id),lx=exs[exs.length-1],errs=p.err.filter(e=>kset.has(e.k)),hx=(p.hx||[]).filter(e=>kset.has(e.k)),si=(p.si||[]).filter(e=>kset.has(e.k));
  $('#uLabel').textContent=u.plus?UN[S.who].plus.nom:u.prev?UN[S.who].prev.nom:'Unitat '+u.id;$('#uTitle').textContent=u.n;
- const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']].filter(x=>x[0]!=='uFxA'||!NOFX.has(u.id));
+ const nav=[['uRes','Resultats'],['uCor','Correccions'+(errs.length?` (${errs.length})`:'')],['uSeg','Segons intents'+(si.length?` (${si.length})`:'')],['uFreq','Errades freqüents'],['uTeo','Teoria i exercicis'],['uFxA','Fitxes']].filter(x=>x[0]!=='uFxA'||!NOFX.has(u.id));
  $('#uGo').innerHTML=`<div class="ustats"><div class="stat"><b>${Math.round(m*100)}%</b><span>dominat</span></div><div class="stat"><b>${n}</b><span>exercicis</span></div><div class="stat"><b>${n?Math.round(ok/n*100)+'%':'–'}</b><span>encerts</span></div><div class="stat"><b>${lx?M.fmt(lx.nota):'–'}</b><span>últim examen</span></div></div>
   <div class="bar" style="margin:10px 0 14px"><i style="width:${Math.round(m*100)}%"></i></div>
   <div class="row"><button class="btn" data-pu="${u.id}">Practica tota la unitat</button><button class="btn alt" data-xu="${u.id}">Examen (nota sobre 10)</button><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${exUrl(u.id+':10')}">🖨️ Imprimix un examen</a><button class="btn alt" data-rs="${u.id}">📄 Full resum</button>${errs.length?`<button class="btn alt" data-eu="${u.id}">Repetix les ${errs.length} errades</button>`:''}${errExUrl(u.id)?`<a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${errExUrl(u.id)}">🖨️ Examen de les errades</a>`:''}</div>
@@ -275,23 +289,28 @@ function showUnit(id){const u=findU(id);if(!u)return;Q=null;const p=P(),ks=skill
  const sk=ks.filter(k=>st(k)).map(k=>({k,s:st(k)}));
  let h=`<h3 class="usec" id="uRes">Resultats</h3>`;
  h+=exs.length?`<table class="ut"><tr><th>Examen</th><th>Nota</th></tr>${exs.slice(-6).reverse().map(e=>`<tr><td>${e.d}</td><td class="n"><b style="color:${e.nota>=5?'var(--ok)':'var(--bad)'}">${M.fmt(e.nota)}</b></td></tr>`).join('')}</table>`:'<p class="note">Encara no has fet l\'examen d\'esta unitat.</p>';
- if(logs.length)h+=`<table class="ut"><tr><th>Sessió</th><th></th><th>Encerts</th></tr>${logs.map(l=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td></tr>`).join('')}</table>`;
+ if(logs.length)h+=`<table class="ut"><tr><th>Sessió</th><th></th><th>Encerts</th></tr>${logs.map(l=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${M.fmt(l.ok)}/${l.n}</td></tr>`).join('')}</table>`;
  // correccions
  h+=`<h3 class="usec" id="uCor">Correccions</h3>`;
  const showE=e=>{const pb=e.pb;if(!pb)return'';return`<details class="cor"><summary><small>${esc(gOf(e.k).n)}${e.dt?' · '+e.dt:''}</small><br>${pb.q}</summary>${pb.fig?`<div class="figw">${pb.fig}</div>`:''}${e.g!=null?`<p>Vas contestar: <b style="color:var(--bad)">${esc(String(e.g))}</b></p>`:''}<p>Resposta correcta: <b style="color:var(--ok)">${M.show(pb.a)}</b></p>${pb.st&&pb.st.length?`<ol>${pb.st.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</details>`};
  const recent=hx.slice(-12).reverse();
  h+=recent.length?`<p class="note">Les últimes errades d'esta unitat, amb la resposta i com es resol. Toca una per a obrir-la.</p>${recent.map(showE).join('')}`:'<p class="note">Cap errada en esta unitat. Molt bé!</p>';
+ // segons intents: els que va fallar la primera vegada i va encertar a la segona (compten mig punt)
+ h+=`<h3 class="usec" id="uSeg">Segons intents</h3>`;
+ const showS=e=>{const pb=e.pb;if(!pb)return'';return`<details class="cor"><summary><small>${esc(gOf(e.k).n)}${e.dt?' · '+e.dt:''}</small><br>${pb.q}</summary>${pb.fig?`<div class="figw">${pb.fig}</div>`:''}${e.g!=null?`<p>La primera vegada vas posar: <b style="color:var(--bad)">${esc(String(e.g))}</b></p>`:''}<p>A la segona ho vas encertar: <b style="color:var(--ok)">${M.show(pb.a)}</b></p>${pb.st&&pb.st.length?`<ol>${pb.st.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</details>`};
+ const sr=si.slice(-12).reverse();
+ h+=sr.length?`<p class="note">Exercicis que no estaven bé la primera vegada i vas arreglar a la segona. Compten mig punt. Toca'n un per a veure què havies posat.</p>${sr.map(showS).join('')}`:'<p class="note">Cap exercici encertat a la segona oportunitat en esta unitat.</p>';
  // errades freqüents
  const weak=sk.filter(x=>x.s.n>x.s.ok).sort((a,b)=>(b.s.n-b.s.ok)/b.s.n-(a.s.n-a.s.ok)/a.s.n).slice(0,5);
  h+=`<h3 class="usec" id="uFreq">Errades freqüents</h3>`;
- h+=weak.length?`<p class="note">On has fallat més:</p><ul class="weak">${weak.map(x=>`<li><span>${esc(gOf(x.k).n)}</span><b>${x.s.n-x.s.ok} de ${x.s.n}</b><button class="btn sm" data-sk="${x.k}">Practica-ho</button></li>`).join('')}</ul>`:'<p class="note">Encara no hi ha errades a esta unitat.</p>';
+ h+=weak.length?`<p class="note">On has fallat més:</p><ul class="weak">${weak.map(x=>`<li><span>${esc(gOf(x.k).n)}</span><b>${M.fmt(x.s.n-x.s.ok)} de ${x.s.n}</b><button class="btn sm" data-sk="${x.k}">Practica-ho</button></li>`).join('')}</ul>`:'<p class="note">Encara no hi ha errades a esta unitat.</p>';
  const bs=[...new Set(ks.map(k=>gOf(k).b))].filter(b=>TIPS[b]);
  if(bs.length)h+=`<p class="note" style="margin-top:12px">Compte amb estes errades típiques:</p><ul class="th">${bs.flatMap(b=>TIPS[b]).slice(0,8).map(t=>`<li>${t}</li>`).join('')}</ul>`;
  $('#uInfo').innerHTML=h;
  $('#uFx').innerHTML=!fxA(u)?'':`<h3 class="usec" id="uFxA">Fitxes per imprimir</h3><p class="note" style="margin:0 0 8px">Cada fitxa amb el seu solucionari. ●○○ fitxes 1-7, ●●○ 8-14, ●●● 15-20. També les pots <b>fer en pantalla</b>: obri una fitxa i prem «✍️ Respon en pantalla» (amb borrador i nota).</p>${fxQ(u)?'<p class="note" style="margin:4px 0"><b>Sèrie A</b></p>':''}<div class="fxn">${Array.from({length:20},(_,i)=>`<a href="${fxA(u,i+1)}">Fitxa ${i+1}</a>`).join('')}</div>${fxQ(u)?`<p class="note" style="margin:10px 0 4px"><b>Sèrie B</b> · amb els tipus d'exercici nous (pintar, ordenar, taules, gràfiques…)</p><div class="fxn">${Array.from({length:20},(_,i)=>`<a href="fitxes-b.html?${fxQ(u)}&f=${i+1}">Fitxa B${i+1}</a>`).join('')}</div>`:''}`;
  const FC=CLASSE[u.L+':'+u.id.replace(/^[AR]/,'')];if(FC){let R={};try{R=((JSON.parse(localStorage.getItem('repas-mates-classe'))||{})[S.who]||{})[FC]||{}}catch(e){}const fx=t=>[1,2,3,4].slice(0,t==='M'?2:4).map(i=>{const r=R[t+i];return`<a href="classe.html?u=${encodeURIComponent(FC)}&f=${t}${i}">✏️ Fitxa ${t}${i}${r&&r.best!=null?` · nota ${M.fmt(Math.round(r.best*10)/10)}`:''}</a>`}).join('');
  $('#uFx').innerHTML=`<h3 class="usec" id="uFxC">Fitxes de classe</h3><p class="note" style="margin:0 0 6px"><b>Fes-les ací mateix</b>: toca una fitxa, escriu les respostes (tens el borrador per a fer els càlculs) i prem «Corregeix». També les pots imprimir en PDF.</p>${[['E','exercicis','Exercicis'],['P','problemes','Problemes'],['M','mixtes','Mixtes']].map(([k,f,t])=>`<p class="note" style="margin:8px 0 4px"><b>${t}</b></p><div class="fxn" style="display:flex;flex-wrap:wrap">${fx(k)}<a href="${FC}/${f}.pdf" target="_blank" rel="noopener">🖨️ PDF</a><a href="${FC}/solucions-${f}.pdf" target="_blank" rel="noopener">🖨️ Solucions</a></div>`).join('')}`+$('#uFx').innerHTML}
- $('#uSkills').innerHTML=`<h3 class="usec" id="uTeo">Teoria i tipus d'exercici</h3><p class="note">Tria el tipus d'exercici que vols practicar. Cada un té la teoria i un exemple resolt.</p>`+ks.map(k=>{const g=gOf(k),s=st(k);const lv=s?(s.b>=3?'<span class="badge m">dominat</span>':`<span class="badge">${s.ok}/${s.n}</span>`):'<span class="badge">nou</span>';return`<div class="skill" data-k="${k}"><h3>${esc(g.n)} ${lv}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
+ $('#uSkills').innerHTML=`<h3 class="usec" id="uTeo">Teoria i tipus d'exercici</h3><p class="note">Tria el tipus d'exercici que vols practicar. Cada un té la teoria i un exemple resolt.</p>`+ks.map(k=>{const g=gOf(k),s=st(k);const lv=s?(s.b>=3?'<span class="badge m">dominat</span>':`<span class="badge">${M.fmt(s.ok)}/${s.n}</span>`):'<span class="badge">nou</span>';return`<div class="skill" data-k="${k}"><h3>${esc(g.n)} ${lv}</h3><ul class="th">${(g.th||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="ex" hidden></div><div class="row" style="margin-top:10px"><button class="btn alt sm" data-ex="${k}">Exemple resolt</button><button class="btn sm" data-sk="${k}">Practica això</button></div></div>`}).join('');
  show('unit',id)}
 function example(k){const box=document.querySelector(`.skill[data-k="${k}"] .ex`);const pb=gen(k,rseed());const fig=pb.proto!=null?W.proto(pb.proto):pb.fig;
@@ -306,16 +325,17 @@ function delRec(who,k,i){const p=S.p[who];if(!p)return;const L={log:p.log,ex:p.e
  if(p.qz&&window.QZ)QZ.recalc(p.qz);save(true)}
 function renderReport(){if(esPare())fromStore();const cur=S.who;let h='';
  for(const who of Object.keys(UN)){S.who=who;const p=P();
-  h+=`<h2>${who} · ${UN[who].curs}</h2><p>${p.n} exercicis, ${p.n?Math.round(p.ok/p.n*100):0}% d'encerts · ${streak()} dies seguits · ${weekN(p)} de ${GOAL} sessions esta setmana · ${p.err.length} errades pendents.</p>`;
+  h+=`<h2>${who} · ${UN[who].curs}</h2><p>${p.n} exercicis, ${p.n?Math.round(p.ok/p.n*100):0}% d'encerts · ${streak()} dies seguits · ${weekN(p)} de ${GOAL} sessions esta setmana · ${p.err.length} errades pendents${(p.si||[]).length?` · ${p.si.length} encertats a la segona oportunitat (mig punt)`:''}.</p>`;
   h+=`<h3>Unitats${S.unit[who]?` (a classe: unitat ${S.unit[who]})`:''}</h3><table><tr><th>Unitat</th><th>Dominat</th><th>Exercicis</th><th>Encerts</th></tr>`;
   for(const u of units(who)){const ks=skills(u),n=ks.reduce((a,k)=>a+(st(k)?st(k).n:0),0),ok=ks.reduce((a,k)=>a+(st(k)?st(k).ok:0),0);if(!n&&(u.plus||u.prev))continue;
    h+=`<tr><td>${u.plus||u.prev?esc(uTag(u))+'. ':u.id+'. '}${esc(u.n)}</td><td class="n">${Math.round(mastery(u)*100)}%</td><td class="n">${n}</td><td class="n">${n?Math.round(ok/n*100)+'%':'–'}</td></tr>`}
   h+='</table>';
   const weak=allSkills().filter(k=>st(k)&&st(k).n>=3&&st(k).ok/st(k).n<.6).sort((a,b)=>st(a).ok/st(a).n-st(b).ok/st(b).n).slice(0,8);
-  h+=`<h3>On costa més</h3>${weak.length?`<table><tr><th>Tipus d'exercici</th><th>Encerts</th></tr>${weak.map(k=>`<tr><td>${esc(gOf(k).n)}</td><td class="n">${st(k).ok}/${st(k).n}</td></tr>`).join('')}</table>`:'<p class="note">Encara no hi ha prou dades o ho porta tot bé.</p>'}`;
+  h+=`<h3>On costa més</h3>${weak.length?`<table><tr><th>Tipus d'exercici</th><th>Encerts</th></tr>${weak.map(k=>`<tr><td>${esc(gOf(k).n)}</td><td class="n">${M.fmt(st(k).ok)}/${st(k).n}</td></tr>`).join('')}</table>`:'<p class="note">Encara no hi ha prou dades o ho porta tot bé.</p>'}`;
   const ex=(p.ex||[]).map((e,i)=>[e,i]).slice(-10).reverse();h+=`<h3>Exàmens d'unitat</h3>${ex.length?`<table><tr><th>Data</th><th>Unitat</th><th>Nota</th><th></th></tr>${ex.map(([e,i])=>`<tr><td>${e.d}</td><td>${esc(e.t)}</td><td class="n"><b style="color:${e.nota>=5?'var(--ok)':'var(--bad)'}">${M.fmt(e.nota)}</b></td><td>${delBtn(who,'ex',i)}</td></tr>`).join('')}</table>`:'<p class="note">Encara no ha fet cap examen.</p>'}`;
+  {const si=(p.si||[]).slice(-10).reverse();h+=`<h3>Segons intents</h3>${si.length?`<p class="note">Fallats la primera vegada i encertats a la segona oportunitat (compten mig punt). Els últims:</p><table><tr><th>Data</th><th>Tipus d'exercici</th><th>1r intent</th><th>Correcta</th></tr>${si.map(e=>`<tr><td>${e.dt}</td><td>${esc(gOf(e.k)?gOf(e.k).n:e.k)}</td><td style="color:var(--bad)">${esc(e.g==null?'?':String(e.g))}</td><td>${e.pb?M.show(e.pb.a):''}</td></tr>`).join('')}</table>`:'<p class="note">Encara cap.</p>'}`}
   if(window.QZ)h+=QZ.report(p,who,delBtn);
-  h+=`<h3>Últimes sessions</h3>${p.log.length?`<table>${p.log.map((l,i)=>[l,i]).slice(-15).reverse().map(([l,i])=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${l.ok}/${l.n}</td><td>${delBtn(who,'log',i)}</td></tr>`).join('')}</table>`:'<p class="note">Cap sessió encara.</p>'}`}
+  h+=`<h3>Últimes sessions</h3>${p.log.length?`<table>${p.log.map((l,i)=>[l,i]).slice(-15).reverse().map(([l,i])=>`<tr><td>${l.d}</td><td>${esc(l.t)}</td><td class="n">${M.fmt(l.ok)}/${l.n}</td><td>${delBtn(who,'log',i)}</td></tr>`).join('')}</table>`:'<p class="note">Cap sessió encara.</p>'}`}
  S.who=cur;$('#repOut').innerHTML=h;show('report')}
 
 /* 15. opcions: lletra gran, alt contrast, sons */

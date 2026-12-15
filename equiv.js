@@ -71,6 +71,27 @@ const fracAns0=(n,d,a,o)=>{o=o||{};const notes=[];
  if(EQ.conv(want,o.q,true))return{ok:false,notes:['El valor és el mateix, però ací cal escriure-ho com a fracció: '+sol+'.']};
  notes.push('Està bé, però cal expressar-ho com a fracció: '+sol+'.');return{ok:true,notes}};
 
+// Segona oportunitat (Jordi 15/12): a tot arreu menys als exàmens. La primera vegada que està malament, el que és correcte
+// queda en verd i bloquejat i el que no ho és, en roig, sense solució ni explicació. Si l'encerta a la segona, compta mig punt.
+EQ.SEG='El que està en roig no és correcte. Tens una segona oportunitat: revisa-ho i torna-ho a provar.';
+EQ.SEG1='No és correcte. Tens una segona oportunitat: revisa-ho i torna-ho a provar.';
+// té sentit la segona oportunitat? No quan només hi ha dues opcions (vertader/fals, sí/no...): la segona seria regalada.
+EQ.retryOK=h=>!(h&&h.querySelector('.opt')&&h.querySelectorAll('.opt').length<=2);
+// marca el widget per al segon intent. v = el que ha contestat la primera vegada.
+EQ.retry=function(h,a,v,p){
+ if(a&&a.t==='multi'&&!a.any){let r=null;try{r=M.judge(a,v,p)}catch(e){}
+  h.querySelectorAll('.ans input').forEach((i,j)=>{if(r&&r.each&&r.each[j]){i.disabled=true;i.classList.add('iok')}else i.classList.add('iko')})}
+ else if(a&&a.t==='mc'&&v!=null&&typeof v!=='object'){const b=h.querySelector(`.opt[data-o="${v}"]`);if(b){b.classList.remove('pick');b.classList.add('ko');b.disabled=true}}
+ else{const t=h.querySelector('.ans')||h.querySelector('svg.w')||h;t.classList.add('w2ko')}
+ if(!h._w2){h._w2=1;const clr=e=>{const i=e.target&&e.target.closest&&e.target.closest('input');if(i)i.classList.remove('iko');
+   if(!(a&&a.t==='multi'))h.querySelectorAll('.w2ko').forEach(x=>x.classList.remove('w2ko'))};
+  h.addEventListener('input',clr);h.addEventListener('pointerdown',clr);h.addEventListener('keydown',clr)}};
+if(typeof document!=='undefined'&&!document.getElementById('w2style')){const st=document.createElement('style');st.id='w2style';
+ st.textContent='input.iok{border-color:#2e9e5b!important;background:#e6f5ec!important}input.iko{border-color:#c62828!important;background:#fdecec!important}'
+  +'.w2ko input.n,.w2ko input{border-color:#c62828!important;background:#fdecec!important}svg.w2ko,.w2ko svg.w,.w2ko .odst,.w2ko .opts{outline:3px solid #c62828;outline-offset:2px;border-radius:10px}'
+  +'.opt.ko[disabled]{opacity:.7}.seg2{background:#fff3e0;border:2px solid #e8a33d;color:#7a4a00;border-radius:12px;padding:8px 12px;font-weight:800;margin:8px 0 0}';
+ (document.head||document.documentElement).appendChild(st)}
+
 if(!window.M)return;
 // a partir d'ací, motor de la web o de les fitxes
 M.parse=s=>EQ.split(s).u?NaN:EQ.split(s).v;   // número sense unitat
