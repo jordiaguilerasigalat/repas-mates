@@ -163,7 +163,7 @@ add({id:'fl_flaix',b:'Càlcul mental',n:'Activitat flaix (càlcul ràpid)',
   ()=>{const a=R.i(2,6);return{l:`(−${a})<sup>2</sup>`,v:a*a,s:`exponent parell → positiu`}},
   ()=>{const b=R.p([2,4,5,10]),n=b*R.i(2,12),a=R.i(1,b-1);return{l:`${F(a,b)} de ${n}`,v:n/b*a,s:`${n} : ${b} × ${a}`}},
   ()=>{const n=R.i(2,90)*10;return{l:`10 % de ${n}`,v:n/10,s:`${n} : 10`}},
-  ()=>{const a=R.i(-12,12),b=R.i(-12,12);return{l:`${sg(a)} + (${sg(b)})`,v:a+b,s:`${sg(a+b)}`}},
+  ()=>{const a=R.i(-12,12),b=R.i(-12,12);return{l:`${sg(a)} + ${b<0?sg(b):b>0?'(+'+b+')':'0'}`,v:a+b,s:`${sg(a+b)}`}},
   ()=>{const n=R.i(11,999)/100,k=R.p([10,100]);return{l:`${fmt(n)} : ${k}`,v:M.rnd(n/k,5),s:`movem la coma a l'esquerra`}}];
   const its=R.sh(pool).slice(0,4).map(f=>f());
   return{q:'<b>Activitat flaix.</b> Calcula de cap, tan ràpid com pugues:',a:{t:'multi',f:its.map(x=>({l:x.l+' =',v:x.v}))},st:its.map(x=>`${x.l} = <b>${fmt(x.v)}</b> (${x.s})`)}}});
