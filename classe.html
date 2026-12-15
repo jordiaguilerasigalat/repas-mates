@@ -120,15 +120,37 @@ function sheet(D,F){
  $('#app').addEventListener('click',e=>{const r=e.target.closest('rect.pt');if(!r)return;r.setAttribute('fill',r.getAttribute('fill')==='#d9534f'?'white':'#d9534f');persist()});
  $('#scBtn').onclick=()=>{$('#scratch').hidden?scOpen():scHide()};
  const showScore=()=>{if(st.last!=null)$('#sc').innerHTML=`Nota: ${fmt(st.last)}${st.best!=null?` · millor: ${fmt(st.best)}`:''}`};showScore();
- $('#chk').onclick=()=>{let ok=0,n=0;
+ // correcció en dos passos (Jordi 15/12): 1r, el que està bé queda en verd i bloquejat i el que no, en roig, sense solució;
+ // 2n, la nota: 1 punt bé a la primera, mig punt bé a la segona. st.t1 = [caselles bé a la primera]; st.fin = ja té nota.
+ const flds=()=>[...document.querySelectorAll('.fld')];
+ const lockF=el=>el.querySelectorAll('input,select').forEach(i=>i.disabled=true);
+ const fOf=el=>{const p=el.dataset.id.split('.'),fi=+p.pop(),k=p.join('.');return all.find(x=>x[0]===k)[1].f[fi]};
+ const two=f=>!(f.t==='sel'&&f.o.length<=2);   // triar entre dues opcions: sense segona oportunitat
+ const mark=(el,r,txt)=>{el.classList.toggle('ok',r);el.classList.toggle('ko',!r);const mk=el.querySelector('.mk');mk.textContent=txt||(r?'✓':'✗')};
+ const stage1=()=>{const ok1=new Set(st.t1);let left=0;
+  for(const el of flds()){if(ok1.has(el.dataset.id)){mark(el,true);lockF(el)}else{mark(el,false);if(two(fOf(el)))left++;else lockF(el)}}
+  document.querySelectorAll('.card').forEach(c=>{const ko=c.querySelector('.fld.ko');c.classList.toggle('ok',!ko);c.classList.toggle('ko',!!ko);c.classList.remove('show')});
+  $('#chk').textContent='Corregeix (2n intent)';$('#solAll').hidden=true;
+  $('#sc').innerHTML=`${st.t1.length} de ${flds().length} bé a la primera.<br><span class="seg2" style="display:inline-block;margin:4px 0 0">🔁 ${EQ.SEG}</span>`;
+  const first=document.querySelector('.card.ko');if(first)first.scrollIntoView({behavior:'smooth',block:'center'});return left};
+ const stage2=()=>{const ok1=new Set(st.t1||[]);let pts=0,ok=0,mig=0,n=0;
   for(const [key,it] of all){const card=document.querySelector(`.card[data-k="${key}"]`);let good=0;
-   it.f.forEach((f,fi)=>{const el=card.querySelector(`.fld[data-id="${key}.${fi}"]`);const r=check(f,el);n++;if(r)ok++,good++;el.classList.toggle('ok',r);el.classList.toggle('ko',!r);const mk=el.querySelector('.mk');mk.textContent=r?'✓':'✗';const nt=NOTES[el.dataset.id]||[];if(nt.length)mk.insertAdjacentHTML('beforeend',' <small class="plus">💡 '+nt.join(' ')+'</small>')});
+   it.f.forEach((f,fi)=>{const el=card.querySelector(`.fld[data-id="${key}.${fi}"]`);n++;const a=ok1.has(el.dataset.id),r=a||(two(f)&&check(f,el)),half=r&&!a;
+    if(r){ok++;good++;pts+=half?.5:1;if(half)mig++}mark(el,r,r?(half?'✓ (2n intent, mig punt)':'✓'):'✗');lockF(el);
+    const nt=r?NOTES[el.dataset.id]||[]:[];if(nt.length)el.querySelector('.mk').insertAdjacentHTML('beforeend',' <small class="plus">💡 '+nt.join(' ')+'</small>')});
    card.classList.toggle('ok',good===it.f.length);card.classList.toggle('ko',good<it.f.length);card.classList.toggle('show',good<it.f.length)}
-  const nota=n?ok/n*10:0;st.last=nota;st.best=Math.max(st.best||0,nota);st.date=new Date().toISOString();save();showScore();
-  $('#sc').innerHTML=`${ok} de ${n} respostes bé · Nota: ${fmt(nota)}`;
+  const nota=n?pts/n*10:0;return{nota,ok,n,mig}};
+ const endUI=(r)=>{$('#chk').hidden=true;$('#solAll').hidden=false;
+  $('#sc').innerHTML=`${r.ok} de ${r.n} respostes bé${r.mig?` (${r.mig} a la segona, mig punt)`:''} · Nota: ${fmt(r.nota)}${st.best!=null&&st.best>r.nota?` · millor: ${fmt(st.best)}`:''} <button class="btn alt" id="again2" style="margin-left:6px">Torna-la a fer</button>`;
+  $('#again2').onclick=()=>{st.ans={};st.pt={};delete st.t1;delete st.fin;save();location.reload()}};
+ $('#app').addEventListener('input',e=>{const el=e.target.closest('.fld.ko');if(el&&st.t1&&!st.fin){el.classList.remove('ko');el.querySelector('.mk').textContent=''}});
+ $('#chk').onclick=()=>{
+  if(!st.t1){st.t1=flds().filter(el=>check(fOf(el),el)).map(el=>el.dataset.id);save();if(stage1()>0)return}
+  const r=stage2();st.fin=1;st.last=r.nota;st.best=Math.max(st.best||0,r.nota);st.date=new Date().toISOString();save();endUI(r);
   const first=document.querySelector('.card.ko');if(first)first.scrollIntoView({behavior:'smooth',block:'center'})};
+ if(st.fin)endUI(stage2());else if(st.t1)stage1();
  $('#solAll').onclick=()=>document.querySelectorAll('.card').forEach(c=>c.classList.add('show'));
- $('#clr').onclick=()=>{if(!confirm('Vols esborrar les respostes d\'esta fitxa?'))return;st.ans={};st.pt={};save();location.reload()};
+ $('#clr').onclick=()=>{if(!confirm('Vols esborrar les respostes d\'esta fitxa?'))return;st.ans={};st.pt={};delete st.t1;delete st.fin;save();location.reload()};
 }
 
 /* paper de borrador (el mateix que a la resta de la web) */

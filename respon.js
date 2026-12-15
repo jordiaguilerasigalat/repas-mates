@@ -48,17 +48,37 @@ window.RESP={
    const sv=((S[n]||{}).a||{})[i];
    if(sv!=null){if(p.a.t==='mc'){const b=h.querySelector(`.opt[data-o="${sv}"]`);if(b)b.click()}else if(Array.isArray(sv)){const ins=h.querySelectorAll('input');sv.forEach((v,j)=>{if(ins[j])ins[j].value=v})}}
    h.addEventListener('input',()=>keep(h))}
-  const check=n=>{const hs=slots.filter(h=>h.dataset.n===String(n)&&h._w);let ok=0;
-   for(const h of hs){let r=false;try{r=!h._w.empty()&&M.check(h._p.a,h._w.get(),h._p)}catch(e){r=false}if(r)ok++;
-    try{h._w.lock(r)}catch(e){}const li=h.closest('li');li.classList.add(r?'rok':'rko');
-    const s=li.querySelector('.rsol');s.hidden=false;s.innerHTML=`<span class="rmk"></span>${r?'Correcte':(h._w.empty()?'Sense resposta':'No és correcte')} · Solució: <b>${M.show(h._p.a)}</b>${h._w.empty()?'':M.notes(h._p.a,h._w.get(),h._p).map(t=>`<br><span class="rplus">💡 ${t}</span>`).join('')}${!r&&h._p.st&&h._p.st.length>1?`<br>${h._p.st.slice(-2).join(' · ')}`:''}`}
-   const nota=hs.length?ok/hs.length*10:0;S[n]=S[n]||{};S[n].best=Math.max(S[n].best||0,nota);S[n].fet=1;save();
-   const f=root.querySelector(`.pchk[data-n="${n}"]`);f.querySelector('[data-chk]').hidden=true;f.querySelector('[data-again]').hidden=false;
-   f.querySelector('.pscore').textContent=`Nota: ${fmt(nota)} (${ok} de ${hs.length} bé)${S[n].best>nota?` · millor nota: ${fmt(S[n].best)}`:''}`};
+  // correcció en dos passos (Jordi 15/12): 1r, el que està bé queda en verd i bloquejat i el que no, en roig, sense solució;
+  // 2n, la nota: 1 punt si estava bé a la primera i mig punt si està bé a la segona. S[n].t1 = {ok:[índexs bé a la primera], v:{índex: resposta}}
+  const judge=h=>{try{return!h._w.empty()&&M.check(h._p.a,h._w.get(),h._p)}catch(e){return false}};
+  const foot=n=>root.querySelector(`.pchk[data-n="${n}"]`);
+  const solHTML=(h,r,half)=>`<span class="rmk"></span>${r?(half?'Correcte a la segona (mig punt)':'Correcte'):(h._w.empty()?'Sense resposta':'No és correcte')} · Solució: <b>${M.show(h._p.a)}</b>${h._w.empty()?'':M.notes(h._p.a,h._w.get(),h._p).map(t=>`<br><span class="rplus">💡 ${t}</span>`).join('')}${!r&&h._p.st&&h._p.st.length>1?`<br>${h._p.st.slice(-2).join(' · ')}`:''}`;
+  const first=(n,t1)=>{const hs=slots.filter(h=>h.dataset.n===String(n)&&h._w);const ok1=new Set(t1.ok);let left=0;
+   for(const h of hs){const i=+h.dataset.i,li=h.closest('li'),s=li.querySelector('.rsol');
+    if(ok1.has(i)){try{h._w.lock(true)}catch(e){}li.classList.add('rok');s.hidden=false;s.innerHTML='<span class="rmk"></span>Correcte';continue}
+    li.classList.add('rko');s.hidden=false;
+    if(!EQ.retryOK(h)){try{h._w.lock(false)}catch(e){}s.innerHTML=solHTML(h,false);continue}   // vertader/fals: sense segona oportunitat
+    left++;try{EQ.retry(h,h._p.a,t1.v[i],h._p)}catch(e){}s.innerHTML=`<span class="rmk"></span><span class="seg2" style="display:inline-block;margin:0">🔁 ${t1.v[i]==null?'Sense resposta. ':''}${EQ.SEG1}</span>`}
+   const f=foot(n);f.querySelector('[data-chk]').textContent=`Corregeix la fitxa ${n} (2n intent)`;
+   f.querySelector('.pscore').textContent=`${t1.ok.length} de ${hs.length} bé a la primera. Arregla les que estan en roig.`;return left};
+  const check=n=>{const hs=slots.filter(h=>h.dataset.n===String(n)&&h._w);S[n]=S[n]||{};let t1=S[n].t1;
+   if(!t1&&!S[n].fet){t1=S[n].t1={ok:[],v:{}};
+    for(const h of hs){const i=+h.dataset.i;if(judge(h))t1.ok.push(i);else t1.v[i]=h._w.empty()?null:h._w.get()}save();
+    if(first(n,t1)>0)return}
+   t1=t1||{ok:hs.filter(judge).map(h=>+h.dataset.i),v:{}};const ok1=new Set(t1.ok);let pts=0,ok=0,mig=0;
+   for(const h of hs){const i=+h.dataset.i,li=h.closest('li');let r,half=false;
+    if(ok1.has(i))r=true;else{r=EQ.retryOK(h)&&judge(h);half=r}
+    if(r){ok++;pts+=half?.5:1;if(half)mig++}
+    h.querySelectorAll('.w2ko').forEach(x=>x.classList.remove('w2ko'));try{h._w.lock(r)}catch(e){}
+    li.classList.remove('rok','rko');li.classList.add(r?'rok':'rko');
+    const s=li.querySelector('.rsol');s.hidden=false;s.innerHTML=ok1.has(i)?solHTML(h,true):solHTML(h,r,half)}
+   const nota=hs.length?pts/hs.length*10:0;S[n].best=Math.max(S[n].best||0,nota);S[n].fet=1;save();
+   const f=foot(n);f.querySelector('[data-chk]').hidden=true;f.querySelector('[data-again]').hidden=false;
+   f.querySelector('.pscore').textContent=`Nota: ${fmt(nota)} (${ok} de ${hs.length} bé${mig?`, ${mig} a la segona amb mig punt`:''})${S[n].best>nota?` · millor nota: ${fmt(S[n].best)}`:''}`};
   root.querySelectorAll('.pchk').forEach(f=>{const n=f.dataset.n;
    f.querySelector('[data-chk]').onclick=()=>{const hs=slots.filter(h=>h.dataset.n===n&&h._w);const buit=hs.filter(h=>h._w.empty()).length;
     if(buit&&!confirm(`Et falten ${buit} exercicis per contestar. Vols corregir igualment?`))return;check(n)};
-   f.querySelector('[data-again]').onclick=()=>{if(S[n]){delete S[n].a;delete S[n].fet}save();rerender()};
-   if(S[n]&&S[n].fet)check(n)})}
+   f.querySelector('[data-again]').onclick=()=>{if(S[n]){delete S[n].a;delete S[n].fet;delete S[n].t1}save();rerender()};
+   if(S[n]&&S[n].fet)check(n);else if(S[n]&&S[n].t1)first(n,S[n].t1)})}
 };
 })();
